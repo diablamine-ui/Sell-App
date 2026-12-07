@@ -1808,6 +1808,7 @@ async function loadData(){
   }finally{
     showLoader(false);
     if(!CAMPAIGNS.length)CAMPAIGNS=ls('sell_campaigns',['Organique','NEW ANTA DIOP MAI','NEW PUB 01/08','ANTA DIOP 01/08','NEW TUNNEL 04/08']);
+    updateVentesSelect();
     if(!Object.keys(CAT_HEROES).length)CAT_HEROES=Object.assign({},CAT_HEROES_DEF,ls('sell_cat_heroes',{}));
     applyShop();
     renderBooks();
@@ -2598,7 +2599,7 @@ function showAdmMain(){
 }
 function switchTab(tab,el){
   if(tab==='stats'){loadStatsFromSupabase();setTimeout(renderStats,600);}
-  if(tab==='ventes'){renderVentes();}
+  if(tab==='ventes'){updateVentesSelect();renderVentes();}
   if(tab==='config'){fillLivraisonForm();renderCampaigns();renderCatList();updateVentesSelect();fillBandeauForm();loadCatHeroes();loadCatHeroForm();}
   document.querySelectorAll('.adm-tab').forEach(function(t){t.classList.remove('active');});
   document.querySelectorAll('.adm-tab-content').forEach(function(t){t.classList.remove('active');});
