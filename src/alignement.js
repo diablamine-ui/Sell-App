@@ -128,13 +128,12 @@ export const EXERCISES = {
     chapter: "Chapitre 2",
     blocks: [
       ["p", "Cet exercice n'a qu'une règle : l'honnêteté totale, la version vraie plutôt que la version polie."],
-      ["p", "Munis-toi d'un carnet et d'un stylo, et accorde-toi vingt minutes de silence complet."],
-      ["p", "Puis réponds à ces questions sans te censurer :"],
-      ["l", "Complète cette phrase : « Dans ma famille, on m'a appris que pour réussir, il fallait… » Maintenant demande-toi : est-ce que je choisis vraiment de croire ça aujourd'hui ? Ou est-ce que je l'ai simplement hérité sans jamais l'examiner ?"],
+      ["p", "Munis-toi d'un carnet et d'un stylo, accorde-toi vingt minutes de silence complet, puis réponds à ces questions sans te censurer :"],
+      ["l", "Complète cette phrase : « Dans ma famille, on m'a appris que pour réussir, il fallait… » Puis demande-toi : est-ce que je choisis vraiment de croire ça aujourd'hui, ou est-ce que je l'ai hérité sans jamais l'examiner ?"],
       ["l", "Pense à un projet, une ambition, un désir que tu repousses depuis longtemps. Qu'est-ce qui se passerait de si terrible si tu allais jusqu'au bout ? Nomme la peur précisément."],
       ["l", "Quand as-tu ri aux éclats pour la dernière fois, d'un vrai rire ? Quand as-tu chanté, dansé, couru, ou fait quelque chose uniquement parce que ça te faisait du bien ? Si tu dois chercher longtemps, c'est un signal."],
-      ["p", "Contente-toi de voir ce que tu trouves et de lui donner un nom."],
-      ["p", "Ce que tu peux nommer, tu peux le traverser. Ce qui reste dans l'ombre te gouverne à ton insu."],
+      ["l", "Choisis la croyance ou la peur qui t'a le plus frappé. Cette semaine, pose un seul petit acte qui la contredit : annoncer ton prix sans t'excuser, dire non une fois, envoyer le message que tu repousses. Note ensuite ce qui s'est passé, et compare avec ce que ta peur avait prédit."],
+      ["p", "Pour les trois premières questions, contente-toi de nommer ce que tu trouves : ce que tu peux nommer, tu peux le traverser. Avec la quatrième, chaque démenti de ta peur creuse un peu plus le nouveau chemin."],
     ],
   },
   presence: {
@@ -161,7 +160,7 @@ export const EXERCISES = {
     title: "Le miroir honnête",
     chapter: "Chapitre 6",
     blocks: [
-      ["p", "Cet exercice ne fonctionne que si tu refuses de te donner le beau rôle."],
+      ["p", "Cet exercice ne fonctionne que si tu refuses de te donner le beau rôle. Il concerne les relations difficiles du quotidien : si quelqu'un te menace ou te fait du mal, mets-toi d'abord en sécurité, l'exercice viendra après."],
       ["h", "Version immédiate (3 minutes)"],
       ["p", "Pense à une personne qui t'irrite en ce moment. Pose-toi cette seule question : « Est-ce que ce qui me dérange chez elle existe, sous une forme différente, en moi ? » Cherche la réponse la plus honnête."],
       ["h", "Version approfondie (20 minutes)"],

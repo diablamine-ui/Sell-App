@@ -14,7 +14,7 @@
   "reassure": [
     "Wave, Orange Money, MTN ou carte bancaire",
     "Fichier envoyé par e-mail juste après le paiement",
-    "Un PDF de 85 pages, huit chapitres et huit exercices"
+    "Un PDF de 86 pages, huit chapitres et huit exercices"
   ],
   "cover": "/public/ebooks/esprit-aligne/couverture.jpg",
   "extra_covers": [],
@@ -61,6 +61,7 @@
     "items": [
       "Faire le point en cinq minutes, chaque matin, sur ce que disent ta tête, ton cœur et ton corps",
       "Repérer la croyance héritée qui freine précisément là où tu veux avancer",
+      "Savoir, devant un blocage, si tu es désaligné, simplement épuisé ou face à un vrai danger",
       "Sentir la tension dans ton corps avant qu'elle décide à ta place",
       "Être vraiment présent avec les tiens, au lieu d'être là sans y être",
       "Annoncer ton prix ou ta valeur sans t'excuser",
@@ -74,7 +75,7 @@
     "items": [
       {
         "name": "Le Pouvoir d'un Esprit Aligné",
-        "pages": 85,
+        "pages": 86,
         "content": "Huit chapitres, chacun suivi d'un exercice à faire le jour même, et une pratique pour continuer après la lecture : chaque matin, chaque semaine, chaque mois.",
         "cover": "/public/ebooks/esprit-aligne/couverture.jpg",
         "previews": [
@@ -109,7 +110,7 @@
     "title": "Commence aujourd'hui.",
     "price_line": "Le Pouvoir d'un Esprit Aligné : 5 000 FCFA, paiement unique.",
     "items": [
-      "Le livre complet, 85 pages",
+      "Le livre complet, 86 pages",
       "Huit exercices pratiques, un par chapitre",
       "Une pratique simple pour continuer après la lecture, cinq minutes chaque matin"
     ],
@@ -121,7 +122,7 @@
   "faq": [
     {
       "q": "Qu'est-ce que je reçois ?",
-      "a": "Un PDF de 85 pages : huit chapitres, chacun suivi d'un exercice pratique, et une pratique quotidienne pour continuer après la lecture."
+      "a": "Un PDF de 86 pages : huit chapitres, chacun suivi d'un exercice pratique, et une pratique quotidienne pour continuer après la lecture."
     },
     {
       "q": "Comment je reçois le livre ?",
@@ -156,7 +157,7 @@
   ],
   "seo": {
     "title": "Le Pouvoir d'un Esprit Aligné | Lamine Diabaté",
-    "description": "Huit chapitres et huit exercices pour remettre d'accord ce que tu penses, ce que tu ressens et ce que tu fais. 85 pages, 5 000 FCFA, envoi immédiat par e-mail."
+    "description": "Huit chapitres et huit exercices pour remettre d'accord ce que tu penses, ce que tu ressens et ce que tu fais. 86 pages, 5 000 FCFA, envoi immédiat par e-mail."
   },
   "whatsapp_buy": "Bonjour, je veux acheter « Le Pouvoir d'un Esprit Aligné » (5 000 FCFA).",
   "media": [
