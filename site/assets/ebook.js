@@ -295,6 +295,7 @@
     setTimeout(function () { var i = document.getElementById('buyEmail'); if (i) i.focus(); }, 60);
     document.getElementById('buyForm').addEventListener('submit', submitBuy);
     track('InitiateCheckout', product());
+    if (window.DLM) DLM.clic(E.slug);
   }
   function closeBuy() {
     sheet.hidden = true;
@@ -318,7 +319,7 @@
     try { localStorage.setItem('eb_email', email); } catch (e) {}
     var btn = document.getElementById('buyGo');
     btn.disabled = true; btn.textContent = 'Un instant…';
-    api('/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: E.slug, email: email, fbp: readCookie('_fbp'), fbc: readCookie('_fbc'), gift: E.gift || undefined }) })
+    api('/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: E.slug, email: email, fbp: readCookie('_fbp'), fbc: readCookie('_fbc'), src: window.DLM ? DLM.src : '', gift: E.gift || undefined }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, status: r.status, d: d }; }); })
       .then(function (res) {
         if (res.ok && res.d && res.d.url) { location.href = res.d.url; return; }
@@ -414,6 +415,7 @@
     E = data;
     if (!E || E.active === false) { root.innerHTML = '<div class="loading">Cette page n’est plus en ligne.</div>'; return; }
     E.slug = E.slug || slug;
+    if (window.DLM) DLM.visite(E.slug);
     // Arrivée depuis un lien cadeau (kit offert) : prix réduit tant que le lien est valable.
     var gt = (location.search.match(/[?&]cadeau=([0-9a-f]{24})/) || [])[1];
     if (!gt) { render(); return; }

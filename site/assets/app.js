@@ -839,6 +839,7 @@
     openSheet('pdfSheet');
     setTimeout(function () { var i = document.getElementById('pdfEmail'); if (i && !i.value) i.focus(); }, 60);
     track('InitiateCheckout', { content_ids: [p.slug], content_name: p.title, content_type: 'product', value: p.price, currency: 'XOF', num_items: 1 });
+    if (window.DLM) DLM.clic(p.slug);
     document.getElementById('pdfForm').addEventListener('submit', function (ev) {
       ev.preventDefault();
       var input = document.getElementById('pdfEmail'), help = document.getElementById('pdfHelp'), btn = document.getElementById('pdfGo');
@@ -853,7 +854,7 @@
       try { localStorage.setItem('eb_email', email); } catch (e) {}
       btn.disabled = true; btn.textContent = 'Un instant…';
       function fail(msg) { btn.disabled = false; btn.textContent = 'Payer ' + money(p.price); help.textContent = msg; }
-      api('/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: p.slug, email: email, fbp: readCookie('_fbp'), fbc: readCookie('_fbc') }) })
+      api('/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: p.slug, email: email, fbp: readCookie('_fbp'), fbc: readCookie('_fbc'), src: window.DLM ? DLM.src : '' }) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, status: r.status, d: d }; }); })
         .then(function (res) {
           if (res.ok && res.d.url) { location.href = res.d.url; return; }
@@ -876,7 +877,7 @@
     var b = slug ? bySlug(slug) : null;
     var pdf = p.get('pdf') ? pdfBySlug(p.get('pdf')) : null;
     if (b) renderBook(b);
-    else if (pdf) renderPdf(pdf);
+    else if (pdf) { renderPdf(pdf); if (window.DLM) DLM.visite(pdf.slug); }
     else if (p.get('vue') === 'pdf' || p.get('pdf')) renderPdfs(p.get('rayon'));
     else if (p.get('cat') || p.get('vue') === 'livres') renderCatalogue(p.get('cat'));
     else if (p.get('vue') === 'ebooks') renderEbooks();

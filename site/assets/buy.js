@@ -27,6 +27,7 @@
   var product = { content_ids: [E.slug], content_type: 'product', content_name: E.title, value: E.price, currency: 'XOF' };
   track('PageView', {});
   track('ViewContent', product);
+  if (window.DLM) DLM.visite(E.slug);
 
   function open() {
     lastFocus = document.activeElement;
@@ -44,6 +45,7 @@
     setTimeout(function () { var i = document.getElementById('dlbEmail'); if (i) i.focus(); }, 60);
     document.getElementById('dlbForm').addEventListener('submit', submit);
     track('InitiateCheckout', product);
+    if (window.DLM) DLM.clic(E.slug);
   }
   function close() {
     sheet.hidden = true;
@@ -64,7 +66,7 @@
     try { localStorage.setItem('eb_email', email); } catch (e) {}
     btn.disabled = true; btn.textContent = 'Un instant…';
     function fail(msg) { btn.disabled = false; btn.textContent = 'Payer ' + money(E.price); help.textContent = msg; }
-    api('/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: E.slug, email: email, fbp: cookie('_fbp'), fbc: cookie('_fbc') }) })
+    api('/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: E.slug, email: email, fbp: cookie('_fbp'), fbc: cookie('_fbc'), src: window.DLM ? DLM.src : '' }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, status: r.status, d: d }; }); })
       .then(function (res) {
         if (res.ok && res.d.url) { location.href = res.d.url; return; }

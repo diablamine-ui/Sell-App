@@ -63,6 +63,16 @@ CREATE TABLE IF NOT EXISTS rl (
 );
 CREATE INDEX IF NOT EXISTS rl_exp ON rl(exp);
 
+-- Statistiques : un compteur par jour, par page, par source (pub) et par type. Aucune donnée personnelle.
+CREATE TABLE IF NOT EXISTS hits (
+  day  TEXT    NOT NULL,             -- AAAA-MM-JJ (heure d'Abidjan)
+  slug TEXT    NOT NULL,
+  src  TEXT    NOT NULL,
+  type TEXT    NOT NULL,             -- visite | clic
+  n    INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, slug, src, type)
+);
+
 -- Commandes d'ebooks payées en ligne (Paystack).
 CREATE TABLE IF NOT EXISTS orders (
   reference  TEXT    PRIMARY KEY,

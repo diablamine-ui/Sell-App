@@ -828,6 +828,7 @@ async function checkout(req, env) {
     ip: clientIp(req),
     url: productUrl(origin, slug, e),
     gift: gift || undefined,
+    src: cleanSrc(b.src) || undefined,
   };
   await env.DB.prepare('INSERT INTO orders(reference,slug,email,amount,created_at,meta) VALUES(?,?,?,?,?,?)')
     .bind(ref, slug, email, price, now(), JSON.stringify(meta)).run();
@@ -848,9 +849,17 @@ async function checkout(req, env) {
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.status || !j.data || !j.data.authorization_url) {
     console.error('paystack init', r.status, JSON.stringify(j).slice(0, 300));
+    await notePayment(env, ref, 'init_error', j.message);
     return err(502, 'payment_error');
   }
   return json({ url: j.data.authorization_url, reference: ref });
+}
+
+// Dernier état connu chez Paystack (failed, abandoned, ongoing…) et sa raison. La commande reste « pending » :
+// l'acheteur peut encore réussir son paiement sur la même référence.
+async function notePayment(env, ref, state, why) {
+  await env.DB.prepare("UPDATE orders SET meta=json_set(meta,'$.ps',?1,'$.why',?2,'$.chk',?3) WHERE reference=?4 AND status='pending'")
+    .bind(String(state || '').slice(0, 40), String(why || '').slice(0, 160), now(), ref).run().catch((e) => console.error('etat paiement', e && e.message));
 }
 
 // Vérifie le paiement auprès de Paystack, puis livre une seule fois (e-mail + événement Purchase).
@@ -862,7 +871,10 @@ async function fulfill(env, ctx, ref, origin) {
   });
   const j = await r.json().catch(() => ({}));
   const d = j && j.data;
-  if (!r.ok || !j.status || !d || d.status !== 'success') return o;
+  if (!r.ok || !j.status || !d || d.status !== 'success') {
+    if (d && d.status) await notePayment(env, ref, d.status, d.gateway_response);
+    return o;
+  }
   if (d.currency !== 'XOF' || Number(d.amount) !== o.amount * 100 || d.reference !== ref) {
     console.error('paystack mismatch', ref, d.currency, d.amount);
     await env.DB.prepare("UPDATE orders SET status='mismatch' WHERE reference=? AND status='pending'").bind(ref).run();
@@ -1261,7 +1273,7 @@ async function ebookHtmlPage(env, url, slug, e) {
   const top = `<div class="dlb-top"><a href="/" class="dlb-brand">Dilam B'</a><a href="/" class="dlb-back">Retour à la boutique</a></div>`;
   const foot = `<div class="dlb-foot"><a href="/conditions">Conditions de vente</a><a href="/confidentialite">Confidentialité</a><a href="/">La boutique</a></div>` +
     `<div class="dlb-sheet" id="dlbSheet" hidden><div class="dlb-scrim" data-dlb-close></div><div class="dlb-panel" role="dialog" aria-modal="true" aria-labelledby="dlbTitle"><div class="dlb-head"><strong id="dlbTitle">Recevoir les fichiers</strong><button type="button" class="dlb-x" data-dlb-close aria-label="Fermer">×</button></div><div class="dlb-body" id="dlbBody"></div></div></div>` +
-    `<script type="application/json" id="ebdata">${data}</script><script src="/assets/buy.js" defer></script>`;
+    `<script type="application/json" id="ebdata">${data}</script><script src="/assets/mesure.js" defer></script><script src="/assets/buy.js" defer></script>`;
   const strip = {
     element(el) {
       for (const [name, value] of [...el.attributes]) {
@@ -1343,6 +1355,72 @@ async function listPdf(env, url) {
   const ok = new Set(idx.keys.map((k) => k.name.replace('pdfidx/', 'pdf/').replace(/\.json$/, '.pdf')));
   return json(l.keys.map((k) => ({ key: k.name, watermark: ok.has(k.name), ...(k.metadata || {}) })));
 }
+// ───────────────────────── statistiques ─────────────────────────
+function cleanSrc(s) {
+  return typeof s === 'string' ? s.replace(/[<>"'`\\{}[\]|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) : '';
+}
+const dayOf = (t) => new Date(t * 1000).toISOString().slice(0, 10); // Abidjan est à l'heure UTC
+
+async function hit(req, env) {
+  if (/bot|crawl|spider|preview|facebookexternalhit|headless/i.test(req.headers.get('User-Agent') || '')) return json({ ok: true });
+  const b = await readJson(req, 512);
+  const type = String(b.type || ''), slug = String(b.slug || '');
+  if ((type !== 'visite' && type !== 'clic') || !/^[a-z0-9-]{1,80}$/.test(slug)) return err(400, 'bad_hit');
+  // Limite large : chez nous, beaucoup de téléphones partagent la même adresse IP.
+  if (!(await rateOk(env, 'hit:' + clientIp(req), 1500, 3600))) return json({ ok: false }, 429);
+  if (await isAdmin(req, env)) return json({ ok: true, admin: true }); // tes propres visites ne comptent pas
+  if (!(await getEbook(env, slug))) return err(404, 'not_found');
+  await env.DB.prepare('INSERT INTO hits(day,slug,src,type,n) VALUES(?,?,?,?,1) ON CONFLICT(day,slug,src,type) DO UPDATE SET n=n+1')
+    .bind(dayOf(now()), slug, cleanSrc(b.src) || 'Accès direct', type).run();
+  return json({ ok: true });
+}
+
+function orderState(o, t) {
+  if (o.status !== 'pending') return o.status === 'paid' ? 'paye' : 'verifier';
+  if (o.ps === 'failed' || o.ps === 'init_error') return 'echoue';
+  if (t - o.created_at > 86400 || (o.ps === 'abandoned' && t - o.created_at > 3600)) return 'abandonne';
+  return 'attente';
+}
+
+async function adminStats(env, url) {
+  const t = now();
+  const days = { 1: 1, 7: 7, 30: 30 }[url.searchParams.get('jours')] || 0; // 0 : depuis le début
+  const slug = /^[a-z0-9-]{1,80}$/.test(url.searchParams.get('slug') || '') ? url.searchParams.get('slug') : '';
+  const from = days ? dayOf(t - (days - 1) * 86400) : '2000-01-01';
+  const [h, o, e] = await env.DB.batch([
+    env.DB.prepare("SELECT day,src,type,SUM(n) n FROM hits WHERE day>=?1 AND (?2='' OR slug=?2) GROUP BY day,src,type").bind(from, slug),
+    env.DB.prepare(`SELECT reference,slug,email,amount,status,created_at,paid_at,channel,
+      json_extract(meta,'$.src') src, json_extract(meta,'$.ps') ps, json_extract(meta,'$.why') why
+      FROM orders WHERE created_at>=?1 AND (?2='' OR slug=?2) AND slug NOT LIKE 'test-%' ORDER BY created_at DESC LIMIT 3000`)
+      .bind(Math.floor(Date.parse(from + 'T00:00:00Z') / 1000), slug),
+    env.DB.prepare("SELECT id, json_extract(data,'$.title') title FROM docs WHERE col='ebooks' ORDER BY 2"),
+  ]);
+  // Une personne qui essaie trois fois puis paie compte pour un achat payé, pas pour deux échecs en plus.
+  const key = (x) => x.email + '|' + x.slug;
+  const paid = new Set(o.results.filter((x) => x.status === 'paid').map(key));
+  const seen = new Set();
+  const orders = [];
+  for (const x of o.results) {
+    if (x.status === 'pending') {
+      if (paid.has(key(x)) || seen.has(key(x))) continue;
+      seen.add(key(x));
+    }
+    orders.push({ reference: x.reference, slug: x.slug, email: x.email, amount: x.amount, created_at: x.created_at, paid_at: x.paid_at, channel: x.channel, src: x.src || '', why: x.why || '', etat: orderState(x, t) });
+  }
+  return json({ from, hits: h.results, orders, products: e.results });
+}
+
+// Toutes les heures : on redemande à Paystack l'état des paiements non terminés (échec, abandon, ou réussite non signalée).
+async function recheckPending(env, ctx) {
+  const t = now();
+  const { results } = await env.DB.prepare(
+    "SELECT reference FROM orders WHERE status='pending' AND created_at BETWEEN ?1 AND ?2 ORDER BY COALESCE(json_extract(meta,'$.chk'),0), created_at LIMIT 15"
+  ).bind(t - 2 * 86400, t - 600).all();
+  for (const o of results || []) {
+    try { await fulfill(env, ctx, o.reference, SITE); } catch (e) { console.error('verification', o.reference, e && e.message); }
+  }
+}
+
 async function listOrders(env) {
   const { results } = await env.DB.prepare('SELECT reference,slug,email,amount,status,created_at,paid_at,channel,mailed,dl FROM orders ORDER BY created_at DESC LIMIT 200').all();
   return json(results);
@@ -1546,6 +1624,7 @@ async function api(req, env, ctx, url) {
   if (p === '/api/auth/me' && m === 'GET') return json({ admin: await isAdmin(req, env), pin: !!env.ADMIN_PIN, device: !!env.ADMIN_PIN && !!(await getDevice(req, env)) });
 
   if (p === '/api/stats/hit' && m === 'POST') return statsHit(req, env);
+  if (p === '/api/hit' && m === 'POST') return hit(req, env);
   if (p === '/api/capi' && m === 'POST') return capiPublic(req, env, ctx);
   if (p === '/api/checkout' && m === 'POST') return checkout(req, env);
   if (p === '/api/order' && m === 'GET') return orderStatus(req, env, ctx, url);
@@ -1575,6 +1654,7 @@ async function api(req, env, ctx, url) {
     if (p === '/api/admin/pdf' && m === 'GET') return listPdf(env, url);
     if (p === '/api/admin/pdf/file' && m === 'GET') return pdfFile(env, url);
     if (p === '/api/admin/orders' && m === 'GET') return listOrders(env);
+    if (p === '/api/admin/stats' && m === 'GET') return adminStats(env, url);
     if (p === '/api/admin/leads' && m === 'GET') return listLeads(env);
     if (p === '/api/admin/ebook-html' && m === 'POST') return uploadHtml(req, env, url);
     if (p === '/api/admin/ebook-html' && m === 'GET') return htmlInfo(env, url);
@@ -1586,7 +1666,8 @@ async function api(req, env, ctx, url) {
 export default {
   // Toutes les heures : relance des paiements abandonnés. À 18 h (heure d'Abidjan) : relances du test d'alignement.
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(abandonedReminders(env).catch((e) => console.error('relances paiement', e)));
+    ctx.waitUntil(recheckPending(env, ctx).catch((e) => console.error('verification paiements', e))
+      .then(() => abandonedReminders(env)).catch((e) => console.error('relances paiement', e)));
     if (new Date(event.scheduledTime || Date.now()).getUTCHours() === 18) ctx.waitUntil(quizFollowUps(env));
   },
   async fetch(req, env, ctx) {

@@ -1,6 +1,7 @@
 User-agent: *
 Disallow: /admin
 Disallow: /admin-ebooks
+Disallow: /admin-stats
 Disallow: /api/
 Disallow: /telecharger/
 Disallow: /merci

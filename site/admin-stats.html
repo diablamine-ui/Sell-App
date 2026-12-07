@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Statistiques | Admin Dilam B'</title>
+<link rel="icon" href="/icon-192.png">
+<link rel="stylesheet" href="/assets/app.css">
+<style>
+  body { background: #161D1A; color: #E9EEEA; }
+  .wrap-a { max-width: 760px; margin: 0 auto; padding: 22px 16px 60px; }
+  h1 { font-size: 26px; color: #fff; }
+  h2 { font-size: 20px; color: #fff; margin: 32px 0 4px; }
+  a { color: #9FD8B9; }
+  .muted { color: #A9B6AE; font-size: 14px; line-height: 1.5; }
+  .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 16px; padding: 4px; border-radius: 12px; background: #111714; }
+  .seg button { min-height: 42px; border: 0; border-radius: 9px; background: transparent; color: #C9D3CD; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .seg button[aria-pressed=true] { background: #fff; color: #13201A; }
+  select { width: 100%; min-height: 46px; margin-top: 10px; padding: 0 12px; border-radius: 10px; border: 1px solid #34403A; background: #111714; color: #fff; font: inherit; font-size: 15px; }
+  .big { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .tile { background: #1E2622; border-radius: 12px; padding: 14px 16px; }
+  .tile b { display: block; font-size: 30px; line-height: 1.1; color: #fff; font-variant-numeric: tabular-nums; }
+  .tile span { display: block; margin-top: 4px; font-size: 14px; color: #C9D3CD; }
+  .tile small { display: block; margin-top: 2px; font-size: 13px; color: #A9B6AE; }
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+  .three .tile { padding: 12px; } .three .tile b { font-size: 22px; }
+  .src { background: #1E2622; border-radius: 12px; padding: 14px 16px; margin-top: 10px; }
+  .src-h { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .src-h strong { color: #fff; font-size: 16px; overflow-wrap: anywhere; }
+  .src-h em { font-style: normal; font-weight: 700; color: #9FD8B9; white-space: nowrap; }
+  .bar { display: grid; grid-template-columns: 124px 1fr 40px; gap: 10px; align-items: center; margin-top: 9px; font-size: 14px; color: #C9D3CD; }
+  .bar i { display: block; height: 10px; border-radius: 4px; background: #5FA883; min-width: 2px; }
+  .bar b { text-align: right; color: #fff; font-variant-numeric: tabular-nums; }
+  .src p { margin-top: 10px; }
+  .ord { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 0; border-top: 1px solid #2C3631; font-size: 14.5px; }
+  .ord:first-child { border-top: 0; }
+  .ord span { overflow-wrap: anywhere; min-width: 0; } .ord small { grid-column: 1 / -1; color: #A9B6AE; font-size: 13.5px; line-height: 1.45; }
+  .st { font-weight: 700; white-space: nowrap; }
+  .paye { color: #9FD8B9; } .echoue { color: #FF9D8A; } .attente { color: #F6CF6B; } .abandonne { color: #C3CDC7; } .verifier { color: #F0B27A; }
+  .card { background: #1E2622; border-radius: 12px; padding: 4px 16px; margin-top: 10px; }
+  .help { padding: 14px 16px; } .help ol { margin: 10px 0 0 18px; font-size: 14.5px; line-height: 1.6; }
+  .help code { display: block; margin-top: 10px; padding: 12px; border-radius: 10px; background: #111714; color: #fff; font-size: 13.5px; overflow-wrap: anywhere; }
+  .mini-b { margin-top: 10px; min-height: 42px; padding: 0 16px; border-radius: 999px; border: 1px solid #9FD8B9; background: transparent; color: #9FD8B9; font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; }
+</style>
+</head>
+<body>
+<main class="wrap-a" id="app"><p class="muted">Chargement…</p></main>
+<script src="/assets/admin-stats.js" defer></script>
+</body>
+</html>
