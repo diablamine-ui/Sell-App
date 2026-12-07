@@ -1,7 +1,7 @@
 {
   "slug": "mon-guide-minceur",
   "active": true,
-  "hidden": true,
+  "hidden": false,
   "title": "Mon guide minceur",
   "author_name": "Lamine Diabaté",
   "headline": "Mincir sans abandonner l'attiéké, le foutou ni le poisson braisé.",
@@ -14,11 +14,11 @@
   "reassure": [
     "Wave, Orange Money, MTN ou carte bancaire",
     "PDF envoyé par e-mail juste après le paiement",
-    "60 pages faites pour le téléphone, 14 plats en photos"
+    "75 pages faites pour le téléphone, 14 plats en photos"
   ],
-  "cover": "/public/ebooks/mon-guide-minceur/couverture.jpg",
+  "cover": "/public/ebooks/mon-guide-minceur/couverture-v2.jpg",
   "extra_covers": [],
-  "banner": "/public/ebooks/mon-guide-minceur/banniere-v2.jpg",
+  "banner": "/public/ebooks/mon-guide-minceur/banniere-v3.jpg",
   "problem": {
     "title": "Combien de temps peut-on tenir loin de sa propre cuisine ?",
     "paragraphs": [
@@ -46,16 +46,37 @@
     "layout": "path",
     "intro": "Rien à peser, rien à compter.",
     "steps": [
-      { "name": "Ton assiette", "text": "la moitié en légumes, un quart de poisson, d'œuf, de poulet ou de haricots, un quart de riz, d'attiéké, de foutou ou d'igname." },
-      { "name": "Ta main", "text": "le poing, la paume et le pouce te donnent la bonne part, partout, même au maquis." },
-      { "name": "Ta journée", "text": "quoi manger à 7 h, à midi, à 16 h et le soir, et pourquoi à ce moment-là." },
-      { "name": "Tes quatre semaines", "text": "deux menus complets à alterner, une seule nouveauté par semaine, et la liste du marché déjà faite." },
-      { "name": "La vraie vie", "text": "le travail, le maquis, les cérémonies, les envies, les remarques, et les semaines où la balance ne bouge plus." }
+      {
+        "name": "Ton corps",
+        "text": "ce que deviennent l'attiéké, le poisson, l'huile et le sucre après le repas, et pourquoi le gras se range souvent au ventre."
+      },
+      {
+        "name": "Ton assiette",
+        "text": "la moitié en légumes, un quart de poisson, d'œuf, de poulet ou de haricots, un quart de riz, d'attiéké, de foutou ou d'igname."
+      },
+      {
+        "name": "Ta main",
+        "text": "le poing, la paume et le pouce te donnent la bonne part, partout, même au maquis."
+      },
+      {
+        "name": "Ta journée",
+        "text": "quoi manger à 7 h, à midi, à 16 h et le soir, et pourquoi à ce moment-là."
+      },
+      {
+        "name": "Tes quatre semaines",
+        "text": "deux menus complets à alterner, une seule nouveauté par semaine, et la liste du marché déjà faite."
+      },
+      {
+        "name": "La vraie vie",
+        "text": "le travail, le maquis, les cérémonies, les envies, les remarques, et les semaines où la balance ne bouge plus."
+      }
     ]
   },
   "skills": {
     "title": "Ce que tu vas savoir faire",
     "items": [
+      "Comprendre pourquoi le ventre grossit, à 20 ans comme à 50 ans",
+      "Trier le vrai du faux sur le thé détox, les gélules et les abdominaux",
       "Composer une assiette équilibrée avec ce qu'il y a dans ta marmite",
       "Servir la bonne part avec ta main, sans balance",
       "Repérer l'huile, le sucre et les boissons qui pèsent sans qu'on les voie",
@@ -67,25 +88,39 @@
     ]
   },
   "media": [
-    { "type": "image", "src": "/public/ebooks/mon-guide-minceur/plats.jpg", "w": 1200, "h": 1500, "slot": "skills", "caption": "Les 14 plats du guide, du petit déjeuner au repas plaisir du samedi." }
+    {
+      "type": "image",
+      "src": "/public/ebooks/mon-guide-minceur/plats.jpg",
+      "w": 1200,
+      "h": 1500,
+      "slot": "skills",
+      "caption": "Les 14 plats du guide, du petit déjeuner au repas plaisir du samedi."
+    }
   ],
   "files": {
     "title": "Ce que tu reçois",
     "items": [
       {
         "name": "Mon guide minceur",
-        "pages": 60,
-        "content": "Un PDF écrit en grand, au format de ton téléphone : la méthode, 14 plats en photos, deux menus sur quatre semaines, la liste du marché et un tableau de suivi sur 12 semaines.",
-        "cover": "/public/ebooks/mon-guide-minceur/couverture.jpg",
+        "pages": 75,
+        "content": "Un PDF écrit en grand, au format de ton téléphone : un cours simple et illustré sur la digestion et le ventre, la méthode, 14 plats en photos, deux menus sur quatre semaines, la liste du marché et un tableau de suivi sur 12 semaines.",
+        "cover": "/public/ebooks/mon-guide-minceur/couverture-v2.jpg",
         "previews": [
-          "/public/ebooks/mon-guide-minceur/apercus/page-07.jpg",
-          "/public/ebooks/mon-guide-minceur/apercus/page-11.jpg",
-          "/public/ebooks/mon-guide-minceur/apercus/page-15.jpg",
-          "/public/ebooks/mon-guide-minceur/apercus/page-32.jpg",
-          "/public/ebooks/mon-guide-minceur/apercus/page-35.jpg",
-          "/public/ebooks/mon-guide-minceur/apercus/page-47.jpg"
+          "/public/ebooks/mon-guide-minceur/apercus/v75-page-07.jpg",
+          "/public/ebooks/mon-guide-minceur/apercus/v75-page-16.jpg",
+          "/public/ebooks/mon-guide-minceur/apercus/v75-page-24.jpg",
+          "/public/ebooks/mon-guide-minceur/apercus/v75-page-28.jpg",
+          "/public/ebooks/mon-guide-minceur/apercus/v75-page-47.jpg",
+          "/public/ebooks/mon-guide-minceur/apercus/v75-page-62.jpg"
         ],
-        "preview_pages": [7, 11, 15, 32, 35, 47]
+        "preview_pages": [
+          7,
+          16,
+          24,
+          28,
+          47,
+          62
+        ]
       }
     ]
   },
@@ -101,7 +136,7 @@
     "no": [
       "Tu cherches un résultat spectaculaire en quelques jours.",
       "Tu as moins de 18 ans, ou tu es enceinte : garde-le pour après l'accouchement.",
-      "Tu allaites, tu as du diabète, de la tension, une maladie chronique ou un traitement quotidien : demande d'abord l'accord d'un professionnel de santé."
+      "Tu allaites, tu as du diabète, de la tension, une maladie chronique, ou tu suis un traitement pour une maladie : demande d'abord l'accord d'un professionnel de santé."
     ]
   },
   "author": {
@@ -113,30 +148,68 @@
     "title": "Commence dès ton prochain repas.",
     "price_line": "Mon guide minceur : 5 000 FCFA, paiement unique.",
     "items": [
-      "Le guide complet, 60 pages au format téléphone",
+      "Le guide complet, 75 pages au format téléphone",
+      "Un cours illustré pour comprendre ta digestion et ton ventre",
       "14 plats de chez nous, avec la part, la recette et le piège à éviter",
       "Deux menus à alterner sur quatre semaines et la liste du marché",
       "Un tableau de suivi sur 12 semaines"
     ],
     "value": "Pas d'abonnement, pas de produit à racheter chaque mois. Tu paies une fois et le guide reste dans ton téléphone.",
-    "payment": "Wave, Orange Money, MTN ou carte Visa et Mastercard.",
+    "payment": "Wave, Orange Money, MTN ou carte Visa et Mastercard. Depuis l'étranger, paie par carte.",
     "delivery": "Dès que ton paiement est confirmé, tu reçois par e-mail un lien de téléchargement personnel, valable 24 heures. Enregistre ton fichier dès que tu le reçois."
   },
   "final": "Au prochain repas, sers d'abord les légumes. La place qui reste décidera du reste.",
   "faq": [
-    { "q": "Qu'est-ce que je reçois ?", "a": "Un PDF de 60 pages au format téléphone : la méthode, 14 plats en photos avec leurs recettes, deux menus à alterner sur quatre semaines, la liste du marché et un tableau de suivi sur 12 semaines." },
-    { "q": "Comment je reçois le guide ?", "a": "Dès que ton paiement est confirmé, un e-mail t'envoie un lien de téléchargement personnel, valable 24 heures. Enregistre ton fichier dès réception." },
-    { "q": "Faut-il acheter des aliments spéciaux ?", "a": "Non. Tout se trouve au marché : poisson, œufs, haricots, gombo, feuilles, riz, attiéké, igname. Une page du guide t'indique quoi prendre à la place quand un aliment est trop cher." },
-    { "q": "Faut-il peser les aliments ou compter les calories ?", "a": "Non. Ta main te sert de repère : le poing pour le féculent, la paume pour le poisson ou la viande, le pouce pour la pâte d'arachide." },
-    { "q": "En combien de temps vais-je voir un résultat ?", "a": "Le guide vise une perte de poids progressive, qui tient. Le rythme change d'une personne à l'autre, selon l'âge, le poids de départ et les traitements. Une page t'explique à quoi t'attendre, une autre quoi faire quand la balance ne bouge plus." },
-    { "q": "Ce guide remplace-t-il un médecin ?", "a": "Non. Il s'adresse aux adultes et ne remplace pas un suivi médical. En cas de diabète, de tension, de maladie chronique, d'allaitement ou de traitement quotidien, demande l'accord d'un professionnel de santé avant de commencer. Pendant une grossesse, attends l'accouchement." },
-    { "q": "Je n'ai pas reçu l'e-mail.", "a": "Regarde dans tes courriers indésirables. Si tu ne le trouves pas, écris-moi sur WhatsApp avec l'adresse e-mail utilisée, je te renvoie ton lien.", "whatsapp": true },
-    { "q": "Puis-je être remboursé ?", "a": "Le guide est un fichier numérique : une fois téléchargé, il ne peut pas être rendu, donc l'achat n'est pas remboursable. En cas de problème technique (lien qui ne fonctionne pas, fichier qui ne s'ouvre pas), écris-moi sur WhatsApp : je te renvoie ton fichier.", "whatsapp": true },
-    { "q": "Je peux partager le guide ?", "a": "Le fichier est personnel et porte l'adresse e-mail de l'acheteur. Si une amie en a besoin, elle peut l'acheter à son tour." }
+    {
+      "q": "Qu'est-ce que je reçois ?",
+      "a": "Un PDF de 75 pages au format téléphone : un cours illustré sur la digestion et le ventre, la méthode, 14 plats en photos avec leurs recettes, deux menus à alterner sur quatre semaines, la liste du marché et un tableau de suivi sur 12 semaines."
+    },
+    {
+      "q": "Comment je reçois le guide ?",
+      "a": "Dès que ton paiement est confirmé, un e-mail t'envoie un lien de téléchargement personnel, valable 24 heures. Enregistre ton fichier dès réception."
+    },
+    {
+      "q": "Faut-il acheter des aliments spéciaux ?",
+      "a": "Non. Tout se trouve au marché : poisson, œufs, haricots, gombo, feuilles, riz, attiéké, igname. Une page du guide t'indique quoi prendre à la place quand un aliment est trop cher."
+    },
+    {
+      "q": "Faut-il peser les aliments ou compter les calories ?",
+      "a": "Non. Ta main te sert de repère : le poing pour le féculent, la paume pour le poisson ou la viande, le pouce pour la pâte d'arachide."
+    },
+    {
+      "q": "Est-ce que mon ventre va diminuer ?",
+      "a": "Personne ne choisit l'endroit où la graisse part. Quand on mincit, elle quitte tout le corps, et le ventre suit, plus ou moins vite selon les personnes. Le guide t'explique pourquoi il grossit, ce qui aide à le réduire, et dans quels cas un gros ventre doit être montré à un soignant."
+    },
+    {
+      "q": "En combien de temps vais-je voir un résultat ?",
+      "a": "Le guide vise une perte de poids progressive, qui tient. Le rythme change d'une personne à l'autre, selon l'âge, le poids de départ et les traitements. Une page t'explique à quoi t'attendre, une autre quoi faire quand la balance ne bouge plus."
+    },
+    {
+      "q": "Ce guide remplace-t-il un médecin ?",
+      "a": "Non. Il s'adresse aux adultes et ne remplace pas un suivi médical. En cas de diabète, de tension, de maladie chronique, d'allaitement ou de traitement pour une maladie, demande l'accord d'un professionnel de santé avant de commencer. Pendant une grossesse, attends l'accouchement."
+    },
+    {
+      "q": "Je n'ai pas reçu l'e-mail.",
+      "a": "Regarde dans tes courriers indésirables. Si tu ne le trouves pas, écris-moi sur WhatsApp avec l'adresse e-mail utilisée, je te renvoie ton lien.",
+      "whatsapp": true
+    },
+    {
+      "q": "Puis-je être remboursé ?",
+      "a": "Le guide est un fichier numérique : une fois téléchargé, il ne peut pas être rendu, donc l'achat n'est pas remboursable. En cas de problème technique (lien qui ne fonctionne pas, fichier qui ne s'ouvre pas), écris-moi sur WhatsApp : je te renvoie ton fichier.",
+      "whatsapp": true
+    },
+    {
+      "q": "Je peux partager le guide ?",
+      "a": "Le fichier est personnel et porte l'adresse e-mail de l'acheteur. Si une amie en a besoin, elle peut l'acheter à son tour."
+    },
+    {
+      "q": "Je vis hors de Côte d'Ivoire, je peux acheter ?",
+      "a": "Oui, avec une carte Visa ou Mastercard. 5 000 FCFA font environ 7,60 euros. Le guide arrive par e-mail, où que tu sois."
+    }
   ],
   "seo": {
     "title": "Mon guide minceur : mincir sans s'affamer et sans se ruiner | Lamine Diabaté",
-    "description": "Mincir en gardant l'attiéké, le riz, le foutou et le poisson braisé : 14 plats de chez nous, deux menus sur quatre semaines et la liste du marché. PDF de 60 pages, 5 000 FCFA."
+    "description": "Mincir en gardant l'attiéké, le riz, le foutou et le poisson braisé : 14 plats de chez nous, deux menus sur quatre semaines et la liste du marché. PDF de 75 pages, 5 000 FCFA."
   },
   "whatsapp_buy": "Bonjour, je veux acheter « Mon guide minceur » (5 000 FCFA).",
   "body": ""
