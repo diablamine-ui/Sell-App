@@ -122,10 +122,12 @@ export function stampTail(idx, label, opts = {}) {
     const key = `${x1},${y1},${x2}`;
     if (!stamps[key]) {
       stamps[key] = next++;
+      // Petit format (PDF pensé pour le téléphone) : la ligne descend pour ne pas toucher le pied de page.
+      const up = x2 - x1 < 320 ? 6 : 14;
       // Taille demandée, réduite si la ligne (adresse longue) dépasse la largeur de la page.
       const pt = Math.min(fontSize, (x2 - x1 - 60) / textWidth(text, 1));
       const w = textWidth(text, pt);
-      add(stamps[key], 0, stream(textPath(text, pt, x1 + (x2 - x1 - w) / 2, y1 + 14, gray)));
+      add(stamps[key], 0, stream(textPath(text, pt, x1 + (x2 - x1 - w) / 2, y1 + up, gray)));
     }
     let d = p.dict;
     const m = d.match(/\/Contents\s*(\[[^\]]*\]|\d+\s+\d+\s+R)/);
