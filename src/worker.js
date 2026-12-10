@@ -929,7 +929,12 @@ Référence de commande : ${ref}${up ? `\n\nP.S. ${up.text}\n${up.title}, ${fcfa
       event_name: 'Purchase', event_time: t, event_id: ref, action_source: 'website',
       event_source_url: m.url || origin, user_data: ud,
       custom_data: { value: o.amount, currency: 'XOF', content_ids: [o.slug], content_type: 'product', content_name: e.title },
-    }]).catch(() => {}));
+    }]).then(async (r) => {
+      // On garde la réponse de Meta sur la commande : un achat non reçu par Meta se voit tout de suite.
+      const txt = (await r.text().catch(() => '')).slice(0, 200);
+      if (!r.ok) console.error('capi purchase', r.status, txt);
+      await env.DB.prepare("UPDATE orders SET meta=json_set(meta,'$.capi',?1) WHERE reference=?2").bind(r.ok ? 'ok' : r.status + ' ' + txt, ref).run();
+    }).catch((e) => console.error('capi purchase', e && e.message)));
   }
   return paid;
 }
