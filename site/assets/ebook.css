@@ -137,6 +137,14 @@ body.has-buybar .eb-foot { padding-bottom: 96px; }
 
 /* Achat */
 .buy-note { color: var(--gris); font-size: 14px; margin-top: 6px; }
+.bump { display: flex; gap: 12px; align-items: flex-start; margin: 4px 0 16px; padding: 12px; border: 2px dashed var(--trait); border-radius: 12px; background: var(--coton); cursor: pointer; }
+.bump.on { border-style: solid; border-color: var(--action); background: var(--blanc); }
+.bump img { width: 54px; height: auto; border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,.18); flex: none; }
+.bump-txt { display: block; min-width: 0; }
+.bump-top { display: flex; gap: 8px; align-items: flex-start; }
+.bump-top input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: var(--action); }
+.bump-top strong { font-size: 15.5px; line-height: 1.35; }
+.bump-desc { display: block; font-size: 14px; line-height: 1.45; color: var(--gris); margin-top: 5px; }
 .pending { margin-top: 14px; padding: 14px 16px; border-radius: 12px; background: #FFF6E5; border: 1px solid #F0D9A8; }
 .pending strong { display: block; }
 .pending p { font-size: 15px; margin-top: 4px; color: #4A3B1A; }

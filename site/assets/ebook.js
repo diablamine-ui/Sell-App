@@ -290,15 +290,36 @@
         '<div class="field"><label for="buyTel">Ton numéro WhatsApp</label>' +
         '<input id="buyTel" type="tel" inputmode="tel" autocomplete="tel" required value="' + esc(savedTel) + '" placeholder="07 07 07 07 07" aria-describedby="buyTelHelp">' +
         '<p class="field-help" id="buyTelHelp">Pour t’aider sur WhatsApp si le paiement bloque ou si l’e-mail n’arrive pas.</p></div>' +
-        '<button class="btn btn-primary btn-block" type="submit" id="buyGo">Payer ' + money(E.price) + '</button>' +
+        bumpBox() +
+        '<button class="btn btn-primary btn-block" type="submit" id="buyGo">Payer ' + money(total()) + '</button>' +
         payPills() + '<p class="buy-note">Paiement sécurisé par Paystack. Wave ne s’ouvre pas ? Ouvre cette page dans Chrome, puis relance le paiement.</p>' +
       '</form><div id="buyMsg"></div>';
     sheet.hidden = false;
     document.body.style.overflow = 'hidden';
     setTimeout(function () { var i = document.getElementById('buyEmail'); if (i) i.focus(); }, 60);
     document.getElementById('buyForm').addEventListener('submit', submitBuy);
+    var bc = document.getElementById('buyBump');
+    if (bc) bc.addEventListener('change', function () {
+      bumpOn = bc.checked;
+      bc.closest('.bump').classList.toggle('on', bumpOn);
+      document.getElementById('buyGo').textContent = 'Payer ' + money(total());
+      track('AddToCart', { content_ids: [E.bump.slug], content_type: 'product', content_name: E.bump.title, value: E.bump.price, currency: 'XOF' });
+    });
     track('InitiateCheckout', product());
     if (window.DLM) DLM.clic(E.slug);
+  }
+  // Offre ajoutée au formulaire : décochée au départ, l'acheteur choisit.
+  var bumpOn = false;
+  function hasBump() { return !!(E.bump && E.bump.slug && E.bump.price > 0 && !E.gift); }
+  function total() { return E.price + (hasBump() && bumpOn ? E.bump.price : 0); }
+  function bumpBox() {
+    if (!hasBump()) return '';
+    var b = E.bump;
+    return '<label class="bump' + (bumpOn ? ' on' : '') + '">' +
+      (b.cover ? '<img src="' + esc(b.cover) + '" alt="" width="54" height="96">' : '') +
+      '<span class="bump-txt"><span class="bump-top"><input type="checkbox" id="buyBump"' + (bumpOn ? ' checked' : '') + '>' +
+      '<strong>Ajoute le ' + fr(b.title) + ' : + ' + money(b.price) + '</strong></span>' +
+      (b.text ? '<span class="bump-desc">' + fr(b.text) + '</span>' : '') + '</span></label>';
   }
   function closeBuy() {
     sheet.hidden = true;
@@ -338,7 +359,7 @@
     try { localStorage.setItem('eb_email', email); localStorage.setItem('eb_tel', tel); } catch (e) {}
     var btn = document.getElementById('buyGo');
     btn.disabled = true; btn.textContent = 'Un instant…';
-    api('/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: E.slug, email: email, phone: tel, fbp: readCookie('_fbp'), fbc: readCookie('_fbc'), src: window.DLM ? DLM.src : '', gift: E.gift || undefined }) })
+    api('/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: E.slug, email: email, phone: tel, bump: hasBump() && bumpOn ? true : undefined, fbp: readCookie('_fbp'), fbc: readCookie('_fbc'), src: window.DLM ? DLM.src : '', gift: E.gift || undefined }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, status: r.status, d: d }; }); })
       .then(function (res) {
         if (res.ok && res.d && res.d.url) { location.href = res.d.url; return; }
@@ -350,10 +371,10 @@
         showWa(email);
       })
       .catch(function () { fail('Connexion impossible. Vérifie ton réseau puis réessaie.'); });
-    function fail(msg) { btn.disabled = false; btn.textContent = 'Payer ' + money(E.price); help.textContent = msg; }
+    function fail(msg) { btn.disabled = false; btn.textContent = 'Payer ' + money(total()); help.textContent = msg; }
   }
   function showWa(email) {
-    var msg = (E.whatsapp_buy || ('Bonjour, je veux acheter « ' + E.title + ' ».')) + '\nMon adresse e-mail : ' + email;
+    var msg = (E.whatsapp_buy || ('Bonjour, je veux acheter « ' + E.title + ' ».')) + (hasBump() && bumpOn ? '\nAvec le ' + E.bump.title + ' (+ ' + money(E.bump.price) + ').' : '') + '\nMon adresse e-mail : ' + email;
     document.getElementById('buyMsg').innerHTML = '<a class="btn btn-secondary btn-block" style="margin-top:12px" href="' + esc(waLink(msg)) + '" target="_blank" rel="noopener" data-lead>Commander sur WhatsApp</a>';
   }
   // Paiement en ligne pas encore ouvert : on bascule sur WhatsApp, avec l'e-mail déjà dans le message.

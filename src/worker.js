@@ -789,6 +789,19 @@ async function upsellFor(env, e, email) {
   if (bought) return null;
   return { slug: u.slug, title: frTypo(n.title), cover: n.cover || '', price: n.price, text: frTypo(u.text) };
 }
+// Fichiers d'une commande : ceux du produit, puis ceux de l'offre ajoutée (qui pointent vers leur produit d'origine).
+function orderBump(o) {
+  try { const m = JSON.parse(o.meta || '{}'); return /^[a-z0-9-]{1,80}$/.test(m.bump || '') ? m.bump : ''; } catch { return ''; }
+}
+async function orderItems(env, o, e) {
+  const items = ((e && e.files && e.files.items) || []).slice();
+  const bs = orderBump(o);
+  if (bs) {
+    const be = await getEbook(env, bs);
+    ((be && be.files && be.files.items) || []).forEach((f, i) => items.push({ ...f, src: f.src || { slug: be.pdf_slug || bs, i } }));
+  }
+  return items;
+}
 async function waNumberOf(env) {
   try {
     const row = await env.DB.prepare("SELECT data FROM docs WHERE col='shop_config' AND id='sell_config'").first();
@@ -832,6 +845,13 @@ async function checkout(req, env) {
     if (!g || slug !== GIFT.ebook || !giftOfferOpen(g)) return err(410, 'gift_expired');
     price = Math.min(price, GIFT.price);
   }
+  // Offre ajoutée au formulaire (case à cocher) : le prix vient du produit lié, jamais du navigateur.
+  let bump = null;
+  if (b.bump === true && e.bump && /^[a-z0-9-]{1,80}$/.test(e.bump.slug || '')) {
+    const be = await getEbook(env, e.bump.slug);
+    const bp = be && be.active !== false ? parseInt(be.price, 10) : 0;
+    if (bp > 0) { bump = { slug: e.bump.slug, price: bp, title: be.title }; price += bp; }
+  }
 
   const origin = new URL(req.url).origin;
   const ref = 'LDL-' + Date.now().toString(36).toUpperCase() + '-' + randHex(5).toUpperCase();
@@ -843,6 +863,8 @@ async function checkout(req, env) {
     url: productUrl(origin, slug, e),
     gift: gift || undefined,
     src: cleanSrc(b.src) || undefined,
+    bump: bump ? bump.slug : undefined,
+    bp: bump ? bump.price : undefined,
   };
   await env.DB.prepare('INSERT INTO orders(reference,slug,email,amount,created_at,meta,phone) VALUES(?,?,?,?,?,?,?)')
     .bind(ref, slug, email, price, now(), JSON.stringify(meta), phone).run();
@@ -857,7 +879,7 @@ async function checkout(req, env) {
       reference: ref,
       callback_url: origin + '/merci',
       channels: ['mobile_money', 'card'],
-      metadata: JSON.stringify({ slug, produit: e.title, custom_fields: [{ display_name: 'WhatsApp', variable_name: 'whatsapp', value: '+' + phone }] }),
+      metadata: JSON.stringify({ slug, produit: e.title + (bump ? ' + ' + bump.title : ''), custom_fields: [{ display_name: 'WhatsApp', variable_name: 'whatsapp', value: '+' + phone }] }),
     }),
   });
   const j = await r.json().catch(() => ({}));
@@ -909,7 +931,8 @@ async function fulfill(env, ctx, ref, origin) {
   const e = (await getEbook(env, o.slug)) || { title: o.slug, files: { items: [] } };
   const link = await dlLink(env, origin, ref);
   const wa = await waNumberOf(env);
-  const files = ((e.files && e.files.items) || []).map((f) => `- ${f.name}${f.pages ? ` (${f.pages} pages)` : ''}`).join('\n');
+  const items = await orderItems(env, o, e);
+  const files = items.map((f) => `- ${f.name}${f.pages ? ` (${f.pages} pages)` : ''}`).join('\n');
   const up = await upsellFor(env, e, o.email);
   const body =
 `Bonjour,
@@ -930,8 +953,9 @@ Référence de commande : ${ref}${up ? `\n\nP.S. ${up.text}\n${up.title}, ${fcfa
   if (ok) await env.DB.prepare('UPDATE orders SET mailed=1 WHERE reference=?').bind(ref).run();
   paid.mailed = ok ? 1 : 0;
   if (env.ADMIN_EMAIL) {
-    ctx.waitUntil(sendMail(env, env.ADMIN_EMAIL, `Nouvelle vente : ${e.title} (${fcfa(o.amount)})`,
-      `${e.title}\n${fcfa(o.amount)} par ${d.channel || 'paiement en ligne'}\nAcheteur : ${o.email}${o.phone ? ' (WhatsApp +' + o.phone + ')' : ''}\nRéférence : ${ref}\nE-mail de livraison : ${ok ? 'envoyé' : 'ÉCHEC, à renvoyer'}`).catch(() => {}));
+    const bt = orderBump(o) ? ' + ' + (items[items.length - 1] || {}).name : '';
+    ctx.waitUntil(sendMail(env, env.ADMIN_EMAIL, `Nouvelle vente : ${e.title}${bt} (${fcfa(o.amount)})`,
+      `${e.title}${bt}\n${fcfa(o.amount)} par ${d.channel || 'paiement en ligne'}\nAcheteur : ${o.email}${o.phone ? ' (WhatsApp +' + o.phone + ')' : ''}\nRéférence : ${ref}\nE-mail de livraison : ${ok ? 'envoyé' : 'ÉCHEC, à renvoyer'}`).catch(() => {}));
   }
   if (env.META_CAPI_TOKEN) {
     let m = {};
@@ -943,7 +967,7 @@ Référence de commande : ${ref}${up ? `\n\nP.S. ${up.text}\n${up.title}, ${fcfa
     ctx.waitUntil(sendToMeta(env, [{
       event_name: 'Purchase', event_time: t, event_id: ref, action_source: 'website',
       event_source_url: m.url || origin, user_data: ud,
-      custom_data: { value: o.amount, currency: 'XOF', content_ids: [o.slug], content_type: 'product', content_name: e.title },
+      custom_data: { value: o.amount, currency: 'XOF', content_ids: orderBump(o) ? [o.slug, orderBump(o)] : [o.slug], content_type: 'product', content_name: e.title },
     }]).then(async (r) => {
       // On garde la réponse de Meta sur la commande : un achat non reçu par Meta se voit tout de suite.
       const txt = (await r.text().catch(() => '')).slice(0, 200);
@@ -1009,7 +1033,7 @@ async function download(req, env, ctx, url) {
   const help = `<p>Écris-moi sur WhatsApp avec l’adresse e-mail utilisée pour l’achat, je te renvoie tes fichiers.</p><p><a class="btn btn-primary" href="https://wa.me/${wa}?text=${encodeURIComponent('Bonjour, j’ai besoin d’aide pour télécharger mes fichiers. Référence : ' + ref)}">Écrire sur WhatsApp</a></p>`;
   if (!o || o.status !== 'paid') return dlPage('Paiement non confirmé', '<h1>Ce paiement n’est pas encore confirmé.</h1>' + help);
   const e = (await getEbook(env, o.slug)) || { title: o.slug, files: { items: [] } };
-  const items = (e.files && e.files.items) || [];
+  const items = await orderItems(env, o, e);
   const expires = (o.paid_at || 0) + DL_HOURS * 3600;
   if (now() > expires) return dlPage('Lien expiré', '<h1>Ce lien a expiré.</h1><p>Il était valable ' + DL_HOURS + ' heures après ton achat.</p>' + help);
   let used = {};
