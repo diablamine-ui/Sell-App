@@ -1105,7 +1105,7 @@ async function download(req, env, ctx, url) {
     try {
       let idx = await env.FILES.get(`pdfidx/${fSlug}/${fi}.json`, { type: 'json' });
       if (!idx || idx.len !== bytes.length) {
-        idx = indexPdf(bytes);
+        idx = await indexPdf(bytes);
         await env.FILES.put(`pdfidx/${fSlug}/${fi}.json`, JSON.stringify(idx));
       }
       // Assez grand et assez foncé pour que l'acheteur le voie : c'est ce qui dissuade de partager le fichier.
@@ -1258,7 +1258,7 @@ async function giftRoute(req, env, ctx, url) {
     try {
       let idx = await env.FILES.get(`pdfidx/${GIFT.ebook}/${ki}.json`, { type: 'json' });
       if (!idx || idx.len !== bytes.length) {
-        idx = indexPdf(bytes);
+        idx = await indexPdf(bytes);
         await env.FILES.put(`pdfidx/${GIFT.ebook}/${ki}.json`, JSON.stringify(idx));
       }
       tail = stampTail(idx, `Offert à ${g.name} par Lamine Diabaté. Merci de ne pas le diffuser.`, { skipFirst: true, size: 9, gray: 0.3 });
@@ -1397,7 +1397,7 @@ async function uploadPdf(req, env, url) {
   await env.FILES.put(`pdf/${slug}/${i}.pdf`, buf, { metadata: { name: name || `${i + 1}.pdf`, size: buf.byteLength, at: now() } });
   let wm = true;
   try {
-    await env.FILES.put(`pdfidx/${slug}/${i}.json`, JSON.stringify(indexPdf(new Uint8Array(buf))));
+    await env.FILES.put(`pdfidx/${slug}/${i}.json`, JSON.stringify(await indexPdf(new Uint8Array(buf))));
   } catch (e) {
     wm = false;
     await env.FILES.delete(`pdfidx/${slug}/${i}.json`);
