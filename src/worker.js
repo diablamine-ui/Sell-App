@@ -789,6 +789,28 @@ async function upsellFor(env, e, email) {
   if (bought) return null;
   return { slug: u.slug, title: frTypo(n.title), cover: n.cover || '', price: n.price, text: frTypo(u.text) };
 }
+// Fichier livré par le dépôt sous forme chiffrée (site/scelles/<adresse>-<n>.bin, AES-GCM), la clé restant dans D1
+// (docs « sealed »). À la première demande, il est déchiffré et rangé à sa place habituelle ; ensuite tout passe par FILES.
+async function unsealPdf(env, slug, i) {
+  try {
+    const row = await env.DB.prepare("SELECT data FROM docs WHERE col='sealed' AND id=?").bind(`${slug}/${i}`).first();
+    if (!row) return { value: null };
+    const d = JSON.parse(row.data);
+    const b64 = (x) => Uint8Array.from(atob(x), (c) => c.charCodeAt(0));
+    const r = await env.ASSETS.fetch(new Request(`${SITE}/scelles/${slug}-${i}.bin`));
+    if (!r.ok) return { value: null };
+    const key = await crypto.subtle.importKey('raw', b64(d.k), 'AES-GCM', false, ['decrypt']);
+    const buf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(d.iv) }, key, await r.arrayBuffer());
+    const head = new Uint8Array(buf.slice(0, 5));
+    if (String.fromCharCode(...head) !== '%PDF-') return { value: null };
+    const metadata = { name: d.name || `${i + 1}.pdf`, size: buf.byteLength, at: now() };
+    await env.FILES.put(`pdf/${slug}/${i}.pdf`, buf, { metadata });
+    return { value: buf, metadata };
+  } catch (e) {
+    console.error('fichier scellé', slug, i, e && e.message);
+    return { value: null };
+  }
+}
 // Fichiers d'une commande : ceux du produit, puis ceux de l'offre ajoutée (qui pointent vers leur produit d'origine).
 function orderBump(o) {
   try { const m = JSON.parse(o.meta || '{}'); return /^[a-z0-9-]{1,80}$/.test(m.bump || '') ? m.bump : ''; } catch { return ''; }
@@ -1070,7 +1092,8 @@ async function download(req, env, ctx, url) {
     // Un pack ne stocke pas de fichiers : chacun de ses fichiers pointe vers celui du livre seul.
     const src = items[i].src && /^[a-z0-9-]{1,80}$/.test(items[i].src.slug || '') ? items[i].src : null;
     const fSlug = src ? src.slug : pdfSlug, fi = src ? (parseInt(src.i, 10) || 0) : i;
-    const file = await env.FILES.getWithMetadata(`pdf/${fSlug}/${fi}.pdf`, { type: 'arrayBuffer' });
+    let file = await env.FILES.getWithMetadata(`pdf/${fSlug}/${fi}.pdf`, { type: 'arrayBuffer' });
+    if (!file.value) file = await unsealPdf(env, fSlug, fi);
     if (!file.value) {
       await release();
       return dlPage('Fichier indisponible', '<h1>Ce fichier n’est pas disponible pour le moment.</h1>' + help);
