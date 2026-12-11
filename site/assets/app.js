@@ -825,14 +825,24 @@
   }
 
   // Achat d'un PDF : e-mail, puis paiement Paystack ; le lien de téléchargement arrive sur la page « merci » et par e-mail.
+  // Numéro WhatsApp : 10 chiffres ivoiriens, ou numéro étranger commençant par + ou 00.
+  function telOk(v) {
+    var raw = String(v || '').trim(), d = raw.replace(/[^\d]/g, '');
+    if (/^00/.test(d)) d = d.slice(2);
+    if (/^0\d{9}$/.test(d) && !/^\+/.test(raw)) return true;
+    if (/^225\d{10}$/.test(d)) return true;
+    return /^(\+|00)/.test(raw) && /^[1-9]\d{7,14}$/.test(d) && !/^225/.test(d);
+  }
   function openPdfBuy(p) {
     var body = document.getElementById('pdfBody');
-    var saved = '';
-    try { saved = localStorage.getItem('eb_email') || ''; } catch (e) {}
+    var saved = '', savedTel = '';
+    try { saved = localStorage.getItem('eb_email') || ''; savedTel = localStorage.getItem('eb_tel') || ''; } catch (e) {}
     body.innerHTML = '<div class="order-book">' + pdfCover(p, { eager: true }) + '<div><p class="line-title">' + esc(p.title) + '</p><p class="line-price">' + money(p.price) + ', en PDF</p></div></div>' +
       '<form class="form" id="pdfForm" novalidate>' +
         '<div class="field"><label for="pdfEmail">Ton adresse e-mail</label><input id="pdfEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" value="' + esc(saved) + '" aria-describedby="pdfHelp">' +
         '<p class="field-help" id="pdfHelp">Ton lien de téléchargement est aussi envoyé à cette adresse. Vérifie-la bien.</p></div>' +
+        '<div class="field"><label for="pdfTel">Ton numéro WhatsApp</label><input id="pdfTel" type="tel" inputmode="tel" autocomplete="tel" value="' + esc(savedTel) + '" placeholder="07 07 07 07 07" aria-describedby="pdfTelHelp">' +
+        '<p class="field-help" id="pdfTelHelp">Pour t’aider sur WhatsApp si le paiement bloque ou si l’e-mail n’arrive pas.</p></div>' +
         '<button class="btn btn-primary btn-block" type="submit" id="pdfGo">Payer ' + money(p.price) + '</button>' +
         '<p class="form-note">Wave, Orange Money, MTN ou carte bancaire. Paiement sécurisé par Paystack. Wave ne s’ouvre pas ? Ouvre cette page dans Chrome, puis relance le paiement.</p>' +
       '</form><div id="pdfMsg"></div>';
@@ -851,14 +861,23 @@
         return;
       }
       input.removeAttribute('aria-invalid');
-      try { localStorage.setItem('eb_email', email); } catch (e) {}
+      var telIn = document.getElementById('pdfTel'), telHelp = document.getElementById('pdfTelHelp'), tel = telIn.value.trim();
+      if (!telOk(tel)) {
+        telIn.setAttribute('aria-invalid', 'true');
+        telHelp.textContent = 'Ce numéro ne semble pas complet. Exemple : 07 07 07 07 07. Hors de Côte d’Ivoire, commence par l’indicatif : +33 6 12 34 56 78.';
+        telIn.focus();
+        return;
+      }
+      telIn.removeAttribute('aria-invalid');
+      try { localStorage.setItem('eb_email', email); localStorage.setItem('eb_tel', tel); } catch (e) {}
       btn.disabled = true; btn.textContent = 'Un instant…';
       function fail(msg) { btn.disabled = false; btn.textContent = 'Payer ' + money(p.price); help.textContent = msg; }
-      api('/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: p.slug, email: email, fbp: readCookie('_fbp'), fbc: readCookie('_fbc'), src: window.DLM ? DLM.src : '' }) })
+      api('/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: p.slug, email: email, phone: tel, fbp: readCookie('_fbp'), fbc: readCookie('_fbc'), src: window.DLM ? DLM.src : '' }) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, status: r.status, d: d }; }); })
         .then(function (res) {
           if (res.ok && res.d.url) { location.href = res.d.url; return; }
           if (res.status === 429) return fail('Trop de tentatives. Réessaie dans quelques minutes.');
+          if (res.status === 400 && res.d && res.d.error === 'bad_phone') return fail('Vérifie ton numéro WhatsApp puis réessaie.');
           if (res.status === 400) return fail('Vérifie ton adresse e-mail puis réessaie.');
           fail('Le paiement n’a pas pu démarrer. Réessaie dans un instant, ou commande sur WhatsApp.');
           document.getElementById('pdfMsg').innerHTML = '<a class="btn btn-secondary btn-block" href="' + esc(waLink('Bonjour, je veux acheter le PDF « ' + p.title + ' ». Mon adresse e-mail : ' + email)) + '" target="_blank" rel="noopener">Commander sur WhatsApp</a>';

@@ -799,6 +799,18 @@ async function waNumberOf(env) {
 }
 function fcfa(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' FCFA'; }
 
+// Numéro WhatsApp de l'acheteur, ramené au format international sans « + » (225 0707070707).
+// Un numéro ivoirien à 10 chiffres reçoit l'indicatif 225 ; un numéro étranger doit commencer par + ou 00.
+function normPhone(v) {
+  const raw = String(v || '').trim();
+  let d = raw.replace(/[^\d]/g, '');
+  if (/^00/.test(d)) d = d.slice(2);
+  if (/^0\d{9}$/.test(d) && !/^\+/.test(raw)) d = '225' + d;
+  if (/^225\d{10}$/.test(d)) return d;
+  if (/^\+|^00/.test(raw) && /^[1-9]\d{7,14}$/.test(d) && !/^225/.test(d)) return d;
+  return '';
+}
+
 async function checkout(req, env) {
   if (!(await rateOk(env, 'checkout:' + clientIp(req), 20, 3600))) return err(429, 'too_many');
   const b = await readJson(req, 2048);
@@ -806,6 +818,8 @@ async function checkout(req, env) {
   const email = String(b.email || '').trim().toLowerCase();
   if (!/^[a-z0-9-]{1,80}$/.test(slug)) return err(400, 'bad_product');
   if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(email) || email.length > 200) return err(400, 'bad_email');
+  const phone = normPhone(b.phone);
+  if (!phone) return err(400, 'bad_phone');
   const e = await getEbook(env, slug);
   if (!e || e.active === false) return err(404, 'not_found');
   let price = parseInt(e.price, 10);
@@ -830,8 +844,8 @@ async function checkout(req, env) {
     gift: gift || undefined,
     src: cleanSrc(b.src) || undefined,
   };
-  await env.DB.prepare('INSERT INTO orders(reference,slug,email,amount,created_at,meta) VALUES(?,?,?,?,?,?)')
-    .bind(ref, slug, email, price, now(), JSON.stringify(meta)).run();
+  await env.DB.prepare('INSERT INTO orders(reference,slug,email,amount,created_at,meta,phone) VALUES(?,?,?,?,?,?,?)')
+    .bind(ref, slug, email, price, now(), JSON.stringify(meta), phone).run();
 
   const r = await fetch((env.PAYSTACK_BASE || PAYSTACK_DEFAULT) + '/transaction/initialize', {
     method: 'POST',
@@ -843,7 +857,7 @@ async function checkout(req, env) {
       reference: ref,
       callback_url: origin + '/merci',
       channels: ['mobile_money', 'card'],
-      metadata: JSON.stringify({ slug, produit: e.title }),
+      metadata: JSON.stringify({ slug, produit: e.title, custom_fields: [{ display_name: 'WhatsApp', variable_name: 'whatsapp', value: '+' + phone }] }),
     }),
   });
   const j = await r.json().catch(() => ({}));
@@ -917,12 +931,13 @@ Référence de commande : ${ref}${up ? `\n\nP.S. ${up.text}\n${up.title}, ${fcfa
   paid.mailed = ok ? 1 : 0;
   if (env.ADMIN_EMAIL) {
     ctx.waitUntil(sendMail(env, env.ADMIN_EMAIL, `Nouvelle vente : ${e.title} (${fcfa(o.amount)})`,
-      `${e.title}\n${fcfa(o.amount)} par ${d.channel || 'paiement en ligne'}\nAcheteur : ${o.email}\nRéférence : ${ref}\nE-mail de livraison : ${ok ? 'envoyé' : 'ÉCHEC, à renvoyer'}`).catch(() => {}));
+      `${e.title}\n${fcfa(o.amount)} par ${d.channel || 'paiement en ligne'}\nAcheteur : ${o.email}${o.phone ? ' (WhatsApp +' + o.phone + ')' : ''}\nRéférence : ${ref}\nE-mail de livraison : ${ok ? 'envoyé' : 'ÉCHEC, à renvoyer'}`).catch(() => {}));
   }
   if (env.META_CAPI_TOKEN) {
     let m = {};
     try { m = JSON.parse(o.meta || '{}'); } catch {}
     const ud = { em: [await sha256hex(o.email)], client_ip_address: m.ip || undefined, client_user_agent: m.ua || undefined };
+    if (o.phone) ud.ph = [await sha256hex(o.phone)]; // le numéro aide Meta à reconnaître l'acheteur
     if (m.fbp) ud.fbp = m.fbp;
     if (m.fbc) ud.fbc = m.fbc;
     ctx.waitUntil(sendToMeta(env, [{
@@ -1278,7 +1293,7 @@ async function ebookHtmlPage(env, url, slug, e) {
   const top = `<div class="dlb-top"><a href="/" class="dlb-brand">Dilam B'</a><a href="/" class="dlb-back">Retour à la boutique</a></div>`;
   const foot = `<div class="dlb-foot"><a href="/conditions">Conditions de vente</a><a href="/confidentialite">Confidentialité</a><a href="/">La boutique</a></div>` +
     `<div class="dlb-sheet" id="dlbSheet" hidden><div class="dlb-scrim" data-dlb-close></div><div class="dlb-panel" role="dialog" aria-modal="true" aria-labelledby="dlbTitle"><div class="dlb-head"><strong id="dlbTitle">Recevoir les fichiers</strong><button type="button" class="dlb-x" data-dlb-close aria-label="Fermer">×</button></div><div class="dlb-body" id="dlbBody"></div></div></div>` +
-    `<script type="application/json" id="ebdata">${data}</script><script src="/assets/mesure.js" defer></script><script src="/assets/buy.js" defer></script>`;
+    `<script type="application/json" id="ebdata">${data}</script><script src="/assets/mesure.js?v=20261211" defer></script><script src="/assets/buy.js?v=20261211" defer></script>`;
   const strip = {
     element(el) {
       for (const [name, value] of [...el.attributes]) {
@@ -1362,7 +1377,7 @@ async function listPdf(env, url) {
 }
 // ───────────────────────── statistiques ─────────────────────────
 function cleanSrc(s) {
-  return typeof s === 'string' ? s.replace(/[<>"'`\\{}[\]|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) : '';
+  return typeof s === 'string' ? s.replace(/\+/g, ' ').replace(/[<>"'`\\{}[\]|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) : '';
 }
 const dayOf = (t) => new Date(t * 1000).toISOString().slice(0, 10); // Abidjan est à l'heure UTC
 
@@ -1396,7 +1411,7 @@ async function adminStats(env, url) {
     env.DB.prepare("SELECT day,src,type,SUM(n) n FROM hits WHERE day>=?1 AND (?2='' OR slug=?2) GROUP BY day,src,type").bind(from, slug),
     env.DB.prepare(`SELECT reference,slug,email,amount,status,created_at,paid_at,channel,
       json_extract(meta,'$.src') src, json_extract(meta,'$.ps') ps, json_extract(meta,'$.why') why
-      FROM orders WHERE created_at>=?1 AND (?2='' OR slug=?2) AND slug NOT LIKE 'test-%' ORDER BY created_at DESC LIMIT 3000`)
+      , phone FROM orders WHERE created_at>=?1 AND (?2='' OR slug=?2) AND slug NOT LIKE 'test-%' ORDER BY created_at DESC LIMIT 3000`)
       .bind(Math.floor(Date.parse(from + 'T00:00:00Z') / 1000), slug),
     env.DB.prepare("SELECT id, json_extract(data,'$.title') title FROM docs WHERE col='ebooks' ORDER BY 2"),
   ]);
@@ -1410,9 +1425,14 @@ async function adminStats(env, url) {
       if (paid.has(key(x)) || seen.has(key(x))) continue;
       seen.add(key(x));
     }
-    orders.push({ reference: x.reference, slug: x.slug, email: x.email, amount: x.amount, created_at: x.created_at, paid_at: x.paid_at, channel: x.channel, src: x.src || '', why: x.why || '', etat: orderState(x, t) });
+    orders.push({ reference: x.reference, slug: x.slug, email: x.email, amount: x.amount, created_at: x.created_at, paid_at: x.paid_at, channel: x.channel, src: x.src || '', why: x.why || '', phone: x.phone || '', etat: orderState(x, t) });
   }
-  return json({ from, hits: h.results, orders, products: e.results });
+  const links = {};
+  for (const sl of new Set(orders.filter((x) => x.etat !== 'paye').map((x) => x.slug))) {
+    const eb = await getEbook(env, sl);
+    if (eb) links[sl] = productUrl(SITE, sl, eb);
+  }
+  return json({ from, hits: h.results, orders, products: e.results, links });
 }
 
 // Toutes les heures : on redemande à Paystack l'état des paiements non terminés (échec, abandon, ou réussite non signalée).
@@ -1568,27 +1588,37 @@ async function listLeads(env) {
 }
 
 // ───────────────────────── paiements abandonnés ─────────────────────────
-// Une commande restée « en attente » plus d'une heure (et moins de 24 h) reçoit une seule relance,
-// sauf si la même personne a acheté ce livre entre-temps.
+// Une commande restée « en attente » reçoit deux relances au plus : une heure après (reminded=1),
+// puis le lendemain (reminded=2). Rien n'est envoyé si la même personne a acheté ce livre entre-temps.
 async function abandonedReminders(env) {
   const t = now();
-  const rows = await env.DB.prepare(
-    "SELECT reference, slug, email FROM orders WHERE status='pending' AND reminded=0 AND created_at BETWEEN ? AND ? ORDER BY created_at LIMIT 50"
-  ).bind(t - 24 * 3600, t - 3600).all();
-  const done = new Set();
   const wa = await waNumberOf(env);
-  for (const o of rows.results || []) {
-    const key = o.email + '|' + o.slug;
-    await env.DB.prepare('UPDATE orders SET reminded=1 WHERE reference=?').bind(o.reference).run();
-    if (done.has(key)) continue;
-    done.add(key);
-    const e = await getEbook(env, o.slug);
-    if (!e || e.hidden || e.active === false) continue;
-    const bought = await env.DB.prepare("SELECT 1 FROM orders WHERE email=? AND slug=? AND status='paid' LIMIT 1").bind(o.email, o.slug).first();
-    if (bought) continue;
-    const link = productUrl(SITE, o.slug, e) + (isPdfItem(e) ? '&' : '?') + 'depuis=relance';
-    const m = mailAbandoned(e, link, `https://wa.me/${wa}`);
-    await sendMail(env, o.email, m.subject, m.text, MAIL_LAMINE);
+  const waves = [
+    { from: t - 24 * 3600, to: t - 3600, before: 0, after: 1, mail: mailAbandoned },
+    { from: t - 48 * 3600, to: t - 20 * 3600, before: 1, after: 2, mail: mailAbandoned2 },
+  ];
+  for (const w of waves) {
+    const rows = await env.DB.prepare(
+      "SELECT reference, slug, email FROM orders WHERE status='pending' AND reminded=? AND created_at BETWEEN ? AND ? ORDER BY created_at LIMIT 50"
+    ).bind(w.before, w.from, w.to).all();
+    const done = new Set();
+    for (const o of rows.results || []) {
+      const key = o.email + '|' + o.slug;
+      await env.DB.prepare('UPDATE orders SET reminded=? WHERE reference=?').bind(w.after, o.reference).run();
+      if (done.has(key)) continue;
+      done.add(key);
+      // Une autre tentative du même livre a déjà été relancée à cette étape : pas de doublon.
+      const twin = await env.DB.prepare("SELECT 1 FROM orders WHERE email=? AND slug=? AND reminded>=? AND reference<>? AND created_at>? LIMIT 1")
+        .bind(o.email, o.slug, w.after, o.reference, t - 3 * 86400).first();
+      if (twin) continue;
+      const e = await getEbook(env, o.slug);
+      if (!e || e.hidden || e.active === false) continue;
+      const bought = await env.DB.prepare("SELECT 1 FROM orders WHERE email=? AND slug=? AND status='paid' LIMIT 1").bind(o.email, o.slug).first();
+      if (bought) continue;
+      const link = productUrl(SITE, o.slug, e) + (isPdfItem(e) ? '&' : '?') + 'depuis=relance' + (w.after === 2 ? '-2' : '');
+      const m = w.mail(e, link, `https://wa.me/${wa}`);
+      await sendMail(env, o.email, m.subject, m.text, MAIL_LAMINE);
+    }
   }
 }
 function mailAbandoned(e, link, wa) {
@@ -1601,6 +1631,71 @@ function mailAbandoned(e, link, wa) {
     'Lamine Diabaté',
   ].join('\n\n');
   return { subject: frTypo("Ton paiement n'est pas allé au bout"), text };
+}
+function mailAbandoned2(e, link, wa) {
+  const text = [
+    'Bonjour,',
+    frTypo(`Hier, ton achat de « ${e.title} » ne s'est pas terminé. Je te réécris une dernière fois, au cas où le paiement t'aurait bloqué.`),
+    frTypo("Avec Wave : ouvre le lien ci-dessous dans Chrome, puis relance le paiement. Avec Orange Money ou MTN : vérifie que ton solde couvre " + fcfa(e.price) + ', puis valide sur ton téléphone.'),
+    frTypo('Ton livre est ici :') + ' ' + link,
+    frTypo("Une question sur le contenu avant d'acheter ? Écris-moi sur WhatsApp, je te réponds moi-même :") + ' ' + wa,
+    'Lamine Diabaté',
+  ].join('\n\n');
+  return { subject: frTypo('Ton livre t\'attend toujours'), text };
+}
+
+// ───────────────────────── suivi des acheteurs ─────────────────────────
+// Sept jours puis trente jours après l'achat, un message pour savoir où en est la personne.
+// Seulement pour les achats faits après la mise en place de ce suivi (pas de message surprise aux anciens clients).
+const FOLLOW_FROM = 1796976000; // 11 décembre 2026
+async function buyerFollowUps(env) {
+  const t = now();
+  const wa = await waNumberOf(env);
+  const steps = [
+    { flag: '$.f7', days: 7, mail: mailBuyer7 },
+    { flag: '$.f30', days: 30, mail: mailBuyer30 },
+  ];
+  for (const st of steps) {
+    const rows = await env.DB.prepare(
+      `SELECT reference, slug, email FROM orders WHERE status='paid' AND paid_at>=?1 AND paid_at BETWEEN ?2 AND ?3
+       AND json_extract(meta,'${st.flag}') IS NULL AND slug NOT LIKE 'test-%' ORDER BY paid_at LIMIT 50`
+    ).bind(FOLLOW_FROM, t - (st.days + 3) * 86400, t - st.days * 86400).all();
+    const done = new Set();
+    for (const o of rows.results || []) {
+      await env.DB.prepare(`UPDATE orders SET meta=json_set(meta,'${st.flag}',?1) WHERE reference=?2`).bind(t, o.reference).run();
+      const key = o.email + '|' + o.slug;
+      if (done.has(key)) continue;
+      done.add(key);
+      const e = await getEbook(env, o.slug);
+      if (!e) continue;
+      const m = st.mail(e, wa);
+      await sendMail(env, o.email, m.subject, m.text, MAIL_LAMINE);
+    }
+  }
+}
+function waText(wa, txt) { return `https://wa.me/${wa}?text=${encodeURIComponent(txt)}`; }
+function mailBuyer7(e, wa) {
+  const text = [
+    'Bonjour,',
+    frTypo(`Il y a une semaine, tu as reçu « ${e.title} ». Je voulais savoir : tu as pu commencer ?`),
+    frTypo("Si quelque chose te bloque, un passage pas clair, une question, ou simplement le temps, dis-le-moi en un message sur WhatsApp. Je lis tout et je te réponds :"),
+    waText(wa, frTypo(`Bonjour Lamine, à propos de « ${e.title} » : `)),
+    frTypo("Tu as égaré tes fichiers ? Écris-moi aussi, avec l'adresse e-mail utilisée pour l'achat, je te les renvoie."),
+    'Lamine Diabaté',
+  ].join('\n\n');
+  return { subject: frTypo('Tu as pu commencer ?'), text };
+}
+function mailBuyer30(e, wa) {
+  const text = [
+    'Bonjour,',
+    frTypo(`Cela fait un mois que tu as « ${e.title} ». Où en es-tu aujourd'hui ?`),
+    frTypo("Même un petit progrès compte. Raconte-le-moi en quelques mots sur WhatsApp : ton retour m'aide à améliorer le livre pour les prochains lecteurs."),
+    frTypo("Et si tu as décroché, dis-le aussi, sans gêne. On cherchera ensemble par où reprendre :"),
+    waText(wa, frTypo(`Bonjour Lamine, un mois après « ${e.title} » : `)),
+    frTypo("C'est mon dernier message à ce sujet."),
+    'Lamine Diabaté',
+  ].join('\n\n');
+  return { subject: frTypo('Un mois après, où en es-tu ?'), text };
 }
 
 // ───────────────────────── routeur ─────────────────────────
@@ -1673,7 +1768,10 @@ export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil(recheckPending(env, ctx).catch((e) => console.error('verification paiements', e))
       .then(() => abandonedReminders(env)).catch((e) => console.error('relances paiement', e)));
-    if (new Date(event.scheduledTime || Date.now()).getUTCHours() === 18) ctx.waitUntil(quizFollowUps(env));
+    if (new Date(event.scheduledTime || Date.now()).getUTCHours() === 18) {
+      ctx.waitUntil(quizFollowUps(env));
+      ctx.waitUntil(buyerFollowUps(env).catch((e) => console.error('suivi acheteurs', e)));
+    }
   },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);

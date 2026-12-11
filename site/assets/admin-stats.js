@@ -70,9 +70,10 @@
       (list.length ? list.map(function (k) { return source(k, S[k]); }).join('') : '<div class="card help"><p class="muted">Aucune visite sur cette période.</p></div>') +
       '<h2>Commandes</h2><div class="card">' + (d.orders.length ? d.orders.slice(0, 100).map(function (o) {
         var w = o.etat === 'echoue' || o.etat === 'abandonne' ? why(o.why) : '';
-        return '<div class="ord"><span>' + esc(o.email) + '</span><span class="st ' + o.etat + '">' + ETAT[o.etat] + '</span>' +
+        var relance = o.phone && o.etat !== 'paye' ? relanceWa(o, names[o.slug] || o.slug, (d.links || {})[o.slug]) : '';
+        return '<div class="ord"><span>' + esc(o.email) + (o.phone ? '<br>+' + esc(o.phone) : '') + '</span><span class="st ' + o.etat + '">' + ETAT[o.etat] + '</span>' +
           '<small>' + esc(names[o.slug] || o.slug) + ', ' + num(o.amount) + ' F' + (o.channel ? ', ' + esc(CANAL[o.channel] || o.channel) : '') + '<br>' +
-          esc(date(o.paid_at || o.created_at)) + ', ' + esc(o.src || 'source inconnue') + (w ? '<br>Raison : ' + esc(w) : '') + '</small></div>';
+          esc(date(o.paid_at || o.created_at)) + ', ' + esc(o.src || 'source inconnue') + (w ? '<br>Raison : ' + esc(w) : '') + '</small>' + relance + '</div>';
       }).join('') : '<p class="muted" style="padding:12px 0">Aucune commande sur cette période.</p>') + '</div>' +
       '<h2>Relier une pub Meta</h2><div class="card help"><p class="muted">Sans ce réglage, la visite est comptée mais la pub n’a pas de nom.</p>' +
         '<ol><li>Dans Meta, ouvre la publicité, pas la campagne.</li><li>Descends jusqu’à «&nbsp;Suivi&nbsp;», puis «&nbsp;Paramètres d’URL&nbsp;».</li><li>Colle la ligne ci-dessous sans rien changer. Meta remplace lui-même par le nom de ta pub.</li></ol>' +
@@ -81,6 +82,12 @@
     [].forEach.call(app.querySelectorAll('[data-j]'), function (b) { b.onclick = function () { P.jours = b.getAttribute('data-j'); load(); }; });
     document.getElementById('prod').onchange = function () { P.slug = this.value; load(); };
     document.getElementById('cp').onclick = function () { var b = this; navigator.clipboard.writeText(LINK).then(function () { b.textContent = 'Copié'; }); };
+  }
+  // Relance d'un paiement non abouti : WhatsApp s'ouvre avec le message déjà écrit, il ne reste qu'à l'envoyer.
+  function relanceWa(o, titre, lien) {
+    var txt = 'Bonjour, c’est Lamine de Dilam B’. Tu as commencé à acheter « ' + titre + ' » sur dilamboutique.com, mais le paiement ne s’est pas terminé. ' +
+      'Je peux t’aider à le finir ? Avec Wave, ouvre le lien dans Chrome puis relance le paiement.' + (lien ? ' Le voici : ' + lien + (lien.indexOf('?') >= 0 ? '&' : '?') + 'depuis=whatsapp' : '');
+    return '<a class="mini-b wa" href="https://wa.me/' + encodeURIComponent(o.phone) + '?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener">Relancer sur WhatsApp</a>';
   }
   function tile(n, l, s) { return '<div class="tile"><b>' + n + '</b><span>' + l + '</span>' + (s ? '<small>' + s + '</small>' : '') + '</div>'; }
   function bar(l, n, max) { return '<div class="bar"><span>' + l + '</span><i style="width:' + (max ? Math.max(0, n / max * 100) : 0) + '%"></i><b>' + num(n) + '</b></div>'; }

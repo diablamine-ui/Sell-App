@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   function clean(s) {
-    return String(s || '').replace(/[<>"'`\\{}[\]|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+    return String(s || '').replace(/\+/g, ' ').replace(/[<>"'`\\{}[\]|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
   }
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }

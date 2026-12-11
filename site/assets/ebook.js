@@ -279,14 +279,17 @@
   var lastFocus = null;
   function openBuy() {
     lastFocus = document.activeElement;
-    var saved = '';
-    try { saved = localStorage.getItem('eb_email') || ''; } catch (e) {}
+    var saved = '', savedTel = '';
+    try { saved = localStorage.getItem('eb_email') || ''; savedTel = localStorage.getItem('eb_tel') || ''; } catch (e) {}
     document.getElementById('buyBody').innerHTML =
       '<p class="buy-sum"><strong>' + fr(E.title) + '</strong><br>' + money(E.price) + '</p>' +
       '<form id="buyForm" novalidate>' +
         '<div class="field"><label for="buyEmail">Ton adresse e-mail</label>' +
         '<input id="buyEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required value="' + esc(saved) + '" aria-describedby="buyHelp">' +
         '<p class="field-help" id="buyHelp">Ton lien de téléchargement sera envoyé à cette adresse. Vérifie-la bien.</p></div>' +
+        '<div class="field"><label for="buyTel">Ton numéro WhatsApp</label>' +
+        '<input id="buyTel" type="tel" inputmode="tel" autocomplete="tel" required value="' + esc(savedTel) + '" placeholder="07 07 07 07 07" aria-describedby="buyTelHelp">' +
+        '<p class="field-help" id="buyTelHelp">Pour t’aider sur WhatsApp si le paiement bloque ou si l’e-mail n’arrive pas.</p></div>' +
         '<button class="btn btn-primary btn-block" type="submit" id="buyGo">Payer ' + money(E.price) + '</button>' +
         payPills() + '<p class="buy-note">Paiement sécurisé par Paystack. Wave ne s’ouvre pas ? Ouvre cette page dans Chrome, puis relance le paiement.</p>' +
       '</form><div id="buyMsg"></div>';
@@ -302,6 +305,14 @@
     document.body.style.overflow = '';
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
+  // Numéro WhatsApp : 10 chiffres ivoiriens, ou numéro étranger commençant par + ou 00.
+  function telOk(v) {
+    var raw = String(v || '').trim(), d = raw.replace(/[^\d]/g, '');
+    if (/^00/.test(d)) d = d.slice(2);
+    if (/^0\d{9}$/.test(d) && !/^\+/.test(raw)) return true;
+    if (/^225\d{10}$/.test(d)) return true;
+    return /^(\+|00)/.test(raw) && /^[1-9]\d{7,14}$/.test(d) && !/^225/.test(d);
+  }
   function validEmail(v) { return /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v); }
 
   function submitBuy(ev) {
@@ -316,14 +327,23 @@
       return;
     }
     input.removeAttribute('aria-invalid');
-    try { localStorage.setItem('eb_email', email); } catch (e) {}
+    var telIn = document.getElementById('buyTel'), telHelp = document.getElementById('buyTelHelp'), tel = telIn.value.trim();
+    if (!telOk(tel)) {
+      telIn.setAttribute('aria-invalid', 'true');
+      telHelp.textContent = 'Ce numéro ne semble pas complet. Exemple : 07 07 07 07 07. Hors de Côte d’Ivoire, commence par l’indicatif : +33 6 12 34 56 78.';
+      telIn.focus();
+      return;
+    }
+    telIn.removeAttribute('aria-invalid');
+    try { localStorage.setItem('eb_email', email); localStorage.setItem('eb_tel', tel); } catch (e) {}
     var btn = document.getElementById('buyGo');
     btn.disabled = true; btn.textContent = 'Un instant…';
-    api('/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: E.slug, email: email, fbp: readCookie('_fbp'), fbc: readCookie('_fbc'), src: window.DLM ? DLM.src : '', gift: E.gift || undefined }) })
+    api('/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: E.slug, email: email, phone: tel, fbp: readCookie('_fbp'), fbc: readCookie('_fbc'), src: window.DLM ? DLM.src : '', gift: E.gift || undefined }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, status: r.status, d: d }; }); })
       .then(function (res) {
         if (res.ok && res.d && res.d.url) { location.href = res.d.url; return; }
         if (res.status === 429) { fail('Trop de tentatives. Réessaie dans quelques minutes.'); return; }
+        if (res.status === 400 && res.d && res.d.error === 'bad_phone') { fail('Vérifie ton numéro WhatsApp puis réessaie.'); return; }
         if (res.status === 400) { fail('Vérifie ton adresse e-mail puis réessaie.'); return; }
         if (res.status === 503) { pending(email); return; }
         fail('Le paiement n’a pas pu démarrer. Réessaie dans un instant, ou commande sur WhatsApp.');
