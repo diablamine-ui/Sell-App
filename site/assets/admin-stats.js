@@ -86,7 +86,7 @@
   // Relance d'un paiement non abouti : WhatsApp s'ouvre avec le message déjà écrit, il ne reste qu'à l'envoyer.
   function relanceWa(o, titre, lien) {
     var url = lien ? lien + (lien.indexOf('?') >= 0 ? '&' : '?') + 'depuis=whatsapp' : 'https://dilamboutique.com';
-    var txt = 'Bonjour,\n\nJessica, conseillère de la boutique Dilam B’. Vous avez commencé l’achat de « ' + titre + ' » sur dilamboutique.com, mais le paiement n’a pas abouti.\n\n' +
+    var txt = 'Bonjour,\n\nJe suis Jessica, conseillère de la boutique Dilam B’. Vous avez commencé l’achat de « ' + titre + ' » sur dilamboutique.com, mais le paiement n’a pas abouti.\n\n' +
       'Pour le finaliser, ouvrez ce lien dans Chrome (pas dans Facebook ou Instagram), puis payez avec Wave, Orange Money, MTN ou votre carte :\n' + url + '\n\n' +
       'En cas de difficulté, répondez simplement à ce message : je vous accompagne jusqu’à la réception de votre fichier.\n\nBien cordialement,\nJessica, Dilam B’';
     return '<a class="mini-b wa" href="https://wa.me/' + encodeURIComponent(o.phone) + '?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener">Relancer sur WhatsApp</a>';
