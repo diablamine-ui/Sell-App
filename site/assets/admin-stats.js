@@ -70,7 +70,7 @@
       (list.length ? list.map(function (k) { return source(k, S[k]); }).join('') : '<div class="card help"><p class="muted">Aucune visite sur cette période.</p></div>') +
       '<h2>Commandes</h2><div class="card">' + (d.orders.length ? d.orders.slice(0, 100).map(function (o) {
         var w = o.etat === 'echoue' || o.etat === 'abandonne' ? why(o.why) : '';
-        var relance = o.phone && o.etat !== 'paye' ? relanceWa(o, names[o.slug] || o.slug, (d.links || {})[o.slug]) : '';
+        var relance = o.phone && o.etat !== 'paye' ? relanceWa(o, names[o.slug] || o.slug, (d.links || {})[o.slug], (d.courts || {})[o.slug]) : '';
         return '<div class="ord"><span>' + esc(o.email) + (o.phone ? '<br>+' + esc(o.phone) : '') + '</span><span class="st ' + o.etat + '">' + ETAT[o.etat] + '</span>' +
           '<small>' + esc(names[o.slug] || o.slug) + ', ' + num(o.amount) + ' F' + (o.channel ? ', ' + esc(CANAL[o.channel] || o.channel) : '') + '<br>' +
           esc(date(o.paid_at || o.created_at)) + ', ' + esc(o.src || 'source inconnue') + (w ? '<br>Raison : ' + esc(w) : '') + '</small>' + relance + '</div>';
@@ -85,7 +85,7 @@
   }
   // Relance d'un paiement non abouti : WhatsApp s'ouvre avec le message déjà écrit, il ne reste qu'à l'envoyer.
   // Relance d'un paiement non abouti : texte selon la cause et le téléphone, avec ce qui prouve que le message vient de nous.
-  function relanceWa(o, titre, lien) {
+  function relanceWa(o, titre, lien, court) {
     var url = lien || 'https://dilamboutique.com';
     var nav = o.dev === 'ios' ? 'Safari' : o.dev === 'android' ? 'Chrome' : 'Chrome (Android) ou Safari (iPhone)';
     var prix = (parseInt(o.amount, 10) || 0).toLocaleString('fr-FR').replace(/\s/g, ' ') + ' FCFA';
@@ -103,7 +103,7 @@
     var txt = 'Bonjour,\n\nJe suis Jessica, conseillère de la boutique en ligne Dilam B’ (dilamboutique.com).\n\n' +
       'Vous avez commencé l’achat de « ' + titre + ' » (' + prix + '), ' + cause + '\nRéférence de votre commande : ' + o.reference + '\n\n' +
       action + '\n' + url + '\n\n' +
-      'Le paiement se fait sur la page sécurisée de Paystack, notre plateforme de paiement. Nous ne vous demanderons jamais votre code secret Mobile Money, ni par message ni par téléphone. Si vous préférez ne pas ouvrir de lien, tapez simplement dilamboutique.com dans votre navigateur.\n\n' +
+      'Le paiement se fait sur la page sécurisée de Paystack, notre plateforme de paiement. Nous ne vous demanderons jamais votre code secret Mobile Money, ni par message ni par téléphone.' + (court ? ' Si vous préférez ne pas ouvrir de lien, tapez simplement dilamboutique.com/' + court + ' dans votre navigateur.' : '') + '\n\n' +
       'Pour toute question, répondez à ce message.\n\nBien cordialement,\nJessica\nDilam B’';
     return '<a class="mini-b wa" href="https://wa.me/' + encodeURIComponent(o.phone) + '?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener">Relancer sur WhatsApp</a>';
   }

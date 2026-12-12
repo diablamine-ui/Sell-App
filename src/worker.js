@@ -1495,11 +1495,13 @@ async function adminStats(env, url) {
     orders.push({ reference: x.reference, slug: x.slug, email: x.email, amount: x.amount, created_at: x.created_at, paid_at: x.paid_at, channel: x.channel, src: x.src || '', why: x.why || '', phone: x.phone || '', etat: orderState(x, t), fail: payFail(x.ps, x.why), dev: deviceOf(x.ua) });
   }
   const links = {};
+  const courts = {};
   for (const sl of new Set(orders.filter((x) => x.etat !== 'paye').map((x) => x.slug))) {
     const eb = await getEbook(env, sl);
     if (eb) links[sl] = productUrl(SITE, sl, eb);
+    if (eb && /^[a-z0-9-]{2,30}$/.test(eb.court || '')) courts[sl] = eb.court;
   }
-  return json({ from, hits: h.results, orders, products: e.results, links });
+  return json({ from, hits: h.results, orders, products: e.results, links, courts });
 }
 
 // Toutes les heures : on redemande à Paystack l'état des paiements non terminés (échec, abandon, ou réussite non signalée).
@@ -1692,7 +1694,12 @@ async function abandonedReminders(env) {
 // Relances des paiements non aboutis : au vous, signées par la conseillère de la boutique, envoyées au nom de Dilam B'.
 function navOf(dev) { return dev === 'ios' ? 'Safari' : dev === 'android' ? 'Chrome' : 'Chrome (Android) ou Safari (iPhone)'; }
 // Ce qui prouve que le message vient bien de nous : référence, montant, plateforme de paiement, jamais de code demandé.
-const MAIL_CONFIANCE = "Le paiement se fait sur la page sécurisée de Paystack, notre plateforme de paiement. Nous ne vous demanderons jamais votre code secret Mobile Money, ni par message ni par téléphone. Si vous préférez ne pas ouvrir de lien, tapez simplement dilamboutique.com dans votre navigateur.";
+// Adresse courte à taper soi-même (champ « court » du produit, redirection dans site/_redirects) : sans elle, la phrase est retirée.
+function mailConfiance(e) {
+  const court = /^[a-z0-9-]{2,30}$/.test(String((e && e.court) || '')) ? e.court : '';
+  return "Le paiement se fait sur la page sécurisée de Paystack, notre plateforme de paiement. Nous ne vous demanderons jamais votre code secret Mobile Money, ni par message ni par téléphone." +
+    (court ? ` Si vous préférez ne pas ouvrir de lien, tapez simplement dilamboutique.com/${court} dans votre navigateur.` : '');
+}
 const MAIL_SIGNE = "Bien cordialement,\nJessica\nDilam B'";
 function mailAbandoned(e, link, wa, amount, info) {
   info = info || {};
@@ -1716,7 +1723,7 @@ function mailAbandoned(e, link, wa, amount, info) {
     frTypo(`Vous avez commencé l'achat de « ${e.title} » (${prix}), ${cause}`) + (info.ref ? '\n' + frTypo('Référence de votre commande : ') + info.ref : ''),
     frTypo(action) + '\n' + link,
     apres ? frTypo(apres) : '',
-    frTypo(MAIL_CONFIANCE),
+    frTypo(mailConfiance(e)),
     frTypo('Pour toute question, écrivez-moi sur WhatsApp :') + ' ' + wa,
     frTypo(MAIL_SIGNE),
   ].filter(Boolean).join('\n\n');
@@ -1730,7 +1737,7 @@ function mailAbandoned2(e, link, wa, amount, info) {
     frTypo(`Je reviens vers vous au sujet de « ${e.title} » (${fcfa(amount || e.price)}), dont le paiement n'a pas abouti.`) + (info.ref ? '\n' + frTypo('Référence de votre commande : ') + info.ref : ''),
     frTypo((rc ? `Pour vous aider à décider : ${rc} ` : '') + `Vous payez une seule fois ${fcfa(e.price)}, sans abonnement, et le fichier arrive par e-mail dès la confirmation du paiement.`),
     frTypo('Le lien reste disponible :') + '\n' + link,
-    frTypo(MAIL_CONFIANCE),
+    frTypo(mailConfiance(e)),
     frTypo("Une question avant d'acheter ? Écrivez-moi sur WhatsApp, je vous réponds :") + ' ' + wa,
     frTypo(MAIL_SIGNE),
   ].join('\n\n');
