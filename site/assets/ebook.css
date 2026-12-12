@@ -137,6 +137,9 @@ body.has-buybar .eb-foot { padding-bottom: 96px; }
 
 /* Achat */
 .buy-note { color: var(--gris); font-size: 14px; margin-top: 6px; }
+.inapp { margin: 0 0 16px; padding: 12px 14px; border-radius: 12px; background: #FFF6E5; border: 1px solid #F0D9A8; }
+.inapp p { font-size: 14.5px; line-height: 1.45; color: #4A3B1A; margin: 0; }
+.inapp .btn { margin-top: 10px; min-height: 46px; }
 .bump { display: flex; gap: 12px; align-items: flex-start; margin: 4px 0 16px; padding: 12px; border: 2px dashed var(--trait); border-radius: 12px; background: var(--coton); cursor: pointer; }
 .bump.on { border-style: solid; border-color: var(--action); background: var(--blanc); }
 .bump img { width: 54px; height: auto; border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,.18); flex: none; }

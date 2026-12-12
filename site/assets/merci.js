@@ -62,6 +62,33 @@
       '<a class="btn btn-primary" href="' + esc(wa('Bonjour, j’ai un souci avec mon paiement. Référence : ' + ref)) + '">Écrire sur WhatsApp</a>';
   }
 
+  // Paiement refusé ou interrompu : on dit pourquoi et on propose de réessayer tout de suite.
+  var UA = navigator.userAgent || '';
+  var IN_APP = /FBAN|FBAV|FB_IAB|Instagram/i.test(UA);
+  var NAV = /iPhone|iPad|iPod/i.test(UA) ? 'Safari' : 'Chrome';
+  var shown = '';
+  function notDone(d) {
+    if (shown === d.fail) return;
+    shown = d.fail;
+    var h, p;
+    if (d.fail === 'solde') {
+      h = 'Ton paiement n’a pas abouti.';
+      p = 'Ton opérateur l’a refusé : solde insuffisant. Recharge ton compte, ou paie avec un autre moyen : Wave, Orange Money, MTN ou carte.';
+    } else if (d.fail === 'refuse') {
+      h = 'Ton paiement n’a pas abouti.';
+      p = 'Ton opérateur n’a pas validé le paiement. Tu peux réessayer avec le même moyen ou un autre : Wave, Orange Money, MTN ou carte.';
+    } else {
+      h = 'Le paiement n’a pas été terminé.';
+      p = 'Tu peux le reprendre maintenant : ton e-mail et ton numéro sont déjà remplis.' +
+        (IN_APP ? ' Avec Wave, ouvre d’abord la page dans ' + NAV + '.' : '');
+    }
+    var retry = d.url ? d.url + (d.url.indexOf('?') >= 0 ? '&' : '?') + 'depuis=reessai&acheter=1' : '/';
+    box.innerHTML = '<h1>' + esc(h) + '</h1><p>' + esc(p) + '</p>' +
+      '<a class="btn btn-primary btn-block" href="' + esc(retry) + '">Réessayer le paiement</a>' +
+      (d.fail === 'interrompu' ? '<p class="dl-tip">Tu as déjà validé sur ton téléphone ? La confirmation peut prendre une minute, cette page se met à jour toute seule.</p>' : '') +
+      '<p class="dl-tip"><a href="' + esc(wa('Bonjour, mon paiement n’a pas abouti. Référence : ' + ref)) + '">Besoin d’aide ? Écris-moi sur WhatsApp</a></p>';
+  }
+
   function check() {
     tries++;
     fetch('/api/order?ref=' + encodeURIComponent(ref), { headers: { 'X-Dilam': '1' }, credentials: 'same-origin' })
@@ -70,8 +97,10 @@
         if (res.ok && res.d.status === 'paid') return paid(res.d);
         if (res.ok && res.d.status === 'mismatch') return failed('Ce paiement doit être vérifié.');
         if (!res.ok && res.d && res.d.error === 'not_found') return failed('Commande introuvable.');
+        if (res.ok && (res.d.fail === 'solde' || res.d.fail === 'refuse')) return notDone(res.d);
+        if (res.ok && res.d.fail === 'interrompu' && tries >= 3) notDone(res.d);
         if (tries < 12) setTimeout(check, tries < 4 ? 2000 : 4000);
-        else waiting();
+        else if (!shown) waiting();
       })
       .catch(function () { if (tries < 12) setTimeout(check, 4000); else waiting(); });
   }

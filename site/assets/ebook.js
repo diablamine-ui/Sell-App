@@ -279,6 +279,25 @@
 
   // ───────────── Achat ─────────────
   var sheet = document.getElementById('buySheet');
+  // Navigateur intégré de Facebook ou d'Instagram : Wave s'y ouvre mal, on propose d'abord d'en sortir.
+  var UA = navigator.userAgent || '';
+  var IN_APP = /FBAN|FBAV|FB_IAB|Instagram/i.test(UA);
+  var IOS = /iPhone|iPad|iPod/i.test(UA);
+  var ANDROID = /Android/i.test(UA);
+  function pageUrl(extra) {
+    var u = location.href.replace(/#.*$/, '');
+    return u + (u.indexOf('?') >= 0 ? '&' : '?') + extra;
+  }
+  function chromeIntent() {
+    var u = pageUrl('ouvert=chrome&acheter=1');
+    return 'intent://' + u.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(u) + ';end';
+  }
+  function appNote() {
+    if (IN_APP && ANDROID) return '<div class="inapp"><p><strong>Tu paies avec Wave ?</strong> Dans Facebook et Instagram, Wave s’ouvre mal. Ouvre d’abord cette page dans Chrome.</p>' +
+      '<a class="btn btn-secondary btn-block" href="' + esc(chromeIntent()) + '">Ouvrir dans Chrome</a></div>';
+    if (IN_APP && IOS) return '<div class="inapp"><p><strong>Tu paies avec Wave ?</strong> Dans Facebook et Instagram, Wave s’ouvre mal. Touche ••• en haut à droite, puis « Ouvrir dans Safari » ou « Ouvrir dans le navigateur externe ».</p></div>';
+    return '';
+  }
   var lastFocus = null;
   function openBuy() {
     lastFocus = document.activeElement;
@@ -286,6 +305,7 @@
     try { saved = localStorage.getItem('eb_email') || ''; savedTel = localStorage.getItem('eb_tel') || ''; } catch (e) {}
     document.getElementById('buyBody').innerHTML =
       '<p class="buy-sum"><strong>' + fr(E.title) + '</strong><br>' + money(E.price) + '</p>' +
+      appNote() +
       '<form id="buyForm" novalidate>' +
         '<div class="field"><label for="buyEmail">Ton adresse e-mail</label>' +
         '<input id="buyEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required value="' + esc(saved) + '" aria-describedby="buyHelp">' +
@@ -295,7 +315,7 @@
         '<p class="field-help" id="buyTelHelp">Pour t’aider sur WhatsApp si le paiement bloque ou si l’e-mail n’arrive pas.</p></div>' +
         bumpBox() +
         '<button class="btn btn-primary btn-block" type="submit" id="buyGo">Payer ' + money(total()) + '</button>' +
-        payPills() + '<p class="buy-note">Paiement sécurisé par Paystack. Wave ne s’ouvre pas ? Ouvre cette page dans Chrome, puis relance le paiement.</p>' +
+        payPills() + '<p class="buy-note">Paiement sécurisé par Paystack. Wave ne s’ouvre pas ? Ouvre cette page dans ' + (IOS ? 'Safari' : 'Chrome') + ', puis relance le paiement.</p>' +
       '</form><div id="buyMsg"></div>';
     sheet.hidden = false;
     document.body.style.overflow = 'hidden';
@@ -459,10 +479,11 @@
     E = data;
     if (!E || E.active === false) { root.innerHTML = '<div class="loading">Cette page n’est plus en ligne.</div>'; return; }
     E.slug = E.slug || slug;
-    if (window.DLM) DLM.visite(E.slug);
+    // Page rouverte dans Chrome depuis Facebook : la visite est déjà comptée.
+    if (window.DLM && !/[?&]ouvert=chrome/.test(location.search)) DLM.visite(E.slug);
     // Arrivée depuis un lien cadeau (kit offert) : prix réduit tant que le lien est valable.
     var gt = (location.search.match(/[?&]cadeau=([0-9a-f]{24})/) || [])[1];
-    if (!gt) { render(); return; }
+    if (!gt) { render(); autoBuy(); return; }
     api('/gift?t=' + gt).then(function (r) { return r.json(); }).catch(function () { return {}; }).then(function (o) {
       if (o && o.ok && o.slug === E.slug && o.price < E.price) {
         var full = E.price;
@@ -470,8 +491,12 @@
         E.price_label = 'Au lieu de ' + money(full) + ', jusqu’au ' + o.until;
         if (E.action && E.action.price_line) E.action.price_line = E.title + ' : ' + money(o.price) + ' au lieu de ' + money(full) + ', jusqu’au ' + o.until + '.';
       }
-      render();
+      render(); autoBuy();
     });
+  }
+  // Lien « Réessayer » ou page rouverte dans Chrome : le formulaire s'ouvre directement.
+  function autoBuy() {
+    if (/[?&]acheter=1/.test(location.search) && E && E.active !== false) setTimeout(openBuy, 300);
   }
   document.getElementById('year').textContent = new Date().getFullYear();
 

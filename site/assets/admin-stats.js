@@ -86,8 +86,14 @@
   // Relance d'un paiement non abouti : WhatsApp s'ouvre avec le message déjà écrit, il ne reste qu'à l'envoyer.
   function relanceWa(o, titre, lien) {
     var url = lien ? lien + (lien.indexOf('?') >= 0 ? '&' : '?') + 'depuis=whatsapp' : 'https://dilamboutique.com';
-    var txt = 'Bonjour,\n\nJe suis Jessica, conseillère de la boutique Dilam B’. Vous avez commencé l’achat de « ' + titre + ' » sur dilamboutique.com, mais le paiement n’a pas abouti.\n\n' +
-      'Pour le finaliser, ouvrez ce lien dans Chrome (pas dans Facebook ou Instagram), puis payez avec Wave, Orange Money, MTN ou votre carte :\n' + url + '\n\n' +
+    var nav = o.dev === 'ios' ? 'Safari' : o.dev === 'android' ? 'Chrome' : 'Chrome (Android) ou Safari (iPhone)';
+    var intro = 'Je suis Jessica, conseillère de la boutique Dilam B’. Vous avez commencé l’achat de « ' + titre + ' » sur dilamboutique.com, ';
+    var corps = o.fail === 'solde'
+      ? intro + 'mais votre opérateur n’a pas pu valider le paiement : le solde était insuffisant.\n\nVous pouvez le finaliser ici, après avoir rechargé votre compte, ou directement avec Wave, MTN ou votre carte :\n'
+      : o.fail === 'refuse'
+        ? intro + 'mais votre opérateur n’a pas validé le paiement.\n\nVous pouvez réessayer ici, avec le même moyen ou un autre : Wave, Orange Money, MTN ou votre carte :\n'
+        : intro + 'mais le paiement n’a pas abouti.\n\nPour le finaliser, ouvrez ce lien dans ' + nav + ' (pas dans Facebook ou Instagram), puis payez avec Wave, Orange Money, MTN ou votre carte :\n';
+    var txt = 'Bonjour,\n\n' + corps + url + '\n\n' +
       'En cas de difficulté, répondez simplement à ce message : je vous accompagne jusqu’à la réception de votre fichier.\n\nBien cordialement,\nJessica, Dilam B’';
     return '<a class="mini-b wa" href="https://wa.me/' + encodeURIComponent(o.phone) + '?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener">Relancer sur WhatsApp</a>';
   }

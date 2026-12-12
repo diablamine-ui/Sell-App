@@ -902,7 +902,7 @@ async function checkout(req, env) {
       reference: ref,
       callback_url: origin + '/merci',
       channels: ['mobile_money', 'card'],
-      metadata: JSON.stringify({ slug, produit: e.title + (bump ? ' + ' + bump.title : ''), custom_fields: [{ display_name: 'WhatsApp', variable_name: 'whatsapp', value: '+' + phone }] }),
+      metadata: JSON.stringify({ cancel_action: origin + '/merci?reference=' + encodeURIComponent(ref), slug, produit: e.title + (bump ? ' + ' + bump.title : ''), custom_fields: [{ display_name: 'WhatsApp', variable_name: 'whatsapp', value: '+' + phone }] }),
     }),
   });
   const j = await r.json().catch(() => ({}));
@@ -931,7 +931,10 @@ async function fulfill(env, ctx, ref, origin) {
   const j = await r.json().catch(() => ({}));
   const d = j && j.data;
   if (!r.ok || !j.status || !d || d.status !== 'success') {
-    if (d && d.status) await notePayment(env, ref, d.status, d.gateway_response);
+    if (d && d.status) {
+      await notePayment(env, ref, d.status, d.gateway_response);
+      return { ...o, ps: d.status, why: d.gateway_response };
+    }
     return o;
   }
   if (d.currency !== 'XOF' || Number(d.amount) !== o.amount * 100 || d.reference !== ref) {
@@ -1025,6 +1028,12 @@ async function orderStatus(req, env, ctx, url) {
   if (!o) return err(404, 'not_found');
   const e = await getEbook(env, o.slug);
   const out = { status: o.status, email: maskEmail(o.email), title: e ? e.title : o.slug, amount: o.amount, slug: o.slug };
+  if (o.status === 'pending') {
+    let m = {};
+    try { m = JSON.parse(o.meta || '{}'); } catch {}
+    out.fail = payFail(o.ps || m.ps, o.why || m.why);
+    if (e) out.url = productUrl(url.origin, o.slug, e);
+  }
   if (o.status === 'paid') {
     out.download = await dlLink(env, url.origin, ref);
     out.mailed = !!o.mailed;
@@ -1443,6 +1452,16 @@ async function hit(req, env) {
   return json({ ok: true });
 }
 
+// Cause d'un paiement non abouti, en trois cas : solde insuffisant, refus de l'opérateur, paiement interrompu.
+function payFail(ps, why) {
+  if (ps === 'failed') return /enough money|insufficient|solde|balance/i.test(String(why || '')) ? 'solde' : 'refuse';
+  if (ps === 'abandoned') return 'interrompu';
+  return '';
+}
+function deviceOf(ua) {
+  ua = String(ua || '');
+  return /iPhone|iPad|iPod/i.test(ua) ? 'ios' : /Android/i.test(ua) ? 'android' : '';
+}
 function orderState(o, t) {
   if (o.status !== 'pending') return o.status === 'paid' ? 'paye' : 'verifier';
   if (o.ps === 'failed' || o.ps === 'init_error') return 'echoue';
@@ -1459,7 +1478,7 @@ async function adminStats(env, url) {
     env.DB.prepare("SELECT day,src,type,SUM(n) n FROM hits WHERE day>=?1 AND (?2='' OR slug=?2) GROUP BY day,src,type").bind(from, slug),
     env.DB.prepare(`SELECT reference,slug,email,amount,status,created_at,paid_at,channel,
       json_extract(meta,'$.src') src, json_extract(meta,'$.ps') ps, json_extract(meta,'$.why') why
-      , phone FROM orders WHERE created_at>=?1 AND (?2='' OR slug=?2) AND slug NOT LIKE 'test-%' ORDER BY created_at DESC LIMIT 3000`)
+      , json_extract(meta,'$.ua') ua, phone FROM orders WHERE created_at>=?1 AND (?2='' OR slug=?2) AND slug NOT LIKE 'test-%' ORDER BY created_at DESC LIMIT 3000`)
       .bind(Math.floor(Date.parse(from + 'T00:00:00Z') / 1000), slug),
     env.DB.prepare("SELECT id, json_extract(data,'$.title') title FROM docs WHERE col='ebooks' ORDER BY 2"),
   ]);
@@ -1473,7 +1492,7 @@ async function adminStats(env, url) {
       if (paid.has(key(x)) || seen.has(key(x))) continue;
       seen.add(key(x));
     }
-    orders.push({ reference: x.reference, slug: x.slug, email: x.email, amount: x.amount, created_at: x.created_at, paid_at: x.paid_at, channel: x.channel, src: x.src || '', why: x.why || '', phone: x.phone || '', etat: orderState(x, t) });
+    orders.push({ reference: x.reference, slug: x.slug, email: x.email, amount: x.amount, created_at: x.created_at, paid_at: x.paid_at, channel: x.channel, src: x.src || '', why: x.why || '', phone: x.phone || '', etat: orderState(x, t), fail: payFail(x.ps, x.why), dev: deviceOf(x.ua) });
   }
   const links = {};
   for (const sl of new Set(orders.filter((x) => x.etat !== 'paye').map((x) => x.slug))) {
@@ -1647,7 +1666,7 @@ async function abandonedReminders(env) {
   ];
   for (const w of waves) {
     const rows = await env.DB.prepare(
-      "SELECT reference, slug, email, amount FROM orders WHERE status='pending' AND reminded=? AND created_at BETWEEN ? AND ? ORDER BY created_at LIMIT 50"
+      "SELECT reference, slug, email, amount, json_extract(meta,'$.ps') ps, json_extract(meta,'$.why') why, json_extract(meta,'$.ua') ua FROM orders WHERE status='pending' AND reminded=? AND created_at BETWEEN ? AND ? ORDER BY created_at LIMIT 50"
     ).bind(w.before, w.from, w.to).all();
     const done = new Set();
     for (const o of rows.results || []) {
@@ -1664,21 +1683,38 @@ async function abandonedReminders(env) {
       const bought = await env.DB.prepare("SELECT 1 FROM orders WHERE email=? AND slug=? AND status='paid' LIMIT 1").bind(o.email, o.slug).first();
       if (bought) continue;
       const link = productUrl(SITE, o.slug, e) + (isPdfItem(e) ? '&' : '?') + 'depuis=relance' + (w.after === 2 ? '-2' : '');
-      const m = w.mail(e, link, `https://wa.me/${wa}`, o.amount);
+      const m = w.mail(e, link, `https://wa.me/${wa}`, o.amount, { fail: payFail(o.ps, o.why), dev: deviceOf(o.ua) });
       await sendMail(env, o.email, m.subject, m.text, MAIL_BOUTIQUE);
     }
   }
 }
 // Relances des paiements non aboutis : au vous, signées par la conseillère de la boutique, envoyées au nom de Dilam B'.
-function mailAbandoned(e, link, wa, amount) {
+function navOf(dev) { return dev === 'ios' ? 'Safari' : dev === 'android' ? 'Chrome' : 'Chrome (Android) ou Safari (iPhone)'; }
+function mailAbandoned(e, link, wa, amount, info) {
+  const f = (info && info.fail) || '';
+  const prix = fcfa(amount || e.price);
+  const intro = `Je suis Jessica, conseillère de la boutique Dilam B'. Vous avez commencé l'achat de « ${e.title} » sur dilamboutique.com, `;
+  const [cause, action, apres] = f === 'solde' ? [
+    "mais votre opérateur n'a pas pu valider le paiement : le solde était insuffisant.",
+    'Vous pouvez le finaliser ici, après avoir rechargé votre compte, ou directement avec un autre moyen : Wave, Orange Money, MTN ou votre carte :',
+    '',
+  ] : f === 'refuse' ? [
+    "mais votre opérateur n'a pas validé le paiement.",
+    'Vous pouvez réessayer ici, avec le même moyen ou un autre : Wave, Orange Money, MTN ou votre carte :',
+    `Avec Orange Money ou MTN, vérifiez que votre solde couvre ${prix} avant de valider.`,
+  ] : [
+    "mais le paiement n'a pas abouti. Cela arrive souvent : un réseau qui coupe, Wave qui ne s'ouvre pas, une fenêtre fermée trop tôt.",
+    `Pour le finaliser, ouvrez ce lien dans ${navOf(info && info.dev)}, puis payez avec Wave, Orange Money, MTN ou votre carte :`,
+    `Avec Orange Money ou MTN, vérifiez que votre solde couvre ${prix} avant de valider.`,
+  ];
   const text = [
     'Bonjour,',
-    frTypo(`Je suis Jessica, conseillère de la boutique Dilam B'. Vous avez commencé l'achat de « ${e.title} » sur dilamboutique.com, mais le paiement n'a pas abouti. Cela arrive souvent : un réseau qui coupe, Wave qui ne s'ouvre pas, une fenêtre fermée trop tôt.`),
-    frTypo('Pour le finaliser, ouvrez ce lien dans Chrome, puis payez avec Wave, Orange Money, MTN ou votre carte :') + '\n' + link,
-    frTypo(`Avec Orange Money ou MTN, vérifiez que votre solde couvre ${fcfa(amount || e.price)} avant de valider.`),
+    frTypo(intro + cause),
+    frTypo(action) + '\n' + link,
+    apres ? frTypo(apres) : '',
     frTypo('Une difficulté ? Écrivez-moi sur WhatsApp, je vous accompagne :') + ' ' + wa,
     frTypo("Bien cordialement,\nJessica, Dilam B'"),
-  ].join('\n\n');
+  ].filter(Boolean).join('\n\n');
   return { subject: frTypo("Votre paiement n'a pas abouti"), text };
 }
 function mailAbandoned2(e, link, wa) {
