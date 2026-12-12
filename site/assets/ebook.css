@@ -305,3 +305,10 @@ html .eb-hero .eb-visual img.main { box-shadow: 0 22px 44px -18px rgba(22,19,15,
 
 .gift-desc { font-size: 16px; line-height: 1.6; margin: 0 0 22px; color: var(--encre, inherit); }
 .gift-sign { font-size: 14px; line-height: 1.5; margin: 0 0 24px; color: var(--gris); }
+
+/* Mobile : la bannière montre déjà la couverture, on ne la répète pas pour garder le prix et le bouton dans le premier écran. */
+@media (max-width: 819px) { .eb-hero.has-ban .eb-visual { display: none; } .eb-hero.has-ban .eb-buy { margin-top: 22px; } }
+/* Titres équilibrés : plus de mot seul sur la dernière ligne. */
+.eb-hero h1, .eb-page h2, main h2 { text-wrap: balance; }
+/* Liens du pied de page : zone de toucher confortable au pouce. */
+.eb-foot-links a { display: inline-block; padding: 12px 6px; }

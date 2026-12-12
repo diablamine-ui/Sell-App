@@ -141,9 +141,12 @@
     var extra = (E.extra_covers || []).slice(0, 2);
     var h = '';
 
+    // Vignettes légères (240 px) pour les images du dépôt ; la page entière reste servie au toucher, et si la vignette manque on revient à l'original.
+    function thumb(src) { return /^\/public\/ebooks\/.+\.jpg$/.test(src) && !/-s\.jpg$/.test(src) ? src.replace(/\.jpg$/, '-s.jpg') : src; }
+    document.addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'IMG' && t.getAttribute('data-full')) { t.src = t.getAttribute('data-full'); t.removeAttribute('data-full'); } }, true);
     // Haut de page
     // Bannière tout en haut, avant les premières lignes ; la couverture reste à sa place dans le haut de page.
-    h += '<section class="eb-hero">' +
+    h += '<section class="eb-hero' + (E.banner ? ' has-ban' : '') + '">' +
       // Un appui sur la bannière ouvre directement la fenêtre d'achat.
       (E.banner ? '<div class="eb-ban-top"><button type="button" class="eb-ban-btn" data-buy aria-label="Acheter ' + esc(E.title) + '"><img src="' + esc(E.banner) + '" alt="' + esc(E.title) + ' : aperçu du guide" width="1600" height="900" fetchpriority="high"></button></div>' : '') +
       '<div class="eb-col">' +
@@ -201,9 +204,9 @@
     // Fichiers
     if (files.length) h += section('', '<h2>' + fr(E.files.title) + '</h2><div class="files">' +
       files.map(function (f) {
-        var prev = (f.previews || []).length ? '<div class="file-prev" role="list" aria-label="Pages intérieures : ' + esc(f.name) + '">' + f.previews.map(function (p, k) { return '<button type="button" class="prev-btn" role="listitem" data-zoom="' + esc(p) + '" aria-label="Agrandir la page ' + (k + 1) + ' : ' + esc(f.name) + '"><img src="' + esc(p) + '" alt="" loading="lazy" decoding="async" width="640" height="907"></button>'; }).join('') + '</div>' : '';
+        var prev = (f.previews || []).length ? '<div class="file-prev" role="list" aria-label="Pages intérieures : ' + esc(f.name) + '">' + f.previews.map(function (p, k) { return '<button type="button" class="prev-btn" role="listitem" data-zoom="' + esc(p) + '" aria-label="Agrandir la page ' + (k + 1) + ' : ' + esc(f.name) + '"><img src="' + esc(thumb(p)) + '"' + (thumb(p) !== p ? ' data-full="' + esc(p) + '"' : '') + ' alt="" loading="lazy" decoding="async" width="640" height="907"></button>'; }).join('') + '</div>' : '';
         return '<div class="file"><div class="file-head">' +
-          (f.cover ? '<img class="file-cv" src="' + esc(f.cover) + '" alt="" loading="lazy" decoding="async">' : '') +
+          (f.cover ? '<img class="file-cv" src="' + esc(thumb(f.cover)) + '"' + (thumb(f.cover) !== f.cover ? ' data-full="' + esc(f.cover) + '"' : '') + ' alt="" loading="lazy" decoding="async">' : '') +
           '<span class="file-name">' + fr(f.name) + '</span>' +
           (f.pages ? '<span class="file-pages">' + f.pages + ' pages</span>' : '') + '</div>' +
           (f.content ? '<p>' + fr(f.content) + '</p>' : '') + prev + '</div>';
