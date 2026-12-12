@@ -84,17 +84,27 @@
     document.getElementById('cp').onclick = function () { var b = this; navigator.clipboard.writeText(LINK).then(function () { b.textContent = 'Copié'; }); };
   }
   // Relance d'un paiement non abouti : WhatsApp s'ouvre avec le message déjà écrit, il ne reste qu'à l'envoyer.
+  // Relance d'un paiement non abouti : texte selon la cause et le téléphone, avec ce qui prouve que le message vient de nous.
   function relanceWa(o, titre, lien) {
-    var url = lien ? lien + (lien.indexOf('?') >= 0 ? '&' : '?') + 'depuis=whatsapp' : 'https://dilamboutique.com';
+    var url = lien || 'https://dilamboutique.com';
     var nav = o.dev === 'ios' ? 'Safari' : o.dev === 'android' ? 'Chrome' : 'Chrome (Android) ou Safari (iPhone)';
-    var intro = 'Je suis Jessica, conseillère de la boutique Dilam B’. Vous avez commencé l’achat de « ' + titre + ' » sur dilamboutique.com, ';
-    var corps = o.fail === 'solde'
-      ? intro + 'mais votre opérateur n’a pas pu valider le paiement : le solde était insuffisant.\n\nVous pouvez le finaliser ici, après avoir rechargé votre compte, ou directement avec Wave, MTN ou votre carte :\n'
-      : o.fail === 'refuse'
-        ? intro + 'mais votre opérateur n’a pas validé le paiement.\n\nVous pouvez réessayer ici, avec le même moyen ou un autre : Wave, Orange Money, MTN ou votre carte :\n'
-        : intro + 'mais le paiement n’a pas abouti.\n\nPour le finaliser, ouvrez ce lien dans ' + nav + ' (pas dans Facebook ou Instagram), puis payez avec Wave, Orange Money, MTN ou votre carte :\n';
-    var txt = 'Bonjour,\n\n' + corps + url + '\n\n' +
-      'En cas de difficulté, répondez simplement à ce message : je vous accompagne jusqu’à la réception de votre fichier.\n\nBien cordialement,\nJessica, Dilam B’';
+    var prix = (parseInt(o.amount, 10) || 0).toLocaleString('fr-FR').replace(/\s/g, ' ') + ' FCFA';
+    var cause, action;
+    if (o.fail === 'solde') {
+      cause = 'mais votre opérateur n’a pas pu valider le paiement : le solde était insuffisant.';
+      action = 'Vous pouvez le finaliser après avoir rechargé votre compte, ou avec un autre moyen : Wave, Orange Money, MTN ou votre carte :';
+    } else if (o.fail === 'refuse') {
+      cause = 'mais votre opérateur n’a pas validé le paiement.';
+      action = 'Vous pouvez réessayer avec le même moyen ou un autre : Wave, Orange Money, MTN ou votre carte :';
+    } else {
+      cause = 'mais le paiement n’a pas abouti.';
+      action = 'Pour le finaliser, ouvrez notre page dans ' + nav + ', puis choisissez Wave, Orange Money, MTN ou votre carte :';
+    }
+    var txt = 'Bonjour,\n\nJe suis Jessica, conseillère de la boutique en ligne Dilam B’ (dilamboutique.com).\n\n' +
+      'Vous avez commencé l’achat de « ' + titre + ' » (' + prix + '), ' + cause + '\nRéférence de votre commande : ' + o.reference + '\n\n' +
+      action + '\n' + url + '\n\n' +
+      'Le paiement se fait sur la page sécurisée de Paystack, notre plateforme de paiement. Nous ne vous demanderons jamais votre code secret Mobile Money, ni par message ni par téléphone. Si vous préférez ne pas ouvrir de lien, tapez simplement dilamboutique.com dans votre navigateur.\n\n' +
+      'Pour toute question, répondez à ce message.\n\nBien cordialement,\nJessica\nDilam B’';
     return '<a class="mini-b wa" href="https://wa.me/' + encodeURIComponent(o.phone) + '?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener">Relancer sur WhatsApp</a>';
   }
   function tile(n, l, s) { return '<div class="tile"><b>' + n + '</b><span>' + l + '</span>' + (s ? '<small>' + s + '</small>' : '') + '</div>'; }

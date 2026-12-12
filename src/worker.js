@@ -1682,50 +1682,57 @@ async function abandonedReminders(env) {
       if (!e || e.hidden || e.active === false) continue;
       const bought = await env.DB.prepare("SELECT 1 FROM orders WHERE email=? AND slug=? AND status='paid' LIMIT 1").bind(o.email, o.slug).first();
       if (bought) continue;
-      const link = productUrl(SITE, o.slug, e) + (isPdfItem(e) ? '&' : '?') + 'depuis=relance' + (w.after === 2 ? '-2' : '');
-      const m = w.mail(e, link, `https://wa.me/${wa}`, o.amount, { fail: payFail(o.ps, o.why), dev: deviceOf(o.ua) });
+      // Lien propre, sans paramètre de suivi : un lien court et lisible inspire plus confiance.
+      const link = productUrl(SITE, o.slug, e);
+      const m = w.mail(e, link, `https://wa.me/${wa}`, o.amount, { fail: payFail(o.ps, o.why), dev: deviceOf(o.ua), ref: o.reference });
       await sendMail(env, o.email, m.subject, m.text, MAIL_BOUTIQUE);
     }
   }
 }
 // Relances des paiements non aboutis : au vous, signées par la conseillère de la boutique, envoyées au nom de Dilam B'.
 function navOf(dev) { return dev === 'ios' ? 'Safari' : dev === 'android' ? 'Chrome' : 'Chrome (Android) ou Safari (iPhone)'; }
+// Ce qui prouve que le message vient bien de nous : référence, montant, plateforme de paiement, jamais de code demandé.
+const MAIL_CONFIANCE = "Le paiement se fait sur la page sécurisée de Paystack, notre plateforme de paiement. Nous ne vous demanderons jamais votre code secret Mobile Money, ni par message ni par téléphone. Si vous préférez ne pas ouvrir de lien, tapez simplement dilamboutique.com dans votre navigateur.";
+const MAIL_SIGNE = "Bien cordialement,\nJessica\nDilam B'";
 function mailAbandoned(e, link, wa, amount, info) {
-  const f = (info && info.fail) || '';
+  info = info || {};
   const prix = fcfa(amount || e.price);
-  const intro = `Je suis Jessica, conseillère de la boutique Dilam B'. Vous avez commencé l'achat de « ${e.title} » sur dilamboutique.com, `;
-  const [cause, action, apres] = f === 'solde' ? [
+  const [cause, action, apres] = info.fail === 'solde' ? [
     "mais votre opérateur n'a pas pu valider le paiement : le solde était insuffisant.",
-    'Vous pouvez le finaliser ici, après avoir rechargé votre compte, ou directement avec un autre moyen : Wave, Orange Money, MTN ou votre carte :',
+    'Vous pouvez le finaliser après avoir rechargé votre compte, ou avec un autre moyen : Wave, Orange Money, MTN ou votre carte :',
     '',
-  ] : f === 'refuse' ? [
+  ] : info.fail === 'refuse' ? [
     "mais votre opérateur n'a pas validé le paiement.",
-    'Vous pouvez réessayer ici, avec le même moyen ou un autre : Wave, Orange Money, MTN ou votre carte :',
+    'Vous pouvez réessayer avec le même moyen ou un autre : Wave, Orange Money, MTN ou votre carte :',
     `Avec Orange Money ou MTN, vérifiez que votre solde couvre ${prix} avant de valider.`,
   ] : [
     "mais le paiement n'a pas abouti. Cela arrive souvent : un réseau qui coupe, Wave qui ne s'ouvre pas, une fenêtre fermée trop tôt.",
-    `Pour le finaliser, ouvrez ce lien dans ${navOf(info && info.dev)}, puis payez avec Wave, Orange Money, MTN ou votre carte :`,
+    `Pour le finaliser, ouvrez notre page dans ${navOf(info.dev)}, puis choisissez Wave, Orange Money, MTN ou votre carte :`,
     `Avec Orange Money ou MTN, vérifiez que votre solde couvre ${prix} avant de valider.`,
   ];
   const text = [
     'Bonjour,',
-    frTypo(intro + cause),
+    frTypo("Je suis Jessica, conseillère de la boutique en ligne Dilam B' (dilamboutique.com)."),
+    frTypo(`Vous avez commencé l'achat de « ${e.title} » (${prix}), ${cause}`) + (info.ref ? '\n' + frTypo('Référence de votre commande : ') + info.ref : ''),
     frTypo(action) + '\n' + link,
     apres ? frTypo(apres) : '',
-    frTypo('Une difficulté ? Écrivez-moi sur WhatsApp, je vous accompagne :') + ' ' + wa,
-    frTypo("Bien cordialement,\nJessica, Dilam B'"),
+    frTypo(MAIL_CONFIANCE),
+    frTypo('Pour toute question, écrivez-moi sur WhatsApp :') + ' ' + wa,
+    frTypo(MAIL_SIGNE),
   ].filter(Boolean).join('\n\n');
   return { subject: frTypo("Votre paiement n'a pas abouti"), text };
 }
-function mailAbandoned2(e, link, wa) {
+function mailAbandoned2(e, link, wa, amount, info) {
+  info = info || {};
   const rc = String(e.relance_contenu || '').trim();
   const text = [
     'Bonjour,',
-    frTypo(`Je reviens vers vous au sujet de « ${e.title} », dont le paiement n'a pas abouti.`),
+    frTypo(`Je reviens vers vous au sujet de « ${e.title} » (${fcfa(amount || e.price)}), dont le paiement n'a pas abouti.`) + (info.ref ? '\n' + frTypo('Référence de votre commande : ') + info.ref : ''),
     frTypo((rc ? `Pour vous aider à décider : ${rc} ` : '') + `Vous payez une seule fois ${fcfa(e.price)}, sans abonnement, et le fichier arrive par e-mail dès la confirmation du paiement.`),
     frTypo('Le lien reste disponible :') + '\n' + link,
+    frTypo(MAIL_CONFIANCE),
     frTypo("Une question avant d'acheter ? Écrivez-moi sur WhatsApp, je vous réponds :") + ' ' + wa,
-    frTypo("Bien cordialement,\nJessica, Dilam B'"),
+    frTypo(MAIL_SIGNE),
   ].join('\n\n');
   return { subject: frTypo(`« ${e.title} » vous attend toujours`), text };
 }

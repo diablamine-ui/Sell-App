@@ -294,7 +294,7 @@
   }
   function appNote() {
     if (IN_APP && ANDROID) return '<div class="inapp"><p><strong>Tu paies avec Wave ?</strong> Dans Facebook et Instagram, Wave s’ouvre mal. Ouvre d’abord cette page dans Chrome.</p>' +
-      '<a class="btn btn-secondary btn-block" href="' + esc(chromeIntent()) + '">Ouvrir dans Chrome</a></div>';
+      '<a class="btn btn-secondary btn-block" href="' + esc(chromeIntent()) + '">Ouvrir dans Chrome</a><p class="inapp-sub">C’est la même page, sur dilamboutique.com.</p></div>';
     if (IN_APP && IOS) return '<div class="inapp"><p><strong>Tu paies avec Wave ?</strong> Dans Facebook et Instagram, Wave s’ouvre mal. Touche ••• en haut à droite, puis « Ouvrir dans Safari » ou « Ouvrir dans le navigateur externe ».</p></div>';
     return '';
   }
