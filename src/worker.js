@@ -1685,7 +1685,7 @@ function mailAbandoned2(e, link, wa) {
   const rc = String(e.relance_contenu || '').trim();
   const text = [
     'Bonjour,',
-    frTypo(`Je reviens vers vous au sujet de « ${e.title} », dont le paiement n'a pas abouti. C'est mon dernier message à ce sujet.`),
+    frTypo(`Je reviens vers vous au sujet de « ${e.title} », dont le paiement n'a pas abouti.`),
     frTypo((rc ? `Pour vous aider à décider : ${rc} ` : '') + `Vous payez une seule fois ${fcfa(e.price)}, sans abonnement, et le fichier arrive par e-mail dès la confirmation du paiement.`),
     frTypo('Le lien reste disponible :') + '\n' + link,
     frTypo("Une question avant d'acheter ? Écrivez-moi sur WhatsApp, je vous réponds :") + ' ' + wa,
