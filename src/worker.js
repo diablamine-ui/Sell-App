@@ -144,6 +144,7 @@ function sessionCookie(token, maxAge) {
 const MAIL_SHOP = "Dilam B' <boutique@dilamboutique.com>";
 const MAIL_AUTHOR = 'Lamine Diabaté <livraison@dilamboutique.com>';
 const MAIL_LAMINE = 'Lamine Diabaté <lamine@dilamboutique.com>';
+const MAIL_BOUTIQUE = "Dilam B' <lamine@dilamboutique.com>";
 const SITE = 'https://dilamboutique.com';
 
 async function sendMail(env, to, subject, text, from, headers) {
@@ -1646,7 +1647,7 @@ async function abandonedReminders(env) {
   ];
   for (const w of waves) {
     const rows = await env.DB.prepare(
-      "SELECT reference, slug, email FROM orders WHERE status='pending' AND reminded=? AND created_at BETWEEN ? AND ? ORDER BY created_at LIMIT 50"
+      "SELECT reference, slug, email, amount FROM orders WHERE status='pending' AND reminded=? AND created_at BETWEEN ? AND ? ORDER BY created_at LIMIT 50"
     ).bind(w.before, w.from, w.to).all();
     const done = new Set();
     for (const o of rows.results || []) {
@@ -1663,32 +1664,34 @@ async function abandonedReminders(env) {
       const bought = await env.DB.prepare("SELECT 1 FROM orders WHERE email=? AND slug=? AND status='paid' LIMIT 1").bind(o.email, o.slug).first();
       if (bought) continue;
       const link = productUrl(SITE, o.slug, e) + (isPdfItem(e) ? '&' : '?') + 'depuis=relance' + (w.after === 2 ? '-2' : '');
-      const m = w.mail(e, link, `https://wa.me/${wa}`);
-      await sendMail(env, o.email, m.subject, m.text, MAIL_LAMINE);
+      const m = w.mail(e, link, `https://wa.me/${wa}`, o.amount);
+      await sendMail(env, o.email, m.subject, m.text, MAIL_BOUTIQUE);
     }
   }
 }
-function mailAbandoned(e, link, wa) {
+// Relances des paiements non aboutis : au vous, signées par la conseillère de la boutique, envoyées au nom de Dilam B'.
+function mailAbandoned(e, link, wa, amount) {
   const text = [
     'Bonjour,',
-    frTypo(`Tu as commencé à acheter « ${e.title} » sur dilamboutique.com, mais le paiement ne s'est pas terminé. Ça arrive souvent : un réseau qui coupe, Wave qui ne s'ouvre pas, une fenêtre fermée trop tôt.`),
-    frTypo('Ton livre t\'attend ici :') + ' ' + link,
-    frTypo("Si tu payais avec Wave et que l'application ne s'est pas ouverte, ouvre ce lien dans Chrome, puis relance le paiement."),
-    frTypo('Un souci, une question ? Écris-moi sur WhatsApp :') + ' ' + wa,
-    'Lamine Diabaté',
+    frTypo(`Je suis Jessica, conseillère de la boutique Dilam B'. Vous avez commencé l'achat de « ${e.title} » sur dilamboutique.com, mais le paiement n'a pas abouti. Cela arrive souvent : un réseau qui coupe, Wave qui ne s'ouvre pas, une fenêtre fermée trop tôt.`),
+    frTypo('Pour le finaliser, ouvrez ce lien dans Chrome, puis payez avec Wave, Orange Money, MTN ou votre carte :') + '\n' + link,
+    frTypo(`Avec Orange Money ou MTN, vérifiez que votre solde couvre ${fcfa(amount || e.price)} avant de valider.`),
+    frTypo('Une difficulté ? Écrivez-moi sur WhatsApp, je vous accompagne :') + ' ' + wa,
+    frTypo("Bien cordialement,\nJessica, Dilam B'"),
   ].join('\n\n');
-  return { subject: frTypo("Ton paiement n'est pas allé au bout"), text };
+  return { subject: frTypo("Votre paiement n'a pas abouti"), text };
 }
 function mailAbandoned2(e, link, wa) {
+  const rc = String(e.relance_contenu || '').trim();
   const text = [
     'Bonjour,',
-    frTypo(`Hier, ton achat de « ${e.title} » ne s'est pas terminé. Je te réécris une dernière fois, au cas où le paiement t'aurait bloqué.`),
-    frTypo("Avec Wave : ouvre le lien ci-dessous dans Chrome, puis relance le paiement. Avec Orange Money ou MTN : vérifie que ton solde couvre " + fcfa(e.price) + ', puis valide sur ton téléphone.'),
-    frTypo('Ton livre est ici :') + ' ' + link,
-    frTypo("Une question sur le contenu avant d'acheter ? Écris-moi sur WhatsApp, je te réponds moi-même :") + ' ' + wa,
-    'Lamine Diabaté',
+    frTypo(`Je reviens vers vous au sujet de « ${e.title} », dont le paiement n'a pas abouti. C'est mon dernier message à ce sujet.`),
+    frTypo((rc ? `Pour vous aider à décider : ${rc} ` : '') + `Vous payez une seule fois ${fcfa(e.price)}, sans abonnement, et le fichier arrive par e-mail dès la confirmation du paiement.`),
+    frTypo('Le lien reste disponible :') + '\n' + link,
+    frTypo("Une question avant d'acheter ? Écrivez-moi sur WhatsApp, je vous réponds :") + ' ' + wa,
+    frTypo("Bien cordialement,\nJessica, Dilam B'"),
   ].join('\n\n');
-  return { subject: frTypo('Ton livre t\'attend toujours'), text };
+  return { subject: frTypo(`« ${e.title} » vous attend toujours`), text };
 }
 
 // ───────────────────────── suivi des acheteurs ─────────────────────────
