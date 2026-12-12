@@ -86,7 +86,8 @@
   // Relance d'un paiement non abouti : WhatsApp s'ouvre avec le message déjà écrit, il ne reste qu'à l'envoyer.
   // Relance d'un paiement non abouti : texte selon la cause et le téléphone, avec ce qui prouve que le message vient de nous.
   function relanceWa(o, titre, lien, court) {
-    var url = lien || 'https://dilamboutique.com';
+    // Une seule adresse, courte, à toucher comme à taper.
+    var url = court ? 'https://dilamboutique.com/' + court : (lien || 'https://dilamboutique.com');
     var nav = o.dev === 'ios' ? 'Safari' : o.dev === 'android' ? 'Chrome' : 'Chrome (Android) ou Safari (iPhone)';
     var prix = (parseInt(o.amount, 10) || 0).toLocaleString('fr-FR').replace(/\s/g, ' ') + ' FCFA';
     var cause, action;

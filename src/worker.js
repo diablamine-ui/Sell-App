@@ -1685,7 +1685,7 @@ async function abandonedReminders(env) {
       const bought = await env.DB.prepare("SELECT 1 FROM orders WHERE email=? AND slug=? AND status='paid' LIMIT 1").bind(o.email, o.slug).first();
       if (bought) continue;
       // Lien propre, sans paramètre de suivi : un lien court et lisible inspire plus confiance.
-      const link = productUrl(SITE, o.slug, e);
+      const link = /^[a-z0-9-]{2,30}$/.test(String(e.court || '')) ? `${SITE}/${e.court}` : productUrl(SITE, o.slug, e);
       const m = w.mail(e, link, `https://wa.me/${wa}`, o.amount, { fail: payFail(o.ps, o.why), dev: deviceOf(o.ua), ref: o.reference });
       await sendMail(env, o.email, m.subject, m.text, MAIL_BOUTIQUE);
     }
