@@ -71,6 +71,7 @@
       '<h2>Commandes</h2><div class="card">' + (d.orders.length ? d.orders.slice(0, 100).map(function (o) {
         var w = o.etat === 'echoue' || o.etat === 'abandonne' ? why(o.why) : '';
         var relance = o.phone && o.etat !== 'paye' ? relanceWa(o, names[o.slug] || o.slug, (d.links || {})[o.slug], (d.courts || {})[o.slug]) : '';
+        if (o.etat === 'paye' && !o.recu) relance = accesWa(o, names[o.slug] || o.slug);
         return '<div class="ord"><span>' + esc(o.email) + (o.phone ? '<br>+' + esc(o.phone) : '') + '</span><span class="st ' + o.etat + '">' + ETAT[o.etat] + '</span>' +
           '<small>' + esc(names[o.slug] || o.slug) + ', ' + num(o.amount) + ' F' + (o.channel ? ', ' + esc(CANAL[o.channel] || o.channel) : '') + '<br>' +
           esc(date(o.paid_at || o.created_at)) + ', ' + esc(o.src || 'source inconnue') + (w ? '<br>Raison : ' + esc(w) : '') + '</small>' + relance + '</div>';
@@ -107,6 +108,18 @@
       'Le paiement se fait sur la page sécurisée de Paystack, notre plateforme de paiement. Nous ne vous demanderons jamais votre code secret Mobile Money, ni par message ni par téléphone.' + (court ? ' Si vous préférez ne pas ouvrir de lien, tapez simplement dilamboutique.com/' + court + ' dans votre navigateur.' : '') + '\n\n' +
       'Pour toute question, répondez à ce message.\n\nBien cordialement,\nJessica\nDilam B’';
     return '<a class="mini-b wa" href="https://wa.me/' + encodeURIComponent(o.phone) + '?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener">Relancer sur WhatsApp</a>';
+  }
+  // Vente payée mais fichier pas encore téléchargé (e-mail bloqué ou perdu) : l'accès part sur WhatsApp.
+  function accesWa(o, titre) {
+    var reste = o.dlfin - Date.now() / 1000;
+    if (reste <= 0) return '<p class="muted acces">Pas encore téléchargé, accès expiré : envoie-lui le PDF directement sur WhatsApp.</p>';
+    if (!o.phone) return '<p class="muted acces">Pas encore téléchargé, et pas de numéro WhatsApp.</p>';
+    var h = Math.floor(reste / 3600);
+    var txt = 'Bonjour,\n\nJe suis Jessica, de la boutique Dilam B’. Merci pour votre achat de « ' + titre + ' » (référence : ' + o.reference + ').\n\n' +
+      'Votre messagerie a sans doute retenu notre e-mail. Voici votre accès direct :\nhttps://dilamboutique.com/merci?reference=' + o.reference + '\n\n' +
+      'Touchez « Télécharger mes fichiers », puis enregistrez le PDF dans votre téléphone. Pensez à le faire ' + (h >= 12 ? 'dès aujourd’hui' : 'dans les prochaines heures') + '.\n\n' +
+      'Si le téléchargement ne fonctionne pas, répondez à ce message et je vous envoie le fichier directement ici.\n\nBien cordialement,\nJessica\nDilam B’';
+    return '<p class="muted acces">Pas encore téléchargé (accès valable encore ' + h + ' h).</p><a class="mini-b wa" href="https://wa.me/' + encodeURIComponent(o.phone) + '?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener">Envoyer l’accès sur WhatsApp</a>';
   }
   function tile(n, l, s) { return '<div class="tile"><b>' + n + '</b><span>' + l + '</span>' + (s ? '<small>' + s + '</small>' : '') + '</div>'; }
   function bar(l, n, max) { return '<div class="bar"><span>' + l + '</span><i style="width:' + (max ? Math.max(0, n / max * 100) : 0) + '%"></i><b>' + num(n) + '</b></div>'; }

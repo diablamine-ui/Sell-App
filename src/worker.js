@@ -1478,7 +1478,7 @@ async function adminStats(env, url) {
     env.DB.prepare("SELECT day,src,type,SUM(n) n FROM hits WHERE day>=?1 AND (?2='' OR slug=?2) GROUP BY day,src,type").bind(from, slug),
     env.DB.prepare(`SELECT reference,slug,email,amount,status,created_at,paid_at,channel,
       json_extract(meta,'$.src') src, json_extract(meta,'$.ps') ps, json_extract(meta,'$.why') why
-      , json_extract(meta,'$.ua') ua, phone FROM orders WHERE created_at>=?1 AND (?2='' OR slug=?2) AND slug NOT LIKE 'test-%' ORDER BY created_at DESC LIMIT 3000`)
+      , json_extract(meta,'$.ua') ua, phone, dl FROM orders WHERE created_at>=?1 AND (?2='' OR slug=?2) AND slug NOT LIKE 'test-%' ORDER BY created_at DESC LIMIT 3000`)
       .bind(Math.floor(Date.parse(from + 'T00:00:00Z') / 1000), slug),
     env.DB.prepare("SELECT id, json_extract(data,'$.title') title FROM docs WHERE col='ebooks' ORDER BY 2"),
   ]);
@@ -1492,7 +1492,8 @@ async function adminStats(env, url) {
       if (paid.has(key(x)) || seen.has(key(x))) continue;
       seen.add(key(x));
     }
-    orders.push({ reference: x.reference, slug: x.slug, email: x.email, amount: x.amount, created_at: x.created_at, paid_at: x.paid_at, channel: x.channel, src: x.src || '', why: x.why || '', phone: x.phone || '', etat: orderState(x, t), fail: payFail(x.ps, x.why), dev: deviceOf(x.ua) });
+    orders.push({ reference: x.reference, slug: x.slug, email: x.email, amount: x.amount, created_at: x.created_at, paid_at: x.paid_at, channel: x.channel, src: x.src || '', why: x.why || '', phone: x.phone || '', etat: orderState(x, t), fail: payFail(x.ps, x.why), dev: deviceOf(x.ua),
+      recu: x.dl && x.dl !== '{}', dlfin: x.paid_at ? x.paid_at + DL_HOURS * 3600 : 0 });
   }
   const links = {};
   const courts = {};
