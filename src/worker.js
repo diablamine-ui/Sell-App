@@ -1774,6 +1774,33 @@ async function buyerFollowUps(env) {
     }
   }
 }
+// Vente payée mais pas téléchargée une heure après (e-mail de livraison bloqué ou perdu) : alerte à Lamine,
+// avec le message WhatsApp déjà écrit pour envoyer l'accès au client. Une seule alerte par commande.
+async function undownloadedAlerts(env) {
+  const t = now();
+  const rows = await env.DB.prepare(
+    `SELECT reference, slug, email, amount, paid_at, phone FROM orders WHERE status='paid' AND dl='{}' AND paid_at BETWEEN ?1 AND ?2
+     AND json_extract(meta,'$.alerte') IS NULL AND slug NOT LIKE 'test-%' ORDER BY paid_at LIMIT 20`
+  ).bind(t - (DL_HOURS - 1) * 3600, t - 3600).all();
+  const hm = (x) => new Date(x * 1000).toISOString().slice(11, 16).replace(':', ' h ');
+  for (const o of rows.results || []) {
+    await env.DB.prepare("UPDATE orders SET meta=json_set(meta,'$.alerte',?1) WHERE reference=?2").bind(t, o.reference).run();
+    const e = await getEbook(env, o.slug);
+    const titre = e ? e.title : o.slug;
+    const fin = o.paid_at + DL_HOURS * 3600;
+    const msg = frTypo(`Bonjour,\n\nJe suis Jessica, de la boutique Dilam B'. Merci pour votre achat de « ${titre} » (référence : ${o.reference}).\n\n`) +
+      frTypo('Votre messagerie a sans doute retenu notre e-mail. Voici votre accès direct :') + `\n${SITE}/merci?reference=${o.reference}\n\n` +
+      frTypo("Touchez « Télécharger mes fichiers », puis enregistrez le PDF dans votre téléphone. Pensez à le faire dès aujourd'hui.\n\nSi le téléchargement ne fonctionne pas, répondez à ce message et je vous envoie le fichier directement ici.\n\nBien cordialement,\nJessica\nDilam B'");
+    const text = [
+      `${titre}, ${fcfa(o.amount)}, payé à ${hm(o.paid_at)}.`,
+      `Acheteur : ${o.email}${o.phone ? ', WhatsApp +' + o.phone : ''}\nRéférence : ${o.reference}`,
+      "Le fichier n'a pas encore été téléchargé : l'e-mail de livraison a peut-être été bloqué ou n'a pas été vu.",
+      o.phone ? `Envoie-lui l'accès sur WhatsApp, le message est déjà écrit :\n${waText(o.phone, msg)}` : "Pas de numéro WhatsApp : réponds-lui par e-mail avec le lien d'accès ci-dessous.",
+      `Lien d'accès : ${SITE}/merci?reference=${o.reference}\nValable jusqu'à ${dayOf(fin) === dayOf(t) ? "aujourd'hui" : 'demain'}, ${hm(fin)}. Après, envoie-lui le PDF directement.`,
+    ].join('\n\n');
+    await sendMail(env, env.ADMIN_EMAIL, frTypo(`Vente non téléchargée : ${titre}`), text, MAIL_LAMINE);
+  }
+}
 function waText(wa, txt) { return `https://wa.me/${wa}?text=${encodeURIComponent(txt)}`; }
 function mailBuyer7(e, wa) {
   const text = [
@@ -1869,6 +1896,7 @@ export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil(recheckPending(env, ctx).catch((e) => console.error('verification paiements', e))
       .then(() => abandonedReminders(env)).catch((e) => console.error('relances paiement', e)));
+    ctx.waitUntil(undownloadedAlerts(env).catch((e) => console.error('ventes non téléchargées', e)));
     if (new Date(event.scheduledTime || Date.now()).getUTCHours() === 18) {
       ctx.waitUntil(quizFollowUps(env));
       ctx.waitUntil(buyerFollowUps(env).catch((e) => console.error('suivi acheteurs', e)));
