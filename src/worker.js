@@ -983,23 +983,34 @@ Référence de commande : ${ref}${up ? `\n\nP.S. ${up.text}\n${up.title}, ${fcfa
     ctx.waitUntil(sendMail(env, env.ADMIN_EMAIL, `Nouvelle vente : ${e.title}${bt} (${fcfa(o.amount)})`,
       `${e.title}${bt}\n${fcfa(o.amount)} par ${d.channel || 'paiement en ligne'}\nAcheteur : ${o.email}${o.phone ? ' (WhatsApp +' + o.phone + ')' : ''}\nRéférence : ${ref}\nE-mail de livraison : ${ok ? 'envoyé' : 'ÉCHEC, à renvoyer'}`).catch(() => {}));
   }
-  if (env.META_CAPI_TOKEN) {
-    let m = {};
-    try { m = JSON.parse(o.meta || '{}'); } catch {}
-    const ud = { em: [await sha256hex(o.email)], client_ip_address: m.ip || undefined, client_user_agent: m.ua || undefined };
-    if (o.phone) ud.ph = [await sha256hex(o.phone)]; // le numéro aide Meta à reconnaître l'acheteur
-    if (m.fbp) ud.fbp = m.fbp;
-    if (m.fbc) ud.fbc = m.fbc;
-    ctx.waitUntil(sendToMeta(env, [{
-      event_name: 'Purchase', event_time: t, event_id: ref, action_source: 'website',
-      event_source_url: m.url || origin, user_data: ud,
-      custom_data: { value: o.amount, currency: 'XOF', content_ids: orderBump(o) ? [o.slug, orderBump(o)] : [o.slug], content_type: 'product', content_name: e.title },
-    }]).then(async (r) => {
-      // On garde la réponse de Meta sur la commande : un achat non reçu par Meta se voit tout de suite.
-      const txt = (await r.text().catch(() => '')).slice(0, 200);
-      if (!r.ok) console.error('capi purchase', r.status, txt);
-      await env.DB.prepare("UPDATE orders SET meta=json_set(meta,'$.capi',?1) WHERE reference=?2").bind(r.ok ? 'ok' : r.status + ' ' + txt, ref).run();
-    }).catch((e) => console.error('capi purchase', e && e.message)));
+  // Envoi de l'achat à Meta. Le résultat (ou la raison de l'échec) est noté sur la commande : un achat non reçu par Meta se voit tout de suite.
+  const capiNote = (v) => env.DB.prepare("UPDATE orders SET meta=json_set(meta,'$.capi',?1) WHERE reference=?2").bind(String(v).slice(0, 200), ref).run();
+  if (!env.META_CAPI_TOKEN) {
+    ctx.waitUntil(capiNote('pas de jeton Meta sur le serveur').catch(() => {}));
+  } else {
+    try {
+      let m = {};
+      try { m = JSON.parse(o.meta || '{}'); } catch {}
+      const ud = { em: [await sha256hex(o.email)], client_ip_address: m.ip || undefined, client_user_agent: m.ua || undefined };
+      if (o.phone) ud.ph = [await sha256hex(o.phone)]; // le numéro aide Meta à reconnaître l'acheteur
+      if (m.fbp) ud.fbp = m.fbp;
+      if (m.fbc) ud.fbc = m.fbc;
+      ctx.waitUntil(sendToMeta(env, [{
+        event_name: 'Purchase', event_time: t, event_id: ref, action_source: 'website',
+        event_source_url: m.url || origin, user_data: ud,
+        custom_data: { value: o.amount, currency: 'XOF', content_ids: orderBump(o) ? [o.slug, orderBump(o)] : [o.slug], content_type: 'product', content_name: e.title },
+      }]).then(async (r) => {
+        const txt = (await r.text().catch(() => '')).slice(0, 150);
+        if (!r.ok) console.error('capi purchase', r.status, txt);
+        await capiNote(r.ok ? 'ok' : r.status + ' ' + txt);
+      }).catch(async (e5) => {
+        console.error('capi purchase', e5 && e5.message);
+        await capiNote('échec envoi : ' + (e5 && e5.message)).catch(() => {});
+      }));
+    } catch (e6) {
+      console.error('capi purchase', e6 && e6.message);
+      await capiNote('échec avant envoi : ' + (e6 && e6.message)).catch(() => {});
+    }
   }
   return paid;
 }
