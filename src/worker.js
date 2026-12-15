@@ -1465,7 +1465,12 @@ async function hit(req, env) {
 
 // Cause d'un paiement non abouti, en trois cas : solde insuffisant, refus de l'opérateur, paiement interrompu.
 function payFail(ps, why) {
-  if (ps === 'failed') return /enough money|insufficient|solde|balance/i.test(String(why || '')) ? 'solde' : 'refuse';
+  if (ps === 'failed') {
+    const w = String(why || '');
+    if (/enough money|insufficient|solde|balance/i.test(w)) return 'solde';
+    if (/code is incorrect|incorrect code|invalid code|otp|code incorrect/i.test(w)) return 'code';
+    return 'refuse';
+  }
   if (ps === 'abandoned') return 'interrompu';
   return '';
 }
@@ -1719,6 +1724,10 @@ function mailAbandoned(e, link, wa, amount, info) {
   const [cause, action, apres] = info.fail === 'solde' ? [
     "mais votre opérateur n'a pas pu valider le paiement : le solde était insuffisant.",
     'Vous pouvez le finaliser après avoir rechargé votre compte, ou avec un autre moyen : Wave, Orange Money, MTN ou votre carte :',
+    '',
+  ] : info.fail === 'code' ? [
+    "mais le code Orange Money saisi n'a pas été accepté.",
+    "Pour payer avec Orange Money, composez d'abord #144*82# pour obtenir un code de paiement temporaire, puis saisissez-le sur la page de paiement : votre code secret habituel ne fonctionne pas à cette étape. Vous pouvez aussi payer avec Wave, MTN ou votre carte :",
     '',
   ] : info.fail === 'refuse' ? [
     "mais votre opérateur n'a pas validé le paiement.",

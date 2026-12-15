@@ -95,6 +95,9 @@
     if (o.fail === 'solde') {
       cause = 'mais votre opérateur n’a pas pu valider le paiement : le solde était insuffisant.';
       action = 'Vous pouvez le finaliser après avoir rechargé votre compte, ou avec un autre moyen : Wave, Orange Money, MTN ou votre carte :';
+    } else if (o.fail === 'code') {
+      cause = 'mais le code Orange Money saisi n’a pas été accepté.';
+      action = 'Pour payer avec Orange Money, composez d’abord #144*82# pour obtenir un code de paiement temporaire, puis saisissez-le sur la page de paiement : votre code secret habituel ne fonctionne pas à cette étape. Vous pouvez aussi payer avec Wave, MTN ou votre carte :';
     } else if (o.fail === 'refuse') {
       cause = 'mais votre opérateur n’a pas validé le paiement.';
       action = 'Vous pouvez réessayer avec le même moyen ou un autre : Wave, Orange Money, MTN ou votre carte :';

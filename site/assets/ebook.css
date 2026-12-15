@@ -141,6 +141,8 @@ body.has-buybar .eb-foot { padding-bottom: 96px; }
 .inapp p { font-size: 14.5px; line-height: 1.45; color: #4A3B1A; margin: 0; }
 .inapp .btn { margin-top: 10px; min-height: 46px; }
 .inapp p.inapp-sub { font-size: 13px; margin-top: 6px; text-align: center; }
+.om-tip { font-size: 14px; line-height: 1.45; margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: #FFF3E6; color: #5A3A12; }
+.om-tip strong { color: #B45309; }
 .bump { display: flex; gap: 12px; align-items: flex-start; margin: 4px 0 16px; padding: 12px; border: 2px dashed var(--trait); border-radius: 12px; background: var(--coton); cursor: pointer; }
 .bump.on { border-style: solid; border-color: var(--action); background: var(--blanc); }
 .bump img { width: 54px; height: auto; border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,.18); flex: none; }

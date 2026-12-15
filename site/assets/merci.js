@@ -74,6 +74,9 @@
     if (d.fail === 'solde') {
       h = 'Ton paiement n’a pas abouti.';
       p = 'Ton opérateur l’a refusé : solde insuffisant. Recharge ton compte, ou paie avec un autre moyen : Wave, Orange Money, MTN ou carte.';
+    } else if (d.fail === 'code') {
+      h = 'Ton paiement n’a pas abouti.';
+      p = 'Le code Orange Money n’a pas été accepté. Compose d’abord #144*82# pour obtenir ton code de paiement, puis saisis-le sur la page de paiement : ton code secret habituel ne marche pas. Tu peux aussi payer avec Wave, MTN ou carte.';
     } else if (d.fail === 'refuse') {
       h = 'Ton paiement n’a pas abouti.';
       p = 'Ton opérateur n’a pas validé le paiement. Tu peux réessayer avec le même moyen ou un autre : Wave, Orange Money, MTN ou carte.';
@@ -97,7 +100,7 @@
         if (res.ok && res.d.status === 'paid') return paid(res.d);
         if (res.ok && res.d.status === 'mismatch') return failed('Ce paiement doit être vérifié.');
         if (!res.ok && res.d && res.d.error === 'not_found') return failed('Commande introuvable.');
-        if (res.ok && (res.d.fail === 'solde' || res.d.fail === 'refuse')) return notDone(res.d);
+        if (res.ok && (res.d.fail === 'solde' || res.d.fail === 'refuse' || res.d.fail === 'code')) return notDone(res.d);
         if (res.ok && res.d.fail === 'interrompu' && tries >= 3) notDone(res.d);
         if (tries < 12) setTimeout(check, tries < 4 ? 2000 : 4000);
         else if (!shown) waiting();

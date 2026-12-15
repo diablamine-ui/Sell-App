@@ -314,6 +314,7 @@
         '<input id="buyTel" type="tel" inputmode="tel" autocomplete="tel" required value="' + esc(savedTel) + '" placeholder="07 07 07 07 07" aria-describedby="buyTelHelp">' +
         '<p class="field-help" id="buyTelHelp">Pour t’aider sur WhatsApp si le paiement bloque ou si l’e-mail n’arrive pas.</p></div>' +
         bumpBox() +
+        '<p class="om-tip"><strong>Tu paies avec Orange Money ?</strong> Compose d’abord #144*82# pour obtenir ton code de paiement, puis saisis-le sur la page suivante. Ton code secret habituel ne marche pas.</p>' +
         '<button class="btn btn-primary btn-block" type="submit" id="buyGo">Payer ' + money(total()) + '</button>' +
         payPills() + '<p class="buy-note">Paiement sécurisé par Paystack. Wave ne s’ouvre pas ? Ouvre cette page dans ' + (IOS ? 'Safari' : 'Chrome') + ', puis relance le paiement.</p>' +
       '</form><div id="buyMsg"></div>';
