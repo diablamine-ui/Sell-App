@@ -252,6 +252,50 @@
   };
 
   // ───────────── Pages ─────────────
+
+  // ───────────── Nouvelle accueil (aperçu) ─────────────
+  // Visible seulement avec ?accueil=nouveau (retenu pour la session) ; ?accueil=ancien revient à l'accueil actuel.
+  var V3 = (function () {
+    try {
+      var a = new URLSearchParams(location.search).get('accueil');
+      if (a === 'nouveau') sessionStorage.setItem('dlm_v3', '1');
+      if (a === 'ancien') sessionStorage.removeItem('dlm_v3');
+      return sessionStorage.getItem('dlm_v3') === '1';
+    } catch (e) { return false; }
+  })();
+  function setupV3Header() {
+    if (!V3) return;
+    document.body.classList.add('v3');
+    var bn = document.querySelector('.brand-name');
+    if (bn) bn.innerHTML = 'DILAM B\'<span class="brand-tag"> - Les livres à p\'tits prix 📚</span>';
+    var top = document.querySelector('.top');
+    if (top && !top.querySelector('.tabs')) {
+      var nav = document.createElement('nav');
+      nav.className = 'tabs';
+      nav.setAttribute('aria-label', 'Menu');
+      nav.innerHTML = [['home', '/', 'Accueil'], ['ebooks', '/?vue=ebooks', 'Ebooks'], ['pdf', '/?vue=pdf', 'PDF'], ['livres', '/?vue=livres', 'Livres papier']].map(function (t) {
+        return '<a href="' + t[1] + '" data-nav="onglet" data-tab="' + t[0] + '">' + t[2] + '</a>';
+      }).join('');
+      top.appendChild(nav);
+    }
+    if (!document.getElementById('waFloat')) {
+      var w = document.createElement('a');
+      w.className = 'wa-float'; w.id = 'waFloat'; w.target = '_blank'; w.rel = 'noopener';
+      w.setAttribute('aria-label', 'Écrire sur WhatsApp');
+      w.href = '#';
+      w.innerHTML = ICON.wa;
+      document.body.appendChild(w);
+    }
+  }
+  function markTab(p) {
+    if (!V3) return;
+    var t = p.get('livre') || p.get('cat') || p.get('vue') === 'livres' ? 'livres' : (p.get('pdf') || p.get('vue') === 'pdf') ? 'pdf' : p.get('vue') === 'ebooks' ? 'ebooks' : 'home';
+    document.body.classList.toggle('no-wa', !!(p.get('livre') || p.get('pdf')));
+    document.querySelectorAll('.tabs a').forEach(function (a) {
+      if (a.getAttribute('data-tab') === t) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+  }
+
   function renderHome() {
     var singles = ranked(BOOKS.filter(function (b) { return b.category !== 'pack' && !b.oos; }));
     // Étagère « À la une » : les livres cochés dans l'administration ; à défaut, les plus demandés.
@@ -269,7 +313,7 @@
     }).join('') +
       (PDFS.length ? '<li class="goal"><a href="/?vue=pdf" data-nav="pdf"><span class="goal-txt"><span class="goal-name">Lire en PDF</span><span class="goal-sub">Reçu tout de suite, à lire sur ton téléphone</span></span><span class="goal-n">' + PDFS.length + '</span>' + ICON.chevron + '</a></li>' : '');
 
-    view.innerHTML =
+    var sHero =
       '<section class="hero"><div class="hero-in"><div class="hero-txt">' +
         '<h1>Les bons livres pour avancer, livrés chez toi.</h1>' +
         '<p class="hero-lead">Finances, mental, productivité et histoire africaine. Tu paies seulement à la réception de ton colis.</p>' +
@@ -279,39 +323,46 @@
         '<div class="shelf"><p class="shelf-label">À la une</p><div class="shelf-row shelf-rail"' + (shelf.length > 3 ? ' data-auto' : '') + '>' +
           shelf.map(function (b) { return '<a class="shelf-book" href="' + bookUrl(b) + '" data-nav="livre" aria-label="' + esc(b.title) + '">' + cover(b, { eager: true }) + '</a>'; }).join('') +
         '</div><div class="shelf-plank"></div></div>' +
-      '</div></section>' +
+      '</div></section>';
 
+    var sFacts =
       '<section class="facts"><div class="wrap"><ul class="facts-list">' +
         fact('<path d="M3 7h18v10H3z"/><path d="M3 10h18"/><path d="M7 14h3"/>', 'Paiement à la livraison', 'Espèces ou Wave, quand tu reçois tes livres.') +
         fact('<path d="M3 7h11v8H3z"/><path d="M14 10h4l3 3v2h-7z"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/>', 'Livraison en 24 h à Abidjan', 'Et partout en Côte d\'Ivoire.') +
         fact('<path d="M4.5 19.5l1.1-3.6A8 8 0 1 1 8.4 18.6z"/>', 'Commande simple', 'Panier ou WhatsApp, on confirme avec toi.') +
-      '</ul></div></section>' +
+      '</ul></div></section>';
 
-      ebooksSection() +
+    var sEbooks =
+      ebooksSection();
 
+    var sGoals =
       '<section class="section"><div class="wrap">' +
         '<div class="section-head"><h2>Que veux-tu améliorer ?</h2></div>' +
         '<ul class="goals">' + goals + '</ul>' +
-      '</div></section>' +
+      '</div></section>';
 
+    var sPacks =
       (packs.length ? '<section class="section"><div class="wrap">' +
         '<div class="section-head"><h2>Les packs</h2><a href="/?cat=pack" data-nav="cat">Tout voir</a></div>' +
         '<p class="section-intro">Deux livres qui se répondent sur un même sujet, moins cher qu\'achetés séparément.</p>' +
         '<div class="rail rail-wide" data-auto>' + packs.map(card).join('') + '</div>' +
-      '</div></section>' : '') +
+      '</div></section>' : '');
 
+    var sBest =
       '<section class="section"><div class="wrap">' +
         '<div class="section-head"><h2>Les plus demandés</h2><a href="/?vue=livres" data-nav="livres">Tout voir</a></div>' +
         '<div class="rail" data-auto>' + best.map(card).join('') + '</div>' +
-      '</div></section>' +
+      '</div></section>';
 
+    var sPdf =
       // Rangée PDF placée sous les livres papier : elle ne doit pas leur prendre la vedette.
       (pdfRail.length ? '<section class="section"><div class="wrap">' +
         '<div class="section-head"><h2>Livres en PDF</h2><a href="/?vue=pdf" data-nav="pdf">Tout voir</a></div>' +
         '<p class="section-intro">Tu paies en ligne et tu reçois ton PDF tout de suite, à lire sur ton téléphone.</p>' +
         '<div class="rail" data-auto>' + pdfRail.map(pdfCard).join('') + '</div>' +
-      '</div></section>' : '') +
+      '</div></section>' : '');
 
+    var sHow =
       '<section class="section"><div class="wrap">' +
         '<div class="section-head"><h2>Comment ça marche</h2></div>' +
         '<ol class="steps">' +
@@ -319,21 +370,90 @@
           '<li class="step"><div><h3>Envoie ta commande sur WhatsApp</h3><p>Ton nom et ton lieu de livraison suffisent. On te répond pour confirmer.</p></div></li>' +
           '<li class="step"><div><h3>Paie à la réception</h3><p>Le livreur t\'apporte tes livres. Tu paies sur place.</p></div></li>' +
         '</ol>' +
-      '</div></section>' +
+      '</div></section>';
 
+    var sFaq =
       '<section class="section"><div class="wrap faq">' +
         '<div class="section-head"><h2>Questions fréquentes</h2></div>' +
         faq('Combien coûte la livraison ?', deliveryFaq()) +
         faq('En combien de temps je reçois mes livres ?', 'En 24 h à Abidjan. Pour les autres villes, le délai dépend de ta localité et t\'est donné au moment de la confirmation.') +
         faq('Comment je paie ?', 'À la livraison, en espèces ou par Wave. Tu ne paies rien avant d\'avoir ton colis entre les mains.') +
         faq('Les livres sont-ils neufs ?', 'Oui. Si un livre n\'est plus disponible, on te prévient avant de confirmer la commande.') +
-      '</div></section>' +
+      '</div></section>';
 
+    var sHelp =
       '<div class="wrap"><section class="help">' +
         '<h2>Tu hésites entre plusieurs livres ?</h2>' +
         '<p>Dis-nous ce que tu veux améliorer en ce moment. On te conseille le livre adapté sur WhatsApp.</p>' +
         '<a class="btn btn-light" href="' + esc(waLink("Bonjour Dilam B', je viens du site. J'aimerais un conseil pour choisir un livre.")) + '" target="_blank" rel="noopener">' + ICON.wa + 'Écrire sur WhatsApp</a>' +
       '</section></div>';
+
+    // Nouvelle accueil (aperçu ?accueil=nouveau) : livres papier en tête, bannière animée, grilles à deux colonnes.
+    function h3Covers(list, ebooks) {
+      return '<div class="h3-covers">' + list.slice(0, 3).map(function (x, k) {
+        if (ebooks) {
+          return '<a class="h3-cv h3-cv' + k + ' is-eb" href="/ebook/' + encodeURIComponent(x.slug || x._id) + '?depuis=accueil" aria-label="' + esc(x.title) + '"><img src="' + esc(imgSrc(x.cover)) + '" alt="" width="360" height="509" decoding="async"></a>';
+        }
+        return '<a class="h3-cv h3-cv' + k + '" href="' + bookUrl(x) + '" data-nav="livre" aria-label="' + esc(x.title) + '">' + cover(x, { eager: true }) + '</a>';
+      }).join('') + '</div>';
+    }
+    function h3Head(t, linkHtml, intro) {
+      return '<div class="section-head"><h2>' + t + '</h2>' + (linkHtml || '') + '</div>' + (intro ? '<p class="section-intro">' + intro + '</p>' : '');
+    }
+    var shelfA = (shelf.length >= 3 ? shelf : best).slice(0, 3);
+    var shelfB = (shelf.length >= 6 ? shelf.slice(3) : best.slice(3)).slice(0, 3);
+    var nEb = EBOOKS.length ? EBOOKS.slice(0, 3) : [];
+    var sBanner =
+      '<section class="h3" aria-label="Présentation de la boutique">' +
+        '<div class="h3-slide h3-s1"><div class="h3-in"><div class="h3-txt">' +
+          '<h1>Les bons livres pour avancer, livrés chez toi.</h1>' +
+          '<p>Finances, mental, productivité et histoire africaine. Tu paies seulement à la réception de ton colis.</p>' +
+          '<a class="btn btn-light" href="/?vue=livres" data-nav="livres">Voir les ' + BOOKS.length + ' livres</a></div>' + h3Covers(shelfA) + '</div></div>' +
+        '<div class="h3-slide h3-s2"><div class="h3-in"><div class="h3-txt">' +
+          '<h2>Paiement à la livraison.</h2>' +
+          '<p>Espèces ou Wave, quand tu reçois tes livres. Livraison en 24&nbsp;h à Abidjan, et partout en Côte d\'Ivoire.</p>' +
+          '<a class="btn btn-light" href="/?vue=livres" data-nav="livres">Voir les livres papier</a></div>' + h3Covers(shelfB) + '</div></div>' +
+        (nEb.length ? '<div class="h3-slide h3-s3"><div class="h3-in"><div class="h3-txt">' +
+          '<h2>Les ebooks de Lamine Diabaté.</h2>' +
+          '<p>Des guides pratiques en PDF. Tu paies en ligne et tu reçois ton fichier par e-mail.</p>' +
+          '<a class="btn btn-light" href="/?vue=ebooks" data-nav="ebooks">Voir les ebooks</a></div>' + h3Covers(nEb, true) + '</div></div>' : '') +
+        '<div class="h3-dots" aria-hidden="true"><span class="h3-dot h3-d1"></span><span class="h3-dot h3-d2"></span>' + (nEb.length ? '<span class="h3-dot h3-d3"></span>' : '') + '</div>' +
+      '</section>';
+    var sSearch =
+      '<form class="h3-search" id="h3Search" role="search">' +
+        '<label class="sr-only" for="h3q">Rechercher un livre</label>' +
+        '<input id="h3q" type="search" placeholder="Rechercher un livre" autocomplete="off" enterkeyhint="search">' +
+        '<button class="btn btn-primary" type="submit">Chercher</button>' +
+      '</form>';
+    var sIntro =
+      '<section class="section h3-intro"><div class="wrap">' +
+        '<h2>Dilam B\', les livres à p\'tits prix</h2>' +
+        '<p>Finances, mental, productivité et histoire africaine. Tu paies seulement à la réception de ton colis. Retrouve aussi les ebooks de Lamine Diabaté et une bibliothèque de livres en PDF.</p>' +
+      '</div></section>';
+    var s3Best = '<section class="section"><div class="wrap">' +
+        h3Head('Les plus demandés', '<a href="/?vue=livres" data-nav="livres">Tout voir</a>') +
+        '<div class="grid">' + best.slice(0, 6).map(card).join('') + '</div>' +
+      '</div></section>';
+    var s3Packs = packs.length ? '<section class="section"><div class="wrap">' +
+        h3Head('Les packs', '<a href="/?cat=pack" data-nav="cat">Tout voir</a>', 'Deux livres qui se répondent sur un même sujet, moins cher qu\'achetés séparément.') +
+        '<div class="grid">' + packs.slice(0, 4).map(card).join('') + '</div>' +
+        '<div class="h3-more"><a class="btn btn-secondary btn-block" href="/?vue=livres" data-nav="livres">Voir les ' + BOOKS.length + ' livres</a></div>' +
+      '</div></section>' : '';
+    var s3Pdf = pdfRail.length ? '<section class="section"><div class="wrap">' +
+        h3Head('Livres en PDF', '<a href="/?vue=pdf" data-nav="pdf">Tout voir</a>', 'Tu paies en ligne et tu reçois ton PDF tout de suite, à lire sur ton téléphone.') +
+        '<div class="grid">' + pdfRail.slice(0, 4).map(pdfCard).join('') + '</div>' +
+      '</div></section>' : '';
+
+    view.innerHTML = V3
+      ? sBanner + sSearch + sIntro + sFacts + s3Best + sGoals + s3Packs + sEbooks + s3Pdf + sHow + sFaq + sHelp
+      : sHero + sFacts + sEbooks + sGoals + sPacks + sBest + sPdf + sHow + sFaq + sHelp;
+    var h3f = document.getElementById('h3Search');
+    if (h3f) h3f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      catState.q = document.getElementById('h3q').value;
+      history.pushState({}, '', '/?vue=livres');
+      route();
+    });
 
     // Ebooks Lamine Diabaté : PDF payés en ligne, chacun avec sa page de vente.
     // Un ebook mis en avant en grand ; les autres défilent seuls dès qu'il y en a assez.
@@ -351,7 +471,7 @@
             (cardLine(star) ? '<span class="ebook-feat-line">' + esc(cardLine(star)) + '</span>' : '') +
             '<span class="ebook-feat-price">' + money(star.price) + '<span> en PDF, reçu tout de suite</span></span>' +
             '<span class="btn ebook-feat-btn">Découvrir le guide</span></span></a>' : '';
-      var row = rest.length >= 2
+      var row = (rest.length >= 2 && !V3)
         ? '<div class="rail ebooks-rail" data-auto data-dots>' + rest.map(function (e) { return ebookCard(e, 'accueil'); }).join('') + '</div>'
         : (rest.length ? '<div class="ebooks-list">' + rest.map(function (e) { return ebookCard(e, 'accueil'); }).join('') + '</div>' : '');
       return '<section class="ebooks"><div class="wrap">' +
@@ -901,6 +1021,7 @@
     else if (p.get('cat') || p.get('vue') === 'livres') renderCatalogue(p.get('cat'));
     else if (p.get('vue') === 'ebooks') renderEbooks();
     else renderHome();
+    markTab(p);
     startAutoRails();
     if (scroll !== false) window.scrollTo(0, 0);
   }
@@ -1243,9 +1364,11 @@
 
   // ───────────── Démarrage ─────────────
   document.getElementById('year').textContent = new Date().getFullYear();
+  setupV3Header();
   load().then(function () {
     var contact = waLink("Bonjour Dilam B', je viens du site.");
     document.getElementById('waTop').href = contact;
+    var wf = document.getElementById('waFloat'); if (wf) wf.href = contact;
     document.getElementById('waFoot').href = contact;
     var fe = document.getElementById('footEbooks');
     if (fe) fe.innerHTML = '<li><a href="/?vue=ebooks" data-nav="ebooks">Tous les guides</a></li>' +
