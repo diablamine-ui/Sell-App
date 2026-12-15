@@ -263,6 +263,82 @@
       return sessionStorage.getItem('dlm_v3') === '1';
     } catch (e) { return false; }
   })();
+  // Bannière : ruban 3D de couvertures qui tourne seul, au doigt, à la flèche ou au clic.
+  var h3Timer = 0, h3Data = [];
+  function h3Init() {
+    clearInterval(h3Timer);
+    var root = document.getElementById('h3');
+    if (!root) return;
+    var its = [].slice.call(root.querySelectorAll('.h3-it')), n = its.length;
+    if (!n) return;
+    var list = h3Data, bars = [].slice.call(root.querySelectorAll('.h3-bar'));
+    var capT = root.querySelector('.h3-cap-t'), capA = root.querySelector('.h3-cap-a'), capP = root.querySelector('.h3-cap-p');
+    var cap = root.querySelector('.h3-cap');
+    var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var cur = 0, held = false, vis = true, rel = 0, swiped = false, x0 = null;
+    function layout() {
+      its.forEach(function (el, i) {
+        var d = ((i - cur) % n + n) % n;
+        if (d > n / 2) d -= n;
+        var a = Math.abs(d);
+        el.style.setProperty('--d', d);
+        el.style.setProperty('--a', a);
+        el.style.zIndex = 20 - a;
+        el.classList.toggle('is-front', d === 0);
+        el.classList.toggle('is-far', a > 2);
+        el.tabIndex = a > 2 ? -1 : 0;
+      });
+      bars.forEach(function (b, i) { b.classList.toggle('on', i === cur); });
+      var b = list[cur];
+      cap.classList.add('swap');
+      setTimeout(function () {
+        capT.textContent = b.title; capA.textContent = b.author; capP.textContent = money(b.price);
+        cap.classList.remove('swap');
+      }, 160);
+    }
+    function go(k) { cur = ((k % n) + n) % n; layout(); }
+    its.forEach(function (el, i) {
+      el.addEventListener('click', function (e) {
+        if (swiped) { e.preventDefault(); e.stopPropagation(); return; }
+        if (i !== cur) { e.preventDefault(); e.stopPropagation(); go(i); hold(); release(); }
+      });
+    });
+    function hold() { held = true; clearTimeout(rel); }
+    function release() { clearTimeout(rel); rel = setTimeout(function () { held = false; }, 5000); }
+    var stage = root.querySelector('.h3-stage');
+    stage.addEventListener('pointerdown', function (e) { x0 = e.clientX; hold(); });
+    stage.addEventListener('pointerup', function (e) {
+      if (x0 === null) return;
+      var dx = e.clientX - x0; x0 = null;
+      if (Math.abs(dx) > 36) { swiped = true; setTimeout(function () { swiped = false; }, 60); go(cur + (dx < 0 ? 1 : -1)); }
+      release();
+    });
+    stage.addEventListener('pointercancel', function () { x0 = null; release(); });
+    stage.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') hold(); });
+    stage.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') release(); });
+    var pv = root.querySelector('.h3-prev'), nx = root.querySelector('.h3-next');
+    if (pv) pv.addEventListener('click', function () { go(cur - 1); hold(); release(); });
+    if (nx) nx.addEventListener('click', function () { go(cur + 1); hold(); release(); });
+    bars.forEach(function (b, i) { b.addEventListener('click', function () { go(i); hold(); release(); }); });
+    root.addEventListener('focusin', hold);
+    root.addEventListener('focusout', release);
+    layout();
+    // Les couvertures arrivent en éventail une fois la page peinte.
+    requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.remove('is-pre'); }); });
+    var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (en) {
+      vis = en[0].isIntersecting;
+      document.body.classList.toggle('h3-top', en[0].intersectionRatio > 0.35);
+    }, { threshold: [0, 0.35, 0.7] }) : null;
+    if (io) io.observe(root);
+    if (!calm && n > 1) {
+      h3Timer = setInterval(function () {
+        if (!document.body.contains(root)) { clearInterval(h3Timer); if (io) io.disconnect(); return; }
+        if (held || !vis || document.hidden) return;
+        go(cur + 1);
+      }, 3600);
+    }
+  }
+
   function setupV3Header() {
     if (!V3) return;
     document.body.classList.add('v3');
@@ -389,35 +465,46 @@
       '</section></div>';
 
     // Nouvelle accueil (aperçu ?accueil=nouveau) : livres papier en tête, bannière animée, grilles à deux colonnes.
-    function h3Covers(list, ebooks) {
-      return '<div class="h3-covers">' + list.slice(0, 3).map(function (x, k) {
-        if (ebooks) {
-          return '<a class="h3-cv h3-cv' + k + ' is-eb" href="/ebook/' + encodeURIComponent(x.slug || x._id) + '?depuis=accueil" aria-label="' + esc(x.title) + '"><img src="' + esc(imgSrc(x.cover)) + '" alt="" width="360" height="509" decoding="async"></a>';
-        }
-        return '<a class="h3-cv h3-cv' + k + '" href="' + bookUrl(x) + '" data-nav="livre" aria-label="' + esc(x.title) + '">' + cover(x, { eager: true }) + '</a>';
-      }).join('') + '</div>';
-    }
     function h3Head(t, linkHtml, intro) {
       return '<div class="section-head"><h2>' + t + '</h2>' + (linkHtml || '') + '</div>' + (intro ? '<p class="section-intro">' + intro + '</p>' : '');
     }
-    var shelfA = (shelf.length >= 3 ? shelf : best).slice(0, 3);
-    var shelfB = (shelf.length >= 6 ? shelf.slice(3) : best.slice(3)).slice(0, 3);
-    var nEb = EBOOKS.length ? EBOOKS.slice(0, 3) : [];
+    var h3list = (shelf.length >= 3 ? shelf : best).slice(0, 7);
+    h3Data = h3list;
+    var ICO_PAY = '<path d="M3 7h18v10H3z"/><path d="M3 10h18"/><path d="M7 14h3"/>';
+    var ICO_TRUCK = '<path d="M3 7h11v8H3z"/><path d="M14 10h4l3 3v2h-7z"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/>';
+    var ICO_CHAT = '<path d="M4.5 19.5l1.1-3.6A8 8 0 1 1 8.4 18.6z"/>';
+    function chip(path, t, sub) {
+      return '<li class="h3-chip"><svg viewBox="0 0 24 24" aria-hidden="true">' + path + '</svg><span><strong>' + t + '</strong><em>' + sub + '</em></span></li>';
+    }
+    var h3first = h3list[0];
     var sBanner =
-      '<section class="h3" aria-label="Présentation de la boutique">' +
-        '<div class="h3-slide h3-s1"><div class="h3-in"><div class="h3-txt">' +
-          '<h1>Les bons livres pour avancer, livrés chez toi.</h1>' +
-          '<p>Finances, mental, productivité et histoire africaine. Tu paies seulement à la réception de ton colis.</p>' +
-          '<a class="btn btn-light" href="/?vue=livres" data-nav="livres">Voir les ' + BOOKS.length + ' livres</a></div>' + h3Covers(shelfA) + '</div></div>' +
-        '<div class="h3-slide h3-s2"><div class="h3-in"><div class="h3-txt">' +
-          '<h2>Paiement à la livraison.</h2>' +
-          '<p>Espèces ou Wave, quand tu reçois tes livres. Livraison en 24&nbsp;h à Abidjan, et partout en Côte d\'Ivoire.</p>' +
-          '<a class="btn btn-light" href="/?vue=livres" data-nav="livres">Voir les livres papier</a></div>' + h3Covers(shelfB) + '</div></div>' +
-        (nEb.length ? '<div class="h3-slide h3-s3"><div class="h3-in"><div class="h3-txt">' +
-          '<h2>Les ebooks de Lamine Diabaté.</h2>' +
-          '<p>Des guides pratiques en PDF. Tu paies en ligne et tu reçois ton fichier par e-mail.</p>' +
-          '<a class="btn btn-light" href="/?vue=ebooks" data-nav="ebooks">Voir les ebooks</a></div>' + h3Covers(nEb, true) + '</div></div>' : '') +
-        '<div class="h3-dots" aria-hidden="true"><span class="h3-dot h3-d1"></span><span class="h3-dot h3-d2"></span>' + (nEb.length ? '<span class="h3-dot h3-d3"></span>' : '') + '</div>' +
+      '<section class="h3 is-pre" id="h3" aria-label="Présentation de la boutique">' +
+        '<div class="h3-bg" aria-hidden="true"><span class="h3-glow"></span><span class="h3-floor"><i></i></span></div>' +
+        '<div class="h3-in">' +
+          '<div class="h3-txt">' +
+            '<h1>Les bons livres pour avancer, livrés chez toi.</h1>' +
+            '<p>Finances, mental, productivité et histoire africaine. Tu paies seulement à la réception de ton colis.</p>' +
+            '<div class="h3-cta"><a class="btn btn-light" href="/?vue=livres" data-nav="livres">Voir les ' + BOOKS.length + ' livres</a>' +
+            '<a class="btn btn-ghost-light h3-cta2" href="' + esc(waLink("Bonjour Dilam B', je viens du site. J'aimerais un conseil pour choisir un livre.")) + '" target="_blank" rel="noopener">Demander un conseil</a></div>' +
+          '</div>' +
+          '<div class="h3-wrap">' +
+            '<div class="h3-stage" role="group" aria-roledescription="carrousel" aria-label="Livres à la une">' +
+              h3list.map(function (b, k) {
+                return '<a class="h3-it" href="' + bookUrl(b) + '" data-nav="livre" data-i="' + k + '" aria-label="' + esc(b.title) + '">' + cover(b, { eager: k < 3 }) + '</a>';
+              }).join('') +
+            '</div>' +
+            (h3list.length > 1 ? '<button class="h3-arrow h3-prev" type="button" aria-label="Livre précédent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>' +
+              '<button class="h3-arrow h3-next" type="button" aria-label="Livre suivant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>' : '') +
+            '<div class="h3-cap" aria-live="off"><span class="h3-cap-t">' + esc(h3first.title) + '</span>' +
+              '<span class="h3-cap-s"><span class="h3-cap-a">' + esc(h3first.author) + '</span><span class="h3-cap-p">' + money(h3first.price) + '</span></span></div>' +
+            (h3list.length > 1 ? '<div class="h3-bars" aria-hidden="true">' + h3list.map(function (b, k) { return '<button type="button" class="h3-bar" tabindex="-1" data-i="' + k + '"></button>'; }).join('') + '</div>' : '') +
+          '</div>' +
+        '</div>' +
+        '<ul class="h3-chips">' +
+          chip(ICO_PAY, 'Paiement à la livraison', 'Espèces ou Wave, quand tu reçois tes livres.') +
+          chip(ICO_TRUCK, 'Livraison en 24&nbsp;h à Abidjan', 'Et partout en Côte d\'Ivoire.') +
+          chip(ICO_CHAT, 'Commande simple', 'Panier ou WhatsApp, on confirme avec toi.') +
+        '</ul>' +
       '</section>';
     var sSearch =
       '<form class="h3-search" id="h3Search" role="search">' +
@@ -428,25 +515,44 @@
     var sIntro =
       '<section class="section h3-intro"><div class="wrap">' +
         '<h2>Dilam B\', les livres à p\'tits prix</h2>' +
-        '<p>Finances, mental, productivité et histoire africaine. Tu paies seulement à la réception de ton colis. Retrouve aussi les ebooks de Lamine Diabaté et une bibliothèque de livres en PDF.</p>' +
+        '<p>Une librairie en ligne basée à Abidjan : des livres papier livrés chez toi, les ebooks de Lamine Diabaté et une bibliothèque de livres en PDF.</p>' +
       '</div></section>';
+    function saveLine(b) { return isPromo(b) ? '<p class="save">Tu économises ' + money(b.oldPrice - b.price) + '</p>' : ''; }
+    function cardS(b) { var h = card(b); return h.slice(0, h.length - 10) + saveLine(b) + '</div></a>'; }
     var s3Best = '<section class="section"><div class="wrap">' +
         h3Head('Les plus demandés', '<a href="/?vue=livres" data-nav="livres">Tout voir</a>') +
         '<div class="grid">' + best.slice(0, 6).map(card).join('') + '</div>' +
+        '<div class="h3-more"><a class="btn btn-secondary btn-block" href="/?vue=livres" data-nav="livres">Voir les ' + BOOKS.length + ' livres</a></div>' +
       '</div></section>';
     var s3Packs = packs.length ? '<section class="section"><div class="wrap">' +
         h3Head('Les packs', '<a href="/?cat=pack" data-nav="cat">Tout voir</a>', 'Deux livres qui se répondent sur un même sujet, moins cher qu\'achetés séparément.') +
-        '<div class="grid">' + packs.slice(0, 4).map(card).join('') + '</div>' +
-        '<div class="h3-more"><a class="btn btn-secondary btn-block" href="/?vue=livres" data-nav="livres">Voir les ' + BOOKS.length + ' livres</a></div>' +
+        '<div class="rail rail-wide" data-auto>' + packs.map(cardS).join('') + '</div>' +
       '</div></section>' : '';
     var s3Pdf = pdfRail.length ? '<section class="section"><div class="wrap">' +
         h3Head('Livres en PDF', '<a href="/?vue=pdf" data-nav="pdf">Tout voir</a>', 'Tu paies en ligne et tu reçois ton PDF tout de suite, à lire sur ton téléphone.') +
-        '<div class="grid">' + pdfRail.slice(0, 4).map(pdfCard).join('') + '</div>' +
+        '<div class="rail" data-auto>' + pdfRail.map(pdfCard).join('') + '</div>' +
       '</div></section>' : '';
+    function tileN(n) { return n + (n > 1 ? ' livres' : ' livre'); }
+    var tiles = ['finance', 'devperso', 'productivite', 'cheikh', 'pack'].map(function (k) {
+      var l = inCat(k); if (!l.length) return '';
+      var c = CAT_BY_KEY[k];
+      var two = ranked(l).filter(function (b) { return b.image && !b.oos; }).slice(0, 2);
+      return '<li class="gt"><a href="/?cat=' + k + '" data-nav="cat"><span class="gt-cv">' + two.map(function (b) { return cover(b); }).join('') + '</span>' +
+        '<span class="gt-name">' + esc(c.goal) + '</span><span class="gt-n">' + tileN(l.length) + '</span></a></li>';
+    }).join('') + (PDFS.length ? (function () {
+      var two = pdfRail.filter(function (p) { return p.cover; }).slice(0, 2);
+      return '<li class="gt"><a href="/?vue=pdf" data-nav="pdf"><span class="gt-cv">' + two.map(function (p) { return pdfCover(p); }).join('') + '</span>' +
+        '<span class="gt-name">Lire en PDF</span><span class="gt-n">' + PDFS.length + ' PDF</span></a></li>';
+    })() : '');
+    var s3Goals = '<section class="section"><div class="wrap">' +
+        h3Head('Que veux-tu améliorer ?') +
+        '<ul class="gts">' + tiles + '</ul>' +
+      '</div></section>';
 
     view.innerHTML = V3
-      ? sBanner + sSearch + sIntro + sFacts + s3Best + sGoals + s3Packs + sEbooks + s3Pdf + sHow + sFaq + sHelp
+      ? sBanner + sSearch + sIntro + s3Best + s3Goals + s3Packs + sEbooks + s3Pdf + sHow + sFaq + sHelp
       : sHero + sFacts + sEbooks + sGoals + sPacks + sBest + sPdf + sHow + sFaq + sHelp;
+    h3Init();
     var h3f = document.getElementById('h3Search');
     if (h3f) h3f.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -1022,6 +1128,7 @@
     else if (p.get('vue') === 'ebooks') renderEbooks();
     else renderHome();
     markTab(p);
+    if (!document.getElementById('h3')) document.body.classList.remove('h3-top');
     startAutoRails();
     if (scroll !== false) window.scrollTo(0, 0);
   }
