@@ -266,7 +266,7 @@
   // Bannière : ruban 3D de couvertures qui tourne seul, au doigt, à la flèche ou au clic.
   var h3Timer = 0, h3Data = [];
   function h3Init() {
-    clearInterval(h3Timer);
+    clearTimeout(h3Timer);
     var root = document.getElementById('h3');
     if (!root) return;
     var its = [].slice.call(root.querySelectorAll('.h3-it')), n = its.length;
@@ -324,18 +324,21 @@
     root.addEventListener('focusout', release);
     layout();
     // Les couvertures arrivent en éventail une fois la page peinte.
-    requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.remove('is-pre'); }); });
+    requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('is-intro'); root.classList.remove('is-pre'); setTimeout(function () { root.classList.remove('is-intro'); }, 1500); }); });
     var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (en) {
       vis = en[0].isIntersecting;
       document.body.classList.toggle('h3-top', en[0].intersectionRatio > 0.35);
     }, { threshold: [0, 0.35, 0.7] }) : null;
     if (io) io.observe(root);
     if (!calm && n > 1) {
-      h3Timer = setInterval(function () {
-        if (!document.body.contains(root)) { clearInterval(h3Timer); if (io) io.disconnect(); return; }
-        if (held || !vis || document.hidden) return;
-        go(cur + 1);
-      }, 3600);
+      var schedule = function (d) {
+        h3Timer = setTimeout(function () {
+          if (!document.body.contains(root)) { if (io) io.disconnect(); return; }
+          if (!(held || !vis || document.hidden)) go(cur + 1);
+          schedule(2200);
+        }, d);
+      };
+      schedule(1300);
     }
   }
 
@@ -550,7 +553,7 @@
       '</div></section>';
 
     view.innerHTML = V3
-      ? sBanner + sSearch + sIntro + s3Best + s3Goals + s3Packs + sEbooks + s3Pdf + sHow + sFaq + sHelp
+      ? sBanner + sSearch + sIntro + s3Best + s3Goals + s3Packs + ebooksV3() + s3Pdf + sHow + sFaq + sHelp
       : sHero + sFacts + sEbooks + sGoals + sPacks + sBest + sPdf + sHow + sFaq + sHelp;
     h3Init();
     var h3f = document.getElementById('h3Search');
@@ -584,6 +587,25 @@
         '<div class="section-head ebooks-head"><h2>Ebooks</h2>' + (EBOOKS.length > 1 ? '<a href="/?vue=ebooks" data-nav="ebooks">Tout voir</a>' : '') + '</div>' +
         '<p class="ebooks-intro">Des livres et des guides pratiques en PDF. Tu paies en ligne et tu reçois tes fichiers par e-mail, à lire sur ton téléphone.</p>' +
         feat + row +
+      '</div></section>';
+    }
+    function ebooksV3() {
+      if (!EBOOKS.length) return '';
+      var star = promoEbook('home');
+      var list = star ? [star].concat(EBOOKS.filter(function (e) { return e !== star; })) : EBOOKS.slice();
+      var ban = star && star.banner
+        ? '<a class="eb3-ban" href="/ebook/' + encodeURIComponent(star.slug || star._id) + '?depuis=accueil"><img src="' + esc(imgSrc(star.banner)) + '" alt="' + esc(star.title) + '" width="1600" height="900" loading="lazy" decoding="async"></a>' : '';
+      var cards = list.map(function (e, k) {
+        return '<a class="eb3-card" href="/ebook/' + encodeURIComponent(e.slug || e._id) + '?depuis=accueil">' +
+          '<span class="eb3-cv"><img src="' + esc(imgSrc(e.cover)) + '" alt="" width="360" height="509" loading="' + (k < 2 ? 'eager' : 'lazy') + '" decoding="async"><i class="eb3-pdf">PDF</i></span>' +
+          '<span class="ebook-title eb3-title">' + esc(e.title) + '</span>' +
+          (cardLine(e) ? '<span class="eb3-line">' + esc(cardLine(e)) + '</span>' : '') +
+          '<span class="eb3-foot"><b>' + money(e.price) + '</b><span class="eb3-go">Découvrir' + ICON.chevron + '</span></span></a>';
+      }).join('');
+      return '<section class="eb3"><div class="wrap">' +
+        '<div class="section-head"><h2>Les ebooks de Lamine Diabaté</h2>' + (EBOOKS.length > 1 ? '<a href="/?vue=ebooks" data-nav="ebooks">Tout voir</a>' : '') + '</div>' +
+        '<p class="eb3-intro">Des guides pratiques en PDF à lire sur ton téléphone. Tu paies en ligne, avec Wave, Orange Money, MTN ou carte, et tu reçois ton fichier tout de suite.</p>' +
+        ban + '<div class="rail eb3-rail" data-auto data-dots>' + cards + '</div>' +
       '</div></section>';
     }
     function fact(path, t, s) {
