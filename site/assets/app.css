@@ -969,3 +969,20 @@ body.h3-top .wa-float { opacity: 0; pointer-events: none; }
 .eb3 .rail-dots button:focus-visible { outline-color: #BFEBD3; }
 @media (min-width: 640px) { .eb3-rail { grid-auto-columns: calc((100% - 36px) / 3); } }
 @media (min-width: 900px) { .eb3 { padding: 64px 0 56px; } .eb3 h2 { font-size: 34px; } .eb3-rail { grid-auto-columns: calc((100% - 54px) / 4); gap: 18px; } .eb3-title { font-size: 20px; } }
+
+/* Bouton « ajouter au panier » sur les cartes de livres papier */
+.cw { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.cw > .card { flex: 1; }
+.card-add {
+  position: absolute; top: 8px; right: 8px; z-index: 4; width: 44px; height: 44px; padding: 0; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center; background: #fff; color: var(--action); border: 1px solid rgba(19, 32, 26, .12);
+  box-shadow: 0 4px 12px rgba(19, 32, 26, .22); transition: transform .15s, background .2s, color .2s; -webkit-tap-highlight-color: transparent;
+}
+.card-add:hover { background: var(--action); color: #fff; }
+.card-add:active { transform: scale(.92); }
+.card-add:focus-visible { outline: 3px solid #8FB8A6; outline-offset: 2px; }
+.card-add svg { grid-area: 1 / 1; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.card-add .i-ok { opacity: 0; transform: scale(.6); transition: opacity .15s, transform .2s; }
+.card-add.done { background: var(--action); color: #fff; }
+.card-add.done .i-add { opacity: 0; }
+.card-add.done .i-ok { opacity: 1; transform: none; }

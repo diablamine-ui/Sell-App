@@ -237,14 +237,17 @@
     return '<p class="price"><span class="now">' + money(b.price) + '</span></p>';
   }
   function card(b) {
-    return '<a class="card' + (b.oos ? ' oos' : '') + '" href="' + bookUrl(b) + '" data-nav="livre">' +
+    return '<div class="cw"><a class="card' + (b.oos ? ' oos' : '') + '" href="' + bookUrl(b) + '" data-nav="livre">' +
       cover(b, { tag: true }) +
       '<div class="card-body"><h3 class="card-title">' + esc(b.title) + '</h3>' +
       '<p class="card-author">' + esc(b.category === 'pack' ? 'Pack de deux livres' : b.author) + '</p>' +
       priceHTML(b) +
-      '</div></a>';
+      '</div></a>' +
+      (b.oos ? '' : '<button class="card-add" type="button" data-quick="' + esc(b.fid) + '" aria-label="Ajouter au panier : ' + esc(b.title) + '">' + ICON.cartPlus + '</button>') +
+      '</div>';
   }
   var ICON = {
+    cartPlus: '<svg viewBox="0 0 24 24" aria-hidden="true" class="i-add"><path d="M3 4h2.3l2.2 10.2h9.4L19 7.5H6.4"/><circle cx="9" cy="18.5" r="1.4"/><circle cx="16.5" cy="18.5" r="1.4"/><path d="M13 8.5v4M11 10.5h4"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="i-ok"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
     chevron: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
     back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
     search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
@@ -521,7 +524,7 @@
         '<p>Une librairie en ligne basée à Abidjan : des livres papier livrés chez toi, les ebooks de Lamine Diabaté et une bibliothèque de livres en PDF.</p>' +
       '</div></section>';
     function saveLine(b) { return isPromo(b) ? '<p class="save">Tu économises ' + money(b.oldPrice - b.price) + '</p>' : ''; }
-    function cardS(b) { var h = card(b); return h.slice(0, h.length - 10) + saveLine(b) + '</div></a>'; }
+    function cardS(b) { return card(b).replace('</div></a>', saveLine(b) + '</div></a>'); }
     var s3Best = '<section class="section"><div class="wrap">' +
         h3Head('Les plus demandés', '<a href="/?vue=livres" data-nav="livres">Tout voir</a>') +
         '<div class="grid">' + best.slice(0, 6).map(card).join('') + '</div>' +
@@ -1388,6 +1391,17 @@
     wireSummary('c', cart, booksTotal);
     document.getElementById('sendCart').addEventListener('click', sendCart);
   }
+  document.addEventListener('click', function (e) {
+    var q = e.target.closest && e.target.closest('[data-quick]');
+    if (!q) return;
+    e.preventDefault();
+    var fid = q.getAttribute('data-quick');
+    var b = BOOKS.find(function (x) { return x.fid === fid; });
+    if (!b) return;
+    addToCart(b);
+    q.classList.add('done');
+    setTimeout(function () { q.classList.remove('done'); }, 1400);
+  });
   document.getElementById('cartBody').addEventListener('click', function (e) {
     var t = e.target.closest('button');
     if (!t) return;
