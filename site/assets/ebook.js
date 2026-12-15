@@ -133,6 +133,20 @@
   function section(cls, inner) { return '<section class="eb-sec ' + (cls || '') + '"><div class="eb-col">' + inner + '</div></section>'; }
 
   var PAGES = [];
+  // Images de /public/ebooks : version WebP allégée (même nom, .webp) pour les téléphones, l'original en secours.
+  function webp(html) {
+    return html.replace(/<img([^>]*?)\ssrc="(\/public\/ebooks\/[^"]+?)\.(jpe?g|png)"([^>]*)>/g, function (m, a, base, ext, b) {
+      return '<picture><source type="image/webp" srcset="' + base + '.webp"><img' + a + ' src="' + base + '.' + ext + '"' + b + '></picture>';
+    });
+  }
+  // WebP absent ou illisible : on retire la source et l'image d'origine prend le relais.
+  document.addEventListener('error', function (e) {
+    var t = e.target;
+    if (t && t.tagName === 'IMG' && t.parentNode && t.parentNode.tagName === 'PICTURE' && t.parentNode.querySelector('source')) {
+      [].forEach.call(t.parentNode.querySelectorAll('source'), function (x) { x.remove(); });
+      var u = t.getAttribute('src'); t.removeAttribute('src'); t.setAttribute('src', u);
+    }
+  }, true);
   function render() {
     var files = (E.files && E.files.items) || [];
     PAGES = [];
@@ -252,7 +266,7 @@
     // Dernier mot
     if (!free && E.final) h += section('tint final', '<p>' + fr(E.final) + '</p>' + mediaFor('final') + buyBlock(E.cta_final || E.cta || 'Acheter'));
 
-    root.innerHTML = h;
+    root.innerHTML = webp(h);
     document.getElementById('buybarPrice').textContent = money(E.price);
     setupBuybar();
   }

@@ -1,3 +1,5 @@
+/* Les <picture> (WebP) ne doivent pas changer la mise en page des images. */
+picture { display: contents; }
 /* Dilam B' — pages de vente des ebooks (s'appuie sur app.css) */
 
 .ebook-page { background: var(--blanc); }

@@ -736,13 +736,21 @@ async function ebookPage(req, env, url) {
           bookFormat: 'https://schema.org/EBook', inLanguage: 'fr', author: { '@type': 'Person', name: e.author_name || 'Lamine Diabaté' },
           offers: { '@type': 'Offer', price: parseInt(e.price, 10) || 0, priceCurrency: 'XOF', availability: 'https://schema.org/InStock', url: canon },
         };
+        // Bannière : demandée dès la lecture de l'en-tête, en WebP allégé quand elle vient de /public/ebooks.
+        if (/^\/public\/ebooks\/[^"<>]+\.(jpe?g|png)$/i.test(e.banner || '')) {
+          el.append(`<link rel="preload" as="image" type="image/webp" fetchpriority="high" href="${escH(e.banner.replace(/\.(jpe?g|png)$/i, '.webp'))}">`, { html: true });
+        }
         el.append(`<link rel="canonical" href="${canon}">` + (e.hidden ? '<meta name="robots" content="noindex, nofollow">' : jsonLd(ld)), { html: true });
       },
     })
     // Contenu injecté dans la page : un aller-retour réseau de moins au chargement.
     .on('body', { element(el) { el.append(`<script type="application/json" id="ebdata">${JSON.stringify({ ...e, slug }).replace(/</g, '\\u003c')}</script>`, { html: true }); } })
     .on('#eb', { element(el) {
-      el.setInnerContent(`<div class="wrap"><h1>${escH(plainText(e.headline || e.title || ''))}</h1><p>${escH(e.title || '')}, ${escH(fcfa(parseInt(e.price, 10) || 0))} en PDF.</p>${ssrParas(e.subtitle || '')}${hasBody(e) ? ssrParas(htmlToText(e.body)) : ''}</div>`, { html: true });
+      // La bannière s'affiche avant même le chargement du script de la page.
+      const ban = /^\/public\/ebooks\/[^"<>]+\.(jpe?g|png)$/i.test(e.banner || '')
+        ? `<section class="eb-hero has-ban"><div class="eb-ban-top"><span class="eb-ban-btn"><picture><source type="image/webp" srcset="${escH(e.banner.replace(/\.(jpe?g|png)$/i, '.webp'))}"><img src="${escH(e.banner)}" alt="${escH(e.title || '')}" width="1600" height="900" fetchpriority="high"></picture></span></div></section>`
+        : '';
+      el.setInnerContent(ban + `<div class="wrap"><h1>${escH(plainText(e.headline || e.title || ''))}</h1><p>${escH(e.title || '')}, ${escH(fcfa(parseInt(e.price, 10) || 0))} en PDF.</p>${ssrParas(e.subtitle || '')}${hasBody(e) ? ssrParas(htmlToText(e.body)) : ''}</div>`, { html: true });
     } })
     .transform(asset);
 }
