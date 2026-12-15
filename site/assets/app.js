@@ -254,14 +254,14 @@
   // ───────────── Pages ─────────────
 
   // ───────────── Nouvelle accueil (aperçu) ─────────────
-  // Visible seulement avec ?accueil=nouveau (retenu pour la session) ; ?accueil=ancien revient à l'accueil actuel.
+  // Accueil par défaut. ?accueil=ancien revient à l'ancienne accueil pour la session ; ?accueil=nouveau la rétablit.
   var V3 = (function () {
+    var a = new URLSearchParams(location.search).get('accueil');
     try {
-      var a = new URLSearchParams(location.search).get('accueil');
-      if (a === 'nouveau') sessionStorage.setItem('dlm_v3', '1');
-      if (a === 'ancien') sessionStorage.removeItem('dlm_v3');
-      return sessionStorage.getItem('dlm_v3') === '1';
-    } catch (e) { return false; }
+      if (a === 'ancien') sessionStorage.setItem('dlm_v3', '0');
+      if (a === 'nouveau') sessionStorage.removeItem('dlm_v3');
+      return sessionStorage.getItem('dlm_v3') !== '0';
+    } catch (e) { return a !== 'ancien'; }
   })();
   // Bannière : ruban 3D de couvertures qui tourne seul, au doigt, à la flèche ou au clic.
   var h3Timer = 0, h3Data = [];
