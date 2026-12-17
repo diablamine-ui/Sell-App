@@ -48,6 +48,18 @@
 
   // ───────────── Mesure Meta ─────────────
   function readCookie(n) { var m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; }
+  // Identifiant du clic Meta (fbc) : le cookie du pixel s'il existe, sinon le fbclid de l'adresse, gardé pour le paiement.
+  function readFbc() {
+    var c = readFbc(); if (c) return c;
+    var id = new URLSearchParams(location.search).get('fbclid'), v = '';
+    try { v = localStorage.getItem('dlm_fbc') || ''; } catch (e) {}
+    if (id && (!v || v.slice(v.lastIndexOf('.') + 1) !== id)) {
+      v = 'fb.1.' + Date.now() + '.' + id;
+      try { localStorage.setItem('dlm_fbc', v); } catch (e) {}
+      document.cookie = '_fbc=' + encodeURIComponent(v) + '; Max-Age=7776000; Path=/; SameSite=Lax; Secure';
+    }
+    return v;
+  }
   function initPixel() {
     if (!CONFIG.pixelId || window.fbq) return;
     /* eslint-disable */
@@ -60,7 +72,7 @@
     try { if (window.fbq) window.fbq('track', name, data || {}, { eventID: id }); } catch (e) {}
     api('/capi', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ event_name: name, event_id: id, event_source_url: location.href, custom_data: data || {}, fbp: readCookie('_fbp'), fbc: readCookie('_fbc') })
+      body: JSON.stringify({ event_name: name, event_id: id, event_source_url: location.href, custom_data: data || {}, fbp: readCookie('_fbp'), fbc: readFbc() })
     }).catch(function () {});
   }
   function product() { return { content_ids: [E.slug], content_type: 'product', content_name: E.title, value: E.price, currency: 'XOF' }; }
@@ -397,7 +409,7 @@
     try { localStorage.setItem('eb_email', email); localStorage.setItem('eb_tel', tel); } catch (e) {}
     var btn = document.getElementById('buyGo');
     btn.disabled = true; btn.textContent = 'Un instant…';
-    api('/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: E.slug, email: email, phone: tel, bump: hasBump() && bumpOn ? true : undefined, fbp: readCookie('_fbp'), fbc: readCookie('_fbc'), src: window.DLM ? DLM.src : '', gift: E.gift || undefined }) })
+    api('/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: E.slug, email: email, phone: tel, bump: hasBump() && bumpOn ? true : undefined, fbp: readCookie('_fbp'), fbc: readFbc(), src: window.DLM ? DLM.src : '', gift: E.gift || undefined }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, status: r.status, d: d }; }); })
       .then(function (res) {
         if (res.ok && res.d && res.d.url) { location.href = res.d.url; return; }
