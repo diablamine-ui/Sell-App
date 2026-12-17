@@ -143,7 +143,7 @@ function sessionCookie(token, maxAge) {
 
 // Expéditeurs : le domaine dilamboutique.com est vérifié chez Resend.
 const MAIL_SHOP = "Dilam B' <boutique@dilamboutique.com>";
-const MAIL_AUTHOR = 'Lamine Diabaté <livraison@dilamboutique.com>';
+const MAIL_AUTHOR = "Dilam B' <livraison@dilamboutique.com>"; // livraison des fichiers, au nom de la boutique
 const MAIL_LAMINE = 'Lamine Diabaté <lamine@dilamboutique.com>';
 const MAIL_BOUTIQUE = "Dilam B' <lamine@dilamboutique.com>";
 const SITE = 'https://dilamboutique.com';
@@ -984,22 +984,23 @@ async function fulfill(env, ctx, ref, origin) {
   const items = await orderItems(env, o, e);
   const files = items.map((f) => `- ${f.name}${f.pages ? ` (${f.pages} pages)` : ''}`).join('\n');
   const up = await upsellFor(env, e, o.email);
+  // E-mail de la boutique : au vous, signé Dilam B' (la page de téléchargement, elle, tutoie comme tout le site).
   const body =
 `Bonjour,
 
-Merci pour ton achat. Voici ton lien de téléchargement personnel :
+Merci pour votre achat. Voici votre lien de téléchargement personnel\u00a0:
 ${link}
 
-Il est valable ${DL_HOURS} heures et chaque fichier se télécharge une seule fois : enregistre-les sur ton téléphone dès maintenant.
+Il est valable ${DL_HOURS} heures et chaque fichier se télécharge une seule fois\u00a0: enregistrez-les sur votre téléphone dès maintenant.
 
-Ce que tu reçois :
+Ce que vous recevez\u00a0:
 ${files}
 
-${/workbook/i.test(files) ? 'Pour remplir le Workbook directement dans le PDF, ouvre-le avec Adobe Acrobat Reader (gratuit sur Android et iPhone).\n\n' : ''}Un souci avec tes fichiers ? Écris-moi sur WhatsApp en indiquant cette adresse e-mail : https://wa.me/${wa}
+${/workbook/i.test(files) ? 'Pour remplir le Workbook directement dans le PDF, ouvrez-le avec Adobe Acrobat Reader (gratuit sur Android et iPhone).\n\n' : ''}Un souci avec vos fichiers\u00a0? Écrivez-nous sur WhatsApp en indiquant cette adresse e-mail\u00a0: https://wa.me/${wa}
 
-Lamine Diabaté
-Référence de commande : ${ref}${up ? `\n\nP.S. ${up.text}\n${up.title}, ${fcfa(up.price)} : ${origin}/ebook/${up.slug}?depuis=apres-achat` : ''}`;
-  const ok = await sendMail(env, o.email, `Tes fichiers : ${e.title}`, body, MAIL_AUTHOR);
+Dilam B'
+Référence de commande\u00a0: ${ref}${up ? `\n\nP.S. Pour aller plus loin\u00a0: ${up.title}, ${fcfa(up.price)}\u00a0: ${origin}/ebook/${up.slug}?depuis=apres-achat` : ''}`;
+  const ok = await sendMail(env, o.email, frTypo(`Vos fichiers : ${e.title}`), body, MAIL_AUTHOR);
   if (ok) await env.DB.prepare('UPDATE orders SET mailed=1 WHERE reference=?').bind(ref).run();
   paid.mailed = ok ? 1 : 0;
   if (env.ADMIN_EMAIL) {
@@ -1927,7 +1928,7 @@ async function buyerFollowUps(env) {
       const e = await getEbook(env, o.slug);
       if (!e) continue;
       const m = st.mail(e, wa);
-      await sendMail(env, o.email, m.subject, m.text, MAIL_LAMINE);
+      await sendMail(env, o.email, m.subject, m.text, MAIL_BOUTIQUE);
     }
   }
 }
@@ -1962,25 +1963,24 @@ function waText(wa, txt) { return `https://wa.me/${wa}?text=${encodeURIComponent
 function mailBuyer7(e, wa) {
   const text = [
     'Bonjour,',
-    frTypo(`Il y a une semaine, tu as reçu « ${e.title} ». Je voulais savoir : tu as pu commencer ?`),
-    frTypo("Si quelque chose te bloque, un passage pas clair, une question, ou simplement le temps, dis-le-moi en un message sur WhatsApp. Je lis tout et je te réponds :"),
-    waText(wa, frTypo(`Bonjour Lamine, à propos de « ${e.title} » : `)),
-    frTypo("Tu as égaré tes fichiers ? Écris-moi aussi, avec l'adresse e-mail utilisée pour l'achat, je te les renvoie."),
-    'Lamine Diabaté',
+    frTypo(`Il y a une semaine, vous avez reçu « ${e.title} ». Avez-vous pu commencer ?`),
+    frTypo("Si quelque chose vous bloque, un passage pas clair, une question, ou simplement le temps, dites-le-nous en un message sur WhatsApp. Nous lisons tout et nous vous répondons :"),
+    waText(wa, frTypo(`Bonjour, à propos de « ${e.title} » : `)),
+    frTypo("Vous avez égaré vos fichiers ? Écrivez-nous aussi, avec l'adresse e-mail utilisée pour l'achat, et nous vous les renvoyons."),
+    "Dilam B'",
   ].join('\n\n');
-  return { subject: frTypo('Tu as pu commencer ?'), text };
+  return { subject: frTypo('Avez-vous pu commencer ?'), text };
 }
 function mailBuyer30(e, wa) {
   const text = [
     'Bonjour,',
-    frTypo(`Cela fait un mois que tu as « ${e.title} ». Où en es-tu aujourd'hui ?`),
-    frTypo("Même un petit progrès compte. Raconte-le-moi en quelques mots sur WhatsApp : ton retour m'aide à améliorer le livre pour les prochains lecteurs."),
-    frTypo("Et si tu as décroché, dis-le aussi, sans gêne. On cherchera ensemble par où reprendre :"),
-    waText(wa, frTypo(`Bonjour Lamine, un mois après « ${e.title} » : `)),
-    frTypo("C'est mon dernier message à ce sujet."),
-    'Lamine Diabaté',
+    frTypo(`Cela fait un mois que vous avez « ${e.title} ». Où en êtes-vous aujourd'hui ?`),
+    frTypo("Même un petit progrès compte. Racontez-le-nous en quelques mots sur WhatsApp : votre retour nous aide à améliorer nos livres pour les prochains lecteurs."),
+    frTypo("Et si vous avez décroché, dites-le aussi, sans gêne. Nous chercherons ensemble par où reprendre :"),
+    waText(wa, frTypo(`Bonjour, un mois après « ${e.title} » : `)),
+    "Dilam B'",
   ].join('\n\n');
-  return { subject: frTypo('Un mois après, où en es-tu ?'), text };
+  return { subject: frTypo('Un mois après, où en êtes-vous ?'), text };
 }
 
 // ───────────────────────── routeur ─────────────────────────
