@@ -111,14 +111,26 @@
       '<select class="in" data-p="home-slug" style="margin-top:8px">' + opts(home.slug || (EBOOKS[0] && (EBOOKS[0].slug || EBOOKS[0]._id))) + '</select>' +
       '<label class="chk" style="margin-top:18px"><input type="checkbox" data-p="pdp-on"' + (pdp.active !== false ? ' checked' : '') + '> Encart sur la fiche de chaque livre</label>' +
       '<select class="in" data-p="pdp-slug" style="margin-top:8px">' + opts(pdp.slug || defPdp) + '</select>' +
-      '<label class="lab">Titre de l’encart</label><input class="in" data-p="pdp-title" maxlength="90" placeholder="Tu vas lire ce livre ? Retiens-en l’essentiel." value="' + esc(pdp.title || '') + '">' +
-      '<label class="lab">Phrase sous le titre</label><input class="in" data-p="pdp-text" maxlength="180" placeholder="Laisse vide pour utiliser l’accroche de l’ebook" value="' + esc(pdp.text || '') + '">' +
+      '<p class="muted small" style="margin-top:8px">Chaque ebook garde son propre encart : choisis l’ebook, son titre et sa phrase s’affichent.</p>' +
+      '<label class="lab">Titre de l’encart</label><input class="in" data-p="pdp-title" maxlength="90" placeholder="Laisse vide pour utiliser le titre de l’ebook">' +
+      '<label class="lab">Phrase sous le titre</label><input class="in" data-p="pdp-text" maxlength="180" placeholder="Laisse vide pour utiliser l’accroche de l’ebook">' +
       '<div class="actions"><button class="big-b" type="button" data-p="save">Enregistrer la mise en avant</button><small class="msg"></small></div>';
     var q = function (k) { return box.querySelector('[data-p="' + k + '"]'); };
+    // Textes de l'encart, un jeu par ebook (les anciens réglages appartenaient à l'ebook alors choisi).
+    var texts = {};
+    if (pdp.texts) Object.keys(pdp.texts).forEach(function (k) { texts[k] = { title: pdp.texts[k].title || '', text: pdp.texts[k].text || '' }; });
+    else if (pdp.slug && (pdp.title || pdp.text)) texts[pdp.slug] = { title: pdp.title || '', text: pdp.text || '' };
+    var cur = q('pdp-slug').value;
+    function fill() { var t = texts[cur] || {}; q('pdp-title').value = t.title || ''; q('pdp-text').value = t.text || ''; }
+    function keep() { texts[cur] = { title: q('pdp-title').value.trim(), text: q('pdp-text').value.trim() }; }
+    fill();
+    q('pdp-slug').onchange = function () { keep(); cur = q('pdp-slug').value; fill(); };
     q('save').onclick = function () {
+      keep();
+      Object.keys(texts).forEach(function (k) { if (!texts[k].title && !texts[k].text) delete texts[k]; });
       var v = {
         home: { active: q('home-on').checked, slug: q('home-slug').value },
-        pdp: { active: q('pdp-on').checked, slug: q('pdp-slug').value, title: q('pdp-title').value.trim(), text: q('pdp-text').value.trim() }
+        pdp: { active: q('pdp-on').checked, slug: q('pdp-slug').value, texts: texts }
       };
       var msg = box.querySelector('.msg'); msg.textContent = 'Enregistrement…';
       api('/db/shop_config/sell_promo', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: 'sell_promo', value: v }) })

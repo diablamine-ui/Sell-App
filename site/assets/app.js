@@ -186,8 +186,11 @@
     var e = promoEbook('pdp');
     if (!e) return '';
     var c = (PROMO && PROMO.pdp) || {};
-    var title = c.title || 'Tu vas lire ce livre ? Retiens-en l’essentiel.';
-    var text = c.text || (e.title + ' : ' + (cardLine(e) || 'le guide en PDF')).replace(/([^.!?…])$/, '$1.');
+    // Chaque ebook a son propre encart (titre et phrase). Sans texte enregistré : son titre et son accroche.
+    var slug = e.slug || e._id;
+    var own = (c.texts && c.texts[slug]) || (!c.texts && c.slug === slug ? c : {});
+    var title = own.title || e.title;
+    var text = own.text || (cardLine(e) || 'Le guide en PDF').replace(/([^.!?…])$/, '$1.');
     return '<a class="pdp-promo" href="/ebook/' + encodeURIComponent(e.slug || e._id) + '?depuis=fiche-livre">' +
       '<img src="' + esc(imgSrc(e.cover)) + '" alt="" loading="lazy" decoding="async" width="56" height="79">' +
       '<span class="pdp-promo-txt"><strong>' + esc(title) + '</strong><span>' + esc(text) + '</span>' +
