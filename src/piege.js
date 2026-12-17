@@ -223,7 +223,6 @@ export function pgMail0(lead, r, links) {
     fr('Ces deux gestes vous aident à démarrer. Pour tenir dans la durée, il faut une méthode complète : quoi mettre dans l\'assiette, combien, à quelle heure, avec les plats de chez nous. C\'est ce que contient Mon guide minceur : 14 plats en photos, des menus prêts pour quatre semaines et la liste du marché.'),
     fr('Pour votre piège, ouvrez-le d\'abord ici : ' + v.page),
     fr('Le guide coûte 5 000 F et vous le recevez tout de suite par e-mail : ') + links.book,
-    fr('Demain, nous vous enverrons le geste le plus simple pour mesurer vos parts sans balance.'),
     SIGN,
     stopLine(links),
   ].filter(Boolean);
@@ -234,7 +233,7 @@ export function pgMail0(lead, r, links) {
 export function pgMail1(lead, r, links) {
   const body = [
     `Bonjour ${lead.prenom},`,
-    fr('Hier, vous avez fait le test. Aujourd\'hui, un geste qui marche quel que soit votre piège : mesurer vos parts sans balance et sans calcul.'),
+    fr('Voici un geste qui marche quel que soit votre piège à table : mesurer vos parts sans balance et sans calcul.'),
     fr('Votre main est votre balance. Elle est toujours avec vous, et elle est à votre taille :'),
     fr('- Le poing : riz, attiéké, foutou. Fermez la main, votre tas de riz doit avoir sa grosseur. Un poing et demi à midi, un poing le soir.') + '\n' +
       fr('- La paume : poisson, viande. Le morceau doit être large et épais comme votre paume, sans les doigts.') + '\n' +
