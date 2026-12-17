@@ -1763,10 +1763,10 @@ async function piegeStop(req, env, url) {
   if (!/^[0-9a-f]{32}$/.test(t)) return htmlMsg('Lien invalide', 'Ce lien de désinscription n’est pas valide.');
   if (req.method === 'POST') {
     await env.DB.prepare('UPDATE leads_piege SET unsub=1 WHERE token=?').bind(t).run();
-    return htmlMsg('C’est fait', 'Tu ne recevras plus ces e-mails. Tes deux conseils restent valables : garde-les.');
+    return htmlMsg('C’est fait', 'Vous ne recevrez plus nos e-mails.');
   }
-  return htmlMsg('Ne plus recevoir ces e-mails',
-    '<form method="post" action="/api/piege/stop?t=' + t + '"><p>Un clic, et tu ne recevras plus aucun e-mail sur le test minceur.</p>' +
+  return htmlMsg('Ne plus recevoir nos e-mails',
+    '<form method="post" action="/api/piege/stop?t=' + t + '"><p>Un clic, et vous ne recevrez plus aucun e-mail de Dilam B\'.</p>' +
     '<button class="btn btn-primary" type="submit">Me désinscrire</button></form>', true);
 }
 

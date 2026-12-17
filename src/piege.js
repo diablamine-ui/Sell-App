@@ -208,7 +208,7 @@ const PIEGES_V = {
 
 const low = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 const SIGN = 'Dilam B\'';
-const stopLine = (links) => fr('Pour ne plus recevoir ces e-mails : ') + links.stop;
+const stopLine = (links) => fr('Pour ne plus recevoir nos e-mails : ') + links.stop;
 
 // Tout de suite : le résultat, les deux gestes, le guide.
 export function pgMail0(lead, r, links) {
