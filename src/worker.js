@@ -143,9 +143,10 @@ function sessionCookie(token, maxAge) {
 
 // Expéditeurs : le domaine dilamboutique.com est vérifié chez Resend.
 const MAIL_SHOP = "Dilam B' <boutique@dilamboutique.com>";
-const MAIL_AUTHOR = "Dilam B' <livraison@dilamboutique.com>"; // livraison des fichiers, au nom de la boutique
+const MAIL_AUTHOR = "Dilam B' <contact@dilamboutique.com>"; // livraison des fichiers, au nom de la boutique
 const MAIL_LAMINE = 'Lamine Diabaté <lamine@dilamboutique.com>';
-const MAIL_BOUTIQUE = "Dilam B' <lamine@dilamboutique.com>";
+// Tous les e-mails aux clients partent de la même adresse. Une question ? Les e-mails renvoient vers WhatsApp.
+const MAIL_BOUTIQUE = "Dilam B' <contact@dilamboutique.com>";
 const SITE = 'https://dilamboutique.com';
 
 async function sendMail(env, to, subject, text, from, headers) {
