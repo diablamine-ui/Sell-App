@@ -673,11 +673,26 @@ async function homePage(req, env, url) {
       address: { '@type': 'PostalAddress', addressLocality: 'Abidjan', addressCountry: 'CI' } },
     { '@context': 'https://schema.org', '@type': 'WebSite', name: "Dilam B'", url: co + '/', inLanguage: 'fr' },
   ];
+  // Livre à la une : ceux qui tapent seulement l'adresse de la boutique (vu dans une pub) le trouvent tout de suite.
+  let une = '';
+  try {
+    const row = await env.DB.prepare("SELECT data FROM docs WHERE col='ebooks' AND id=?").bind(A_LA_UNE).first();
+    const e = row && JSON.parse(row.data);
+    if (e && e.active !== false && !e.hidden) {
+      une = `<a class="une" href="/ebook/${A_LA_UNE}?depuis=une">`
+        + (e.cover ? `<img class="une-cv" src="${escH(e.cover)}" alt="" width="44" height="66">` : '')
+        + `<span class="une-txt"><span class="une-k">Nouveau</span><span class="une-t">${escH(e.title || '')} : mincir avec nos plats, ${escH(fcfa(parseInt(e.price, 10) || 0))}</span></span>`
+        + `<span class="une-btn">Voir le guide</span></a>`;
+      une = `<style>.une{display:flex;align-items:center;gap:12px;max-width:var(--maxw);margin:10px auto 0;padding:10px 12px;background:var(--banco);color:var(--ivoire);border-radius:var(--r-m);text-decoration:none}@media(max-width:1112px){.une{margin:10px var(--gutter) 0}}.une-cv{width:44px;height:66px;object-fit:cover;border-radius:4px;flex:none;background:var(--cover-bg)}.une-txt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.une-k{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;opacity:.8}.une-t{font-size:15px;font-weight:600;line-height:1.3}.une-btn{flex:none;background:var(--blanc);color:var(--banco);font-weight:700;font-size:14px;padding:9px 12px;border-radius:999px;white-space:nowrap}.une:hover .une-btn,.une:focus-visible .une-btn{background:var(--ivoire)}</style>` + une;
+    }
+  } catch {}
   return new HTMLRewriter()
     .on('meta[property="og:image"]', { element(el) { el.setAttribute('content', logo); } })
     .on('head', { element(el) { el.append(`<link rel="canonical" href="${co}/"><meta property="og:url" content="${co}/">` + jsonLd(ld), { html: true }); } })
+    .on('main#main', { element(el) { if (une) el.before(une, { html: true }); } })
     .transform(asset);
 }
+const A_LA_UNE = 'mon-guide-minceur';
 
 // Plan du site pour les moteurs de recherche.
 async function sitemap(env, url) {
