@@ -1,5 +1,7 @@
 /* Les <picture> (WebP) ne doivent pas changer la mise en page des images. */
 picture { display: contents; }
+/* Sans cela, la <source> du WebP compte comme une case de grille et décale tout (bloc « Qui est derrière ce guide »). */
+picture > source { display: none; }
 /* Dilam B' — pages de vente des ebooks (s'appuie sur app.css) */
 
 .ebook-page { background: var(--blanc); }
@@ -119,7 +121,8 @@ picture { display: contents; }
 /* Auteur */
 .author { display: grid; grid-template-columns: 96px 1fr; gap: 16px; align-items: start; margin-top: 6px; }
 .author img { width: 96px; height: 96px; object-fit: cover; border-radius: 50%; }
-.author p { margin-top: 0 !important; }
+.author p { margin-top: 0 !important; grid-column: 2; }
+.author img { grid-column: 1; }
 
 /* Action */
 .price-big { font-family: var(--serif); font-size: 24px; margin: 6px 0 4px; }
