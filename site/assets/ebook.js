@@ -50,7 +50,7 @@
   function readCookie(n) { var m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; }
   // Identifiant du clic Meta (fbc) : le cookie du pixel s'il existe, sinon le fbclid de l'adresse, gardé pour le paiement.
   function readFbc() {
-    var c = readFbc(); if (c) return c;
+    var c = readCookie('_fbc'); if (c) return c;
     var id = new URLSearchParams(location.search).get('fbclid'), v = '';
     try { v = localStorage.getItem('dlm_fbc') || ''; } catch (e) {}
     if (id && (!v || v.slice(v.lastIndexOf('.') + 1) !== id)) {
