@@ -55,6 +55,24 @@ CREATE TABLE IF NOT EXISTS leads (
 );
 CREATE INDEX IF NOT EXISTS leads_due ON leads(unsub, stage, created_at);
 
+-- Inscrits du test « Quel est ton piège à table ? » (Mon guide minceur), une fiche par adresse e-mail.
+CREATE TABLE IF NOT EXISTS leads_piege (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  prenom     TEXT    NOT NULL,
+  email      TEXT    NOT NULL UNIQUE,
+  whatsapp   TEXT,
+  answers    TEXT    NOT NULL,
+  piege      TEXT    NOT NULL,              -- A petites bouchées, B part trop grande, C faim du soir, D sucre bu
+  second     TEXT,
+  goal       TEXT,
+  source     TEXT,
+  token      TEXT    NOT NULL UNIQUE,
+  stage      INTEGER NOT NULL DEFAULT 0,   -- dernier e-mail envoyé : 0 résultat, 1 J+1, 2 J+3, 3 J+5, 4 J+7
+  unsub      INTEGER NOT NULL DEFAULT 0
+);
+
 -- Limiteur de requêtes (anti-abus).
 CREATE TABLE IF NOT EXISTS rl (
   k   TEXT    PRIMARY KEY,

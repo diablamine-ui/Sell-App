@@ -1,0 +1,30 @@
+/* Test « Quel est ton piège à table ? » : la base du test d'alignement, avec le vert de Mon guide minceur. */
+.pg-page { --pg: #2C6B3A; --pg-d: #1F5129; }
+.pg-hero { display: block; width: 100%; height: auto; margin-top: 22px; border-radius: 16px; }
+.pg-page picture { display: contents; }
+.pg-page .al-bar i { background: var(--pg); }
+.pg-page .al-opt:hover { border-color: var(--pg); }
+.pg-page .al-opt.on { background: var(--pg); border-color: var(--pg); color: #fff; }
+.pg-page .btn-primary { background: var(--pg); border-color: var(--pg); }
+.pg-page .btn-primary:hover, .pg-page .btn-primary:focus-visible { background: var(--pg-d); border-color: var(--pg-d); }
+.pg-page .al-field input:focus { outline-color: var(--pg); }
+
+/* Résultat */
+.pg-name { display: inline-block; margin-top: 14px; padding: 6px 14px; border-radius: 999px; background: var(--pg); color: #fff; font-weight: 700; font-size: 15px; }
+.pg-gestes { margin-top: 26px; padding: 22px 20px; background: #fff; border-radius: 18px; border: 1px solid rgba(22,19,15,.1); }
+.pg-gestes h2 { font-size: 23px; }
+.pg-gestes ol { margin: 14px 0 0; padding: 0; list-style: none; counter-reset: g; display: grid; gap: 14px; }
+.pg-gestes li { counter-increment: g; display: grid; grid-template-columns: 34px 1fr; gap: 12px; font-size: 16.5px; line-height: 1.6; }
+.pg-gestes li::before { content: counter(g); width: 34px; height: 34px; border-radius: 50%; background: var(--pg); color: #fff; font-weight: 700; display: grid; place-items: center; }
+.pg-second { margin-top: 18px !important; font-size: 15.5px !important; color: rgba(22,19,15,.7) !important; }
+
+.pg-book { margin-top: 26px; padding: 20px 18px; border-radius: 18px; background: var(--pg-d); color: #fff; }
+.pg-book-h { display: grid; grid-template-columns: 88px 1fr; gap: 16px; align-items: center; }
+.pg-book img { width: 88px; height: auto; border-radius: 4px; box-shadow: 0 12px 26px -12px rgba(0,0,0,.7); }
+.pg-book p { margin-top: 8px; font-size: 15.5px; line-height: 1.55; color: rgba(255,255,255,.88); }
+.pg-book .pg-book-t { margin-top: 0; font-family: var(--serif); font-size: 21px; color: #fff; }
+.pg-book .pg-book-m { font-size: 14px; color: rgba(255,255,255,.7); }
+.pg-book .pg-page-ref { margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); }
+.pg-book .btn { margin-top: 16px; width: 100%; min-height: 52px; background: #fff; border-color: #fff; color: var(--pg-d); font-weight: 700; }
+.pg-book .btn:hover, .pg-book .btn:focus-visible { background: var(--ivoire); border-color: var(--ivoire); color: var(--pg-d); }
+@media (max-width: 360px) { .pg-book-h { grid-template-columns: 68px 1fr; } .pg-book img { width: 68px; } }

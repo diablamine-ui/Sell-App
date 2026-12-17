@@ -10,6 +10,7 @@
 
 import { indexPdf, stampTail } from './watermark.js';
 import { QUESTIONS, SCALE, scoreAnswers, profileView, frTypo, mailJ0, mailJ2, mailJ5, BOOK_URL } from './alignement.js';
+import { PG_SLUG, PG_BOOK, PG_MAILS, PG_DAYS, PIEGES, scorePiege, piegeView, piegeQuestions } from './piege.js';
 
 const PIXEL_DEFAULT = '1671688320192246';
 const GRAPH_DEFAULT = 'v23.0';
@@ -1696,6 +1697,119 @@ async function listLeads(env) {
   return json(rows.results || []);
 }
 
+// ───────────────────────── test « Quel est ton piège à table ? » ─────────────────────────
+// Une fiche par adresse e-mail. Cinq e-mails : tout de suite, puis J+1, J+3, J+5, J+7. Arrêt après un achat ou une désinscription.
+function piegeLinks(origin, lead, step) {
+  return { book: `${origin}${PG_BOOK}?depuis=test-${step}`, stop: `${origin}/api/piege/stop?t=${lead.token}` };
+}
+
+async function piegeSubmit(req, env, ctx, url) {
+  const ip = clientIp(req);
+  if (!(await rateOk(env, 'piege:' + ip, 8, 3600))) return err(429, 'too_many');
+  const b = await readJson(req, 8 * 1024);
+  const prenom = String(b.prenom || '').replace(/[<>"]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  const email = String(b.email || '').trim().toLowerCase();
+  const wa = String(b.whatsapp || '').replace(/[^\d+]/g, '').slice(0, 16);
+  if (!prenom) return err(400, 'prenom');
+  if (!EMAIL_RE.test(email) || email.length > 160) return err(400, 'email');
+  const answers = b.answers && typeof b.answers === 'object' ? b.answers : {};
+  const r = scorePiege(answers);
+  if (!r) return err(400, 'answers');
+  const source = String(b.source || '').replace(/[^a-z0-9 _-]/gi, '').slice(0, 60);
+  const t = now();
+  const ans = JSON.stringify(answers);
+  const old = await env.DB.prepare('SELECT id, token FROM leads_piege WHERE email=?').bind(email).first();
+  const token = old ? old.token : randHex(16);
+  // Refaire le test met à jour le résultat sans relancer la série d'e-mails.
+  if (old) {
+    await env.DB.prepare('UPDATE leads_piege SET prenom=?, whatsapp=?, answers=?, piege=?, second=?, goal=?, updated_at=? WHERE id=?')
+      .bind(prenom, wa, ans, r.piege, r.second, r.goal, t, old.id).run();
+  } else {
+    await env.DB.prepare('INSERT INTO leads_piege (created_at, updated_at, prenom, email, whatsapp, answers, piege, second, goal, source, token, stage, unsub) VALUES (?,?,?,?,?,?,?,?,?,?,?,0,0)')
+      .bind(t, t, prenom, email, wa, ans, r.piege, r.second, r.goal, source, token).run();
+  }
+  const lead = { prenom, email, token };
+  if (!old) {
+    const links = piegeLinks(url.origin, lead, 'j0');
+    const m = PG_MAILS[0](lead, r, links);
+    ctx.waitUntil(sendMail(env, email, m.subject, m.text, MAIL_LAMINE, unsubHeaders(links)).catch(() => {}));
+  }
+  if (env.META_CAPI_TOKEN) {
+    const ud = { em: [await sha256hex(email)], client_ip_address: ip, client_user_agent: req.headers.get('User-Agent') || '' };
+    if (wa.replace(/\D/g, '').length >= 8) {
+      let ph = wa.replace(/\D/g, '');
+      if (ph.length === 10) ph = '225' + ph;
+      ud.ph = [await sha256hex(ph)];
+    }
+    ud.fn = [await sha256hex(prenom.toLowerCase())];
+    if (typeof b.fbp === 'string' && b.fbp.length < 200) ud.fbp = b.fbp;
+    if (typeof b.fbc === 'string' && b.fbc.length < 400) ud.fbc = b.fbc;
+    ctx.waitUntil(sendToMeta(env, [{
+      event_name: 'Lead', event_time: t, event_id: String(b.event_id || 'lead_' + token).slice(0, 100), action_source: 'website',
+      event_source_url: `${url.origin}/test-minceur`, user_data: ud, custom_data: { content_name: 'Test piège à table', content_category: r.piege },
+    }]).then(async (x) => { if (!x.ok) console.error('capi lead', x.status, await x.text()); }).catch(() => {}));
+  }
+  return json({ ok: true, view: piegeView(r) });
+}
+
+async function piegeStop(req, env, url) {
+  let t = url.searchParams.get('t') || '';
+  if (req.method === 'POST' && !t) {
+    const m = (await req.text()).slice(0, 2000).match(/[0-9a-f]{32}/);
+    t = m ? m[0] : '';
+  }
+  if (!/^[0-9a-f]{32}$/.test(t)) return htmlMsg('Lien invalide', 'Ce lien de désinscription n’est pas valide.');
+  if (req.method === 'POST') {
+    await env.DB.prepare('UPDATE leads_piege SET unsub=1 WHERE token=?').bind(t).run();
+    return htmlMsg('C’est fait', 'Tu ne recevras plus ces e-mails. Tes deux conseils restent valables : garde-les.');
+  }
+  return htmlMsg('Ne plus recevoir ces e-mails',
+    '<form method="post" action="/api/piege/stop?t=' + t + '"><p>Un clic, et tu ne recevras plus aucun e-mail sur le test minceur.</p>' +
+    '<button class="btn btn-primary" type="submit">Me désinscrire</button></form>', true);
+}
+
+// Toutes les heures, de 7 h à 20 h (heure d'Abidjan) : l'e-mail suivant de chaque fiche arrivée à échéance.
+async function piegeFollowUps(env) {
+  const t = now();
+  const due = await env.DB.prepare(
+    `SELECT * FROM leads_piege WHERE unsub=0 AND stage < ? ORDER BY created_at LIMIT 200`
+  ).bind(PG_MAILS.length - 1).all();
+  for (const l of due.results || []) {
+    const next = l.stage + 1;
+    if (t < l.created_at + PG_DAYS[next] * 86400) continue;
+    const bought = await env.DB.prepare('SELECT 1 FROM orders WHERE email=? AND slug=? AND status=\'paid\' LIMIT 1').bind(l.email, PG_SLUG).first();
+    if (bought) { await env.DB.prepare('UPDATE leads_piege SET stage=? WHERE id=?').bind(PG_MAILS.length - 1, l.id).run(); continue; }
+    let answers = {};
+    try { answers = JSON.parse(l.answers || '{}'); } catch {}
+    const r = scorePiege(answers) || { piege: l.piege, second: l.second, goal: l.goal };
+    const links = piegeLinks(SITE, l, 'j' + PG_DAYS[next]);
+    const m = PG_MAILS[next](l, r, links);
+    if (await sendMail(env, l.email, m.subject, m.text, MAIL_LAMINE, unsubHeaders(links))) {
+      await env.DB.prepare('UPDATE leads_piege SET stage=? WHERE id=?').bind(next, l.id).run();
+    }
+  }
+}
+
+// Chaque soir à 20 h : le bilan du jour pour Lamine.
+async function piegeDaily(env) {
+  if (!env.ADMIN_EMAIL) return;
+  const t = now();
+  const day = await env.DB.prepare('SELECT piege, COUNT(*) n FROM leads_piege WHERE created_at > ? GROUP BY piege').bind(t - 86400).all();
+  const rows = day.results || [];
+  const total = rows.reduce((a, x) => a + x.n, 0);
+  const all = await env.DB.prepare(
+    `SELECT COUNT(*) n, SUM(EXISTS (SELECT 1 FROM orders o WHERE o.email=l.email AND o.slug=? AND o.status='paid')) b FROM leads_piege l`
+  ).bind(PG_SLUG).first();
+  if (!total && !(all && all.n)) return;
+  const lines = [
+    `Tests faits ces dernières 24 heures : ${total}`,
+    ...rows.map((x) => `- ${PIEGES[x.piege] ? PIEGES[x.piege].nom : x.piege} : ${x.n}`),
+    '',
+    `Depuis le début : ${all.n || 0} tests, dont ${all.b || 0} personnes qui ont acheté le guide.`,
+  ];
+  await sendMail(env, env.ADMIN_EMAIL, `Test minceur : ${total} test${total > 1 ? 's' : ''} aujourd'hui`, lines.join('\n'));
+}
+
 // ───────────────────────── paiements abandonnés ─────────────────────────
 // Une commande restée « en attente » reçoit deux relances au plus : une heure après (reminded=1),
 // puis le lendemain (reminded=2). Rien n'est envoyé si la même personne a acheté ce livre entre-temps.
@@ -1880,6 +1994,7 @@ async function api(req, env, ctx, url) {
   if (p === '/api/paystack/webhook' && m === 'POST') return paystackWebhook(req, env, ctx);
   // Désinscription : le jeton secret du lien suffit (aussi utilisé par le bouton « Se désabonner » de Gmail).
   if (p === '/api/quiz/stop') return quizStop(req, env, url);
+  if (p === '/api/piege/stop') return piegeStop(req, env, url);
 
   if (m !== 'GET' && m !== 'HEAD') {
     if (req.headers.get('X-Dilam') !== '1') return err(403, 'forbidden');
@@ -1902,6 +2017,8 @@ async function api(req, env, ctx, url) {
   if (p === '/api/gift' && m === 'GET') return giftOffer(req, env, url);
   if (p === '/api/quiz' && m === 'GET') return json({ questions: QUESTIONS.map((q) => ({ id: q.id, t: frTypo(q.t) })), scale: SCALE.map(frTypo) });
   if (p === '/api/quiz' && m === 'POST') return quizSubmit(req, env, ctx, url);
+  if (p === '/api/piege' && m === 'GET') return json({ questions: piegeQuestions() });
+  if (p === '/api/piege' && m === 'POST') return piegeSubmit(req, env, ctx, url);
 
   const dbm = p.match(/^\/api\/db\/([a-z_]+)(?:\/([^/]+))?$/);
   if (dbm) {
@@ -1940,6 +2057,9 @@ export default {
     ctx.waitUntil(recheckPending(env, ctx).catch((e) => console.error('verification paiements', e))
       .then(() => abandonedReminders(env)).catch((e) => console.error('relances paiement', e)));
     ctx.waitUntil(undownloadedAlerts(env).catch((e) => console.error('ventes non téléchargées', e)));
+    const hr = new Date(event.scheduledTime || Date.now()).getUTCHours();
+    if (hr >= 7 && hr <= 20) ctx.waitUntil(piegeFollowUps(env).catch((e) => console.error('relances test minceur', e)));
+    if (hr === 20) ctx.waitUntil(piegeDaily(env).catch((e) => console.error('bilan test minceur', e)));
     if (new Date(event.scheduledTime || Date.now()).getUTCHours() === 18) {
       ctx.waitUntil(quizFollowUps(env));
       ctx.waitUntil(buyerFollowUps(env).catch((e) => console.error('suivi acheteurs', e)));
