@@ -1732,7 +1732,7 @@ async function piegeSubmit(req, env, ctx, url) {
   if (!old) {
     const links = piegeLinks(url.origin, lead, 'j0');
     const m = PG_MAILS[0](lead, r, links);
-    ctx.waitUntil(sendMail(env, email, m.subject, m.text, MAIL_LAMINE, unsubHeaders(links)).catch(() => {}));
+    ctx.waitUntil(sendMail(env, email, m.subject, m.text, MAIL_BOUTIQUE, unsubHeaders(links)).catch(() => {}));
   }
   if (env.META_CAPI_TOKEN) {
     const ud = { em: [await sha256hex(email)], client_ip_address: ip, client_user_agent: req.headers.get('User-Agent') || '' };
@@ -1784,7 +1784,7 @@ async function piegeFollowUps(env) {
     const r = scorePiege(answers) || { piege: l.piege, second: l.second, goal: l.goal };
     const links = piegeLinks(SITE, l, 'j' + PG_DAYS[next]);
     const m = PG_MAILS[next](l, r, links);
-    if (await sendMail(env, l.email, m.subject, m.text, MAIL_LAMINE, unsubHeaders(links))) {
+    if (await sendMail(env, l.email, m.subject, m.text, MAIL_BOUTIQUE, unsubHeaders(links))) {
       await env.DB.prepare('UPDATE leads_piege SET stage=? WHERE id=?').bind(next, l.id).run();
     }
   }

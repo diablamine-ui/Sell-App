@@ -158,7 +158,7 @@ export function piegeQuestions() {
 }
 
 const low = (s) => s.charAt(0).toLowerCase() + s.slice(1);
-const SIGN = 'Lamine Diabaté';
+const SIGN = 'Dilam B\'';
 const stopLine = (links) => fr('Pour ne plus recevoir ces e-mails : ') + links.stop;
 
 // Tout de suite : le résultat, les deux gestes, le guide.
@@ -171,10 +171,10 @@ export function pgMail0(lead, r, links) {
     fr('Deux choses à essayer dès cette semaine :'),
     fr('1. ' + p.conseils[0]) + '\n' + fr('2. ' + p.conseils[1]),
     r.second ? fr(`Ton test montre aussi un deuxième piège, « ${low(PIEGES[r.second].nom)} ». Commence par le premier : un seul changement à la fois tient mieux que tout à la fois.`) : '',
-    fr('Ces deux gestes t\'aident à démarrer. Pour tenir dans la durée, il te faut une méthode complète : quoi mettre dans l\'assiette, combien, à quelle heure, avec les plats de chez nous. C\'est ce que j\'ai mis dans Mon guide minceur : 14 plats en photos, des menus prêts pour quatre semaines et la liste du marché.'),
+    fr('Ces deux gestes t\'aident à démarrer. Pour tenir dans la durée, il te faut une méthode complète : quoi mettre dans l\'assiette, combien, à quelle heure, avec les plats de chez nous. C\'est ce que contient Mon guide minceur : 14 plats en photos, des menus prêts pour quatre semaines et la liste du marché.'),
     fr('Pour ton piège, ouvre-le d\'abord ici : ' + p.page),
     fr('Le guide coûte 5 000 F et tu le reçois tout de suite par e-mail : ') + links.book,
-    fr('Demain, je t\'envoie le geste le plus simple pour mesurer tes parts sans balance.'),
+    fr('Demain, nous t\'envoyons le geste le plus simple pour mesurer tes parts sans balance.'),
     SIGN,
     stopLine(links),
   ].filter(Boolean);
@@ -220,7 +220,7 @@ export function pgMail2(lead, r, links) {
 export function pgMail3(lead, r, links) {
   const body = [
     `Bonjour ${lead.prenom},`,
-    fr('« Je n\'ai pas le temps de cuisiner à part. » C\'est ce que beaucoup de gens me disent.'),
+    fr('« Je n\'ai pas le temps de cuisiner à part. » C\'est ce que beaucoup de gens nous disent.'),
     fr('Bonne nouvelle : avec le guide, tu ne cuisines rien à part. Tu manges ce que la famille mange, attiéké, riz, foutou, sauce gombo, poisson braisé, et tu changes la place de chaque aliment dans ton assiette, la quantité d\'huile et de sucre, et l\'heure du repas.'),
     fr('Les menus des quatre semaines sont prêts. La liste du marché est faite. Et si ta journée ne ressemble pas à celle des autres, le guide a prévu le cas : tu rentres à 21 h, tu travailles la nuit, tu vends au marché, tu jeûnes, tu manges au maquis.'),
     fr('Tu n\'as pas besoin de plus de temps. Tu as besoin de savoir quoi faire à chaque repas.'),
@@ -237,7 +237,7 @@ export function pgMail4(lead, r, links) {
   const goal = GOALS[r.goal];
   const body = [
     `Bonjour ${lead.prenom},`,
-    goal ? fr(`Il y a une semaine, tu m'as dit que ce que tu veux le plus, c'est ${goal}.`) : '',
+    goal ? fr(`Il y a une semaine, tu nous as dit que ce que tu veux le plus, c'est ${goal}.`) : '',
     fr(`Ton piège, c'est « ${low(p.nom)} ». Tu sais maintenant d'où il vient. Ce qui fait la différence, c'est le jour où tu commences pour de bon.`),
     fr('Pas besoin d\'attendre lundi. Le guide commence par trois gestes pour ce soir :') + '\n' +
       fr('1. Sers les légumes en premier : la moitié de l\'assiette.') + '\n' +
