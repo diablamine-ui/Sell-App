@@ -1802,7 +1802,7 @@ async function piegeDaily(env) {
   const all = await env.DB.prepare(
     `SELECT COUNT(*) n, SUM(EXISTS (SELECT 1 FROM orders o WHERE o.email=l.email AND o.slug=? AND o.status='paid')) b FROM leads_piege l`
   ).bind(PG_SLUG).first();
-  if (!total && !(all && all.n)) return;
+  if (!total) return; // pas de test aujourd'hui : pas d'e-mail
   const lines = [
     `Tests faits ces dernières 24 heures : ${total}`,
     ...rows.map((x) => `- ${PIEGES[x.piege] ? PIEGES[x.piege].nom : x.piege} : ${x.n}`),
