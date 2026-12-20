@@ -1,0 +1,199 @@
+{
+  "slug": "zero-fumee",
+  "active": true,
+  "hidden": false,
+  "title": "ZÉRO FUMÉE",
+  "author_name": "Lamine Diabaté",
+  "headline": "Chaque cigarette te soulage d'un manque que la précédente a créé.",
+  "card_line": "21 décisions pour arrêter de fumer, écrites par un ancien fumeur de 22 ans.",
+  "subtitle": "Une méthode pas à pas pour comprendre ce qui te retient, préparer ton arrêt et traverser les premières semaines.\n\nUne décision après l'autre, avec un geste à faire le jour même.",
+  "price": 5000,
+  "price_label": "Paiement unique",
+  "cta": "Je veux le guide",
+  "cta_final": "Je choisis mon Jour Zéro",
+  "reassure": [
+    "Wave, Orange Money, MTN ou carte bancaire",
+    "PDF envoyé par e-mail juste après le paiement",
+    "80 pages, un programme jour par jour"
+  ],
+  "cover": "/public/ebooks/zero-fumee/couverture.jpg",
+  "extra_covers": [],
+  "banner": "/public/ebooks/zero-fumee/banniere.jpg",
+  "problem": {
+    "title": "Combien de fois as-tu dit : je commence lundi ?",
+    "paragraphs": [
+      "Une semaine sans, parfois un mois. Puis un verre entre amis, une mauvaise nouvelle, la dernière bouchée d'un repas, et la main part toute seule.",
+      "Chaque échec laisse la même conclusion : je suis trop faible. Cette conclusion t'a déjà fait rallumer plus d'une fois."
+    ]
+  },
+  "agitation": {
+    "title": "Pendant que tu repousses, la facture grossit.",
+    "paragraphs": [
+      "Un paquet de vingt à 1 500 francs, un paquet par jour : 547 500 francs en un an. Plus de cinq millions en dix ans, de quoi payer un terrain ou le stock de départ d'un commerce.",
+      "Le souffle raccourcit, la toux du matin devient normale, l'escalier devient une épreuve, et on met tout sur le compte de l'âge ou du travail."
+    ]
+  },
+  "solution": {
+    "title": "Comprendre d'abord. Arrêter ensuite.",
+    "paragraphs": [
+      "J'ai fumé pendant vingt-deux ans. J'ai arrêté le jour où j'ai compris que presque tout ce que je pensais de la cigarette était faux.",
+      "La cigarette efface un malaise que la cigarette d'avant a créé. Tu crois qu'elle te calme, te donne du courage, te détend. Le guide te montre ce qui se passe réellement dans ta tête et dans ton corps, moment par moment : au réveil, après le repas, avec un verre, dans la colère, avant de dormir.",
+      "Ensuite il te conduit jusqu'à ta dernière cigarette et au-delà, avec 21 décisions, chacune accompagnée d'un geste simple à faire."
+    ]
+  },
+  "ladder": {
+    "title": "Le chemin, étape par étape",
+    "layout": "path",
+    "intro": "Quatre parties, dans l'ordre.",
+    "steps": [
+      {
+        "name": "Comprendre",
+        "text": "le piège en trois mécanismes : la nicotine, l'habitude gravée des milliers de fois, la cigarette devenue béquille."
+      },
+      {
+        "name": "Reconnaître tes moments",
+        "text": "le réveil, la fin du repas, le verre entre amis, les toilettes, la colère, le coucher : pourquoi chacun réclame sa cigarette."
+      },
+      {
+        "name": "Te préparer",
+        "text": "ton Jour Zéro, ton plan d'urgence, tes alliés et ton Fonds Liberté. Ou la voie rapide, pour arrêter dès aujourd'hui."
+      },
+      {
+        "name": "Traverser",
+        "text": "la règle des 4 minutes, la respiration, le stress, les soirées, les nuits difficiles."
+      },
+      {
+        "name": "Tenir 21 jours",
+        "text": "un geste simple par jour, du Jour Zéro jusqu'au vingt et unième jour."
+      },
+      {
+        "name": "Rester libre",
+        "text": "les semaines 4 à 12, ce que ton corps gagne, et quoi faire dans les 24 heures après un écart."
+      }
+    ]
+  },
+  "skills": {
+    "title": "Ce que tu vas savoir faire",
+    "items": [
+      "Comprendre pourquoi la main cherche la cigarette à la fin de chaque repas",
+      "Voir ce que la cigarette te rend vraiment, et ce qu'elle te prend",
+      "Calculer en francs CFA ce que la cigarette t'a coûté depuis ta première",
+      "Traverser une envie avec la règle des 4 minutes",
+      "Calmer une envie par la respiration 4-7-8",
+      "Tenir une soirée avec des amis qui fument et de l'alcool",
+      "Passer tes premières nuits sans cigarette",
+      "Faire face au stress sans rallumer",
+      "Te relever dans les 24 heures après un écart",
+      "Rester libre après les trois premiers mois"
+    ]
+  },
+  "media": [],
+  "files": {
+    "title": "Ce que tu reçois",
+    "items": [
+      {
+        "name": "ZÉRO FUMÉE",
+        "pages": 80,
+        "content": "Un PDF de 80 pages : le mécanisme de la dépendance, 21 décisions avec un geste à faire, la voie rapide ou dix jours de préparation, le programme des 21 premiers jours, une carte d'urgence, un journal de 21 jours et un contrat de libération.",
+        "cover": "/public/ebooks/zero-fumee/couverture.jpg",
+        "previews": [
+          "/public/ebooks/zero-fumee/apercus/page-13.jpg",
+          "/public/ebooks/zero-fumee/apercus/page-20.jpg",
+          "/public/ebooks/zero-fumee/apercus/page-31.jpg",
+          "/public/ebooks/zero-fumee/apercus/page-44.jpg",
+          "/public/ebooks/zero-fumee/apercus/page-50.jpg",
+          "/public/ebooks/zero-fumee/apercus/page-57.jpg"
+        ],
+        "preview_pages": [13, 20, 31, 44, 50, 57]
+      }
+    ]
+  },
+  "audience": {
+    "title": "Pour qui",
+    "yes_title": "Ce guide est pour toi si :",
+    "yes": [
+      "Tu veux arrêter de fumer et tu as déjà essayé au moins une fois.",
+      "Tu veux comprendre pourquoi c'est si difficile avant de te lancer.",
+      "Tu préfères une méthode, jour après jour, à une promesse de volonté."
+    ],
+    "no_title": "Il n'est pas pour toi si :",
+    "no": [
+      "Tu cherches une pilule ou un produit qui arrête à ta place.",
+      "Tu es enceinte ou tu allaites, tu as une maladie du cœur, des poumons, de la tension ou un diabète, ou tu suis un traitement régulier : demande d'abord l'avis d'un médecin ou d'un infirmier."
+    ]
+  },
+  "author": {
+    "title": "Qui est derrière ce guide",
+    "text": "J'ai fumé pendant vingt-deux ans. Je connais la cigarette du réveil, celle d'après le repas, celle qu'on allume sans s'en rendre compte. J'ai mis en ordre le chemin que j'ai suivi, une décision après l'autre. Je ne suis pas médecin, et je te dis clairement dans le guide quand un avis médical s'impose.",
+    "photo": "/public/ebooks/personal-branding/lamine.jpg"
+  },
+  "action": {
+    "title": "Ton Jour Zéro peut être aujourd'hui.",
+    "price_line": "ZÉRO FUMÉE : 5 000 FCFA, paiement unique.",
+    "items": [
+      "Le guide complet, 80 pages",
+      "Les 21 décisions, chacune avec un geste à faire le jour même",
+      "La voie rapide pour arrêter aujourd'hui, ou dix jours de préparation",
+      "Le programme des 21 premiers jours, un geste par jour",
+      "Une carte d'urgence, un journal de 21 jours et un contrat de libération"
+    ],
+    "value": "Pas d'abonnement, pas de produit à racheter. Tu paies une fois et le guide reste dans ton téléphone.",
+    "payment": "Wave, Orange Money, MTN ou carte Visa et Mastercard. Depuis l'étranger, paie par carte.",
+    "delivery": "Dès que ton paiement est confirmé, tu reçois par e-mail un lien de téléchargement personnel, valable 24 heures. Enregistre ton fichier dès que tu le reçois."
+  },
+  "final": "Ta liberté commence aujourd'hui, pas un jour.",
+  "faq": [
+    {
+      "q": "Qu'est-ce que je reçois ?",
+      "a": "Un PDF de 80 pages : le mécanisme de la dépendance, 21 décisions avec un geste à faire, la voie rapide ou dix jours de préparation, le programme des 21 premiers jours, une carte d'urgence, un journal de 21 jours et un contrat de libération."
+    },
+    {
+      "q": "Comment je reçois le guide ?",
+      "a": "Dès que ton paiement est confirmé, un e-mail t'envoie un lien de téléchargement personnel, valable 24 heures. Enregistre ton fichier dès réception."
+    },
+    {
+      "q": "Dois-je arrêter d'un coup ou réduire peu à peu ?",
+      "a": "Le guide recommande l'arrêt net : tu choisis ton Jour Zéro et tu t'y tiens. Tu peux arrêter dès que tu as fini la première partie, avec la voie rapide, ou te donner dix jours de préparation avant la date."
+    },
+    {
+      "q": "Et si je craque ?",
+      "a": "Une cigarette fumée ne ruine pas ton arrêt. Le guide te donne les gestes à faire dans les 24 heures pour repartir le jour même, sans honte."
+    },
+    {
+      "q": "Combien de temps dure le manque ?",
+      "a": "Il atteint son sommet entre le deuxième et le cinquième jour, puis s'atténue nettement en trois à quatre semaines. Le guide te dit à quoi t'attendre jour après jour."
+    },
+    {
+      "q": "Le guide parle-t-il de la chicha, de la cigarette électronique ou du tabac à chiquer ?",
+      "a": "Oui, une réponse leur est consacrée : la plupart contiennent de la nicotine, donc la dépendance reste la même."
+    },
+    {
+      "q": "Ce guide remplace-t-il un médecin ?",
+      "a": "Non. Il convient à la grande majorité des fumeurs, et une page t'indique les situations où un avis médical s'impose : grossesse, allaitement, maladie du cœur, des poumons, de la tension, diabète, traitement régulier, tristesse profonde qui dure."
+    },
+    {
+      "q": "Je n'ai pas reçu l'e-mail.",
+      "a": "Regarde dans tes courriers indésirables. Si tu ne le trouves pas, écris-moi sur WhatsApp avec l'adresse e-mail utilisée, je te renvoie ton lien.",
+      "whatsapp": true
+    },
+    {
+      "q": "Puis-je être remboursé ?",
+      "a": "Le guide est un fichier numérique : une fois téléchargé, il ne peut pas être rendu, donc l'achat n'est pas remboursable. En cas de problème technique (lien qui ne fonctionne pas, fichier qui ne s'ouvre pas), écris-moi sur WhatsApp : je te renvoie ton fichier.",
+      "whatsapp": true
+    },
+    {
+      "q": "Je peux partager le guide ?",
+      "a": "Le fichier est personnel et porte l'adresse e-mail de l'acheteur. Si un ami en a besoin, il peut l'acheter à son tour."
+    },
+    {
+      "q": "Je vis hors de Côte d'Ivoire, je peux acheter ?",
+      "a": "Oui, avec une carte Visa ou Mastercard. 5 000 FCFA font environ 7,60 euros. Le guide arrive par e-mail, où que tu sois."
+    }
+  ],
+  "seo": {
+    "title": "ZÉRO FUMÉE : 21 décisions pour arrêter de fumer | Lamine Diabaté",
+    "description": "Un guide de 80 pages pour comprendre ce qui te retient, préparer ton Jour Zéro et traverser les 21 premiers jours sans cigarette. PDF, 5 000 FCFA."
+  },
+  "whatsapp_buy": "Bonjour, je veux acheter « ZÉRO FUMÉE » (5 000 FCFA).",
+  "body": ""
+}
