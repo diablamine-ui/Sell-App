@@ -206,6 +206,10 @@
     // Problème, agitation, solution
     if (!free && E.problem) h += section('', '<h2>' + fr(E.problem.title) + '</h2>' + paras(E.problem.paragraphs) + mediaFor('problem'));
     if (!free && E.agitation) h += section('', '<h2>' + fr(E.agitation.title) + '</h2>' + paras(E.agitation.paragraphs) + mediaFor('agitation'));
+    // Pièges cachés (facultatif) : reprend les angles des publicités avant la solution.
+    if (!free && E.traps && (E.traps.items || []).length) h += section('', '<h2>' + fr(E.traps.title) + '</h2>' + paras(E.traps.intro ? [E.traps.intro] : []) +
+      '<div class="traps">' + E.traps.items.map(function (t) { return '<div class="trap"><h3>' + fr(t.name) + '</h3><p>' + fr(t.text) + '</p></div>'; }).join('') + '</div>' +
+      paras(E.traps.outro ? [E.traps.outro] : []));
     if (!free && E.solution) {
       var lad = E.ladder || {};
       var path = lad.layout === 'path';
