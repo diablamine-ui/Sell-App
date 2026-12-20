@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Notifications de vente | Dilam B'</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0D3B2E">
+<link rel="icon" href="/icon-192.png">
+<link rel="preload" href="/assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/literata-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/app.css">
+<style>
+.np { max-width: 520px; margin: 0 auto; padding: 28px 20px 60px; }
+.np-brand { font-family: var(--serif); font-weight: 600; font-size: 22px; text-decoration: none; color: var(--encre); display: inline-block; margin-bottom: 26px; }
+.np h1 { font-family: var(--serif); font-weight: 500; font-size: 30px; line-height: 1.15; margin: 0 0 10px; }
+.np p { line-height: 1.55; margin: 0 0 16px; }
+.np-st { padding: 16px 18px; border-radius: 14px; background: #fff; border: 1px solid var(--trait); margin: 22px 0 18px; font-weight: 600; }
+.np-st.ok { border-color: var(--action); color: var(--action); }
+.np-st.ko { border-color: #B3261E; color: #B3261E; }
+.np .btn { width: 100%; margin-bottom: 12px; }
+.np-off { display: block; margin: 18px auto 0; background: none; border: 0; color: var(--gris); text-decoration: underline; font: inherit; cursor: pointer; }
+.np-note { color: var(--gris); font-size: 14px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main class="np">
+  <a class="np-brand" href="/">Dilam B'</a>
+  <h1>Notifications de vente</h1>
+  <p>Chaque fois qu'un ebook est acheté, ce téléphone affiche « Nouvelle vente » avec le titre de l'ebook. Rien d'autre : ni nom, ni numéro, ni montant.</p>
+  <div class="np-st" id="st" role="status">Vérification…</div>
+  <a class="btn btn-primary" id="login" href="/admin.html" hidden>Se connecter d'abord</a>
+  <button class="btn btn-primary" id="on" type="button" hidden>Activer sur ce téléphone</button>
+  <button class="btn btn-secondary" id="test" type="button" hidden>Envoyer une notification de test</button>
+  <button class="np-off" id="off" type="button" hidden>Désactiver sur ce téléphone</button>
+  <p class="np-note" id="note" hidden></p>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var st = $('st'), reg = null;
+  function show(msg, cls) { st.textContent = msg; st.className = 'np-st' + (cls ? ' ' + cls : ''); }
+  function only(ids) { ['login', 'on', 'test', 'off'].forEach(function (k) { $(k).hidden = ids.indexOf(k) < 0; }); }
+  function note(t) { $('note').textContent = t || ''; $('note').hidden = !t; }
+  function key64(s) {
+    s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
+    var b = atob(s), a = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
+    return a;
+  }
+  function api(path, body) {
+    return fetch(path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Dilam': '1' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._s = r.status; return j; }); });
+  }
+  function active(sub) {
+    return api('/api/admin/push/subscribe', { subscription: sub.toJSON() }).then(function (j) {
+      if (j.ok) { show('Notifications activées sur ce téléphone.', 'ok'); only(['test', 'off']); note(''); }
+      else { show('L\u2019abonnement n\u2019a pas été enregistré. Réessaie.', 'ko'); only(['on']); }
+    });
+  }
+  function start() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+      show('Ce navigateur ne gère pas les notifications. Ouvre cette page dans Chrome sur ton téléphone Android.', 'ko'); only([]); return;
+    }
+    api('/api/auth/me').then(function (me) {
+      if (!me.admin) { show('Connecte-toi à l\u2019administration, puis reviens sur cette page.'); only(['login']); return; }
+      return navigator.serviceWorker.register('/push-sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (r) {
+        reg = r;
+        return r.pushManager.getSubscription();
+      }).then(function (sub) {
+        if (sub && Notification.permission === 'granted') return active(sub);
+        if (Notification.permission === 'denied') {
+          show('Les notifications sont bloquées pour ce site.', 'ko'); only([]);
+          note('Dans Chrome : touche le cadenas à côté de l\u2019adresse, puis Notifications, puis Autoriser. Reviens ensuite ici.');
+          return;
+        }
+        show('Les notifications ne sont pas encore activées.'); only(['on']);
+      });
+    }).catch(function () { show('Une erreur est survenue. Recharge la page.', 'ko'); only([]); });
+  }
+  $('on').addEventListener('click', function () {
+    $('on').disabled = true;
+    Notification.requestPermission().then(function (p) {
+      if (p !== 'granted') { show('Autorisation refusée. Sans elle, aucune notification ne peut arriver.', 'ko'); $('on').disabled = false; note('Touche « Activer » de nouveau et choisis « Autoriser ».'); return; }
+      return api('/api/admin/push/key').then(function (k) {
+        if (!k.key) throw new Error('clé');
+        return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key64(k.key) });
+      }).then(active);
+    }).catch(function () { show('L\u2019activation a échoué. Recharge la page et réessaie.', 'ko'); }).then(function () { $('on').disabled = false; });
+  });
+  $('test').addEventListener('click', function () {
+    $('test').disabled = true; show('Envoi du test…');
+    api('/api/admin/push/test', {}).then(function (j) {
+      if (j.ok) { show('Test envoyé. La notification arrive dans quelques secondes.', 'ok'); }
+      else { show('Aucune notification n\u2019est partie. Désactive puis réactive sur ce téléphone.', 'ko'); }
+    }).catch(function () { show('Le test a échoué.', 'ko'); }).then(function () { $('test').disabled = false; });
+  });
+  $('off').addEventListener('click', function () {
+    reg.pushManager.getSubscription().then(function (sub) {
+      if (!sub) return;
+      var ep = sub.endpoint;
+      return sub.unsubscribe().then(function () { return api('/api/admin/push/unsubscribe', { endpoint: ep }); });
+    }).then(function () { show('Notifications désactivées sur ce téléphone.'); only(['on']); });
+  });
+  start();
+})();
+</script>
+</body>
+</html>

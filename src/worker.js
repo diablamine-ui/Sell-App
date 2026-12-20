@@ -10,6 +10,7 @@
 
 import { indexPdf, stampTail } from './watermark.js';
 import { QUESTIONS, SCALE, scoreAnswers, profileView, frTypo, mailJ0, mailJ2, mailJ5, BOOK_URL } from './alignement.js';
+import { vapidKeys, saveSubscription, removeSubscription, countSubscriptions, pushAll } from './push.js';
 import { PG_SLUG, PG_BOOK, PG_MAILS, PG_DAYS, PIEGES, scorePiege, piegeView, piegeQuestions } from './piege.js';
 
 const PIXEL_DEFAULT = '1671688320192246';
@@ -1004,6 +1005,8 @@ Référence de commande\u00a0: ${ref}${up ? `\n\nP.S. Pour aller plus loin\u00a0
   const ok = await sendMail(env, o.email, frTypo(`Vos fichiers : ${e.title}`), body, MAIL_AUTHOR);
   if (ok) await env.DB.prepare('UPDATE orders SET mailed=1 WHERE reference=?').bind(ref).run();
   paid.mailed = ok ? 1 : 0;
+  // Notification sur le téléphone du propriétaire : « Nouvelle vente » et le titre de l'ebook, rien d'autre.
+  if (!/^test-/.test(o.slug)) ctx.waitUntil(pushAll(env, { t: 'Nouvelle vente', b: e.title, tag: ref }, 'mailto:' + (env.ADMIN_EMAIL || 'contact@dilamboutique.com')).catch((e7) => console.error('notification vente', e7 && e7.message)));
   if (env.ADMIN_EMAIL) {
     const bt = orderBump(o) ? ' + ' + (items[items.length - 1] || {}).name : '';
     ctx.waitUntil(sendMail(env, env.ADMIN_EMAIL, `Nouvelle vente : ${e.title}${bt} (${fcfa(o.amount)})`,
@@ -2048,6 +2051,20 @@ async function api(req, env, ctx, url) {
     if (p === '/api/admin/ebook-html' && m === 'POST') return uploadHtml(req, env, url);
     if (p === '/api/admin/ebook-html' && m === 'GET') return htmlInfo(env, url);
     if (p === '/api/admin/gift' && m === 'POST') return createGift(req, env, url);
+    if (p === '/api/admin/push/key' && m === 'GET') return json({ key: (await vapidKeys(env)).pub, abonnes: await countSubscriptions(env) });
+    if (p === '/api/admin/push/subscribe' && m === 'POST') {
+      const b = await readJson(req, 4000);
+      return (await saveSubscription(env, b && b.subscription)) ? json({ ok: true, abonnes: await countSubscriptions(env) }) : err(400, 'abonnement_invalide');
+    }
+    if (p === '/api/admin/push/unsubscribe' && m === 'POST') {
+      const b = await readJson(req, 4000);
+      if (b && typeof b.endpoint === 'string') await removeSubscription(env, b.endpoint);
+      return json({ ok: true, abonnes: await countSubscriptions(env) });
+    }
+    if (p === '/api/admin/push/test' && m === 'POST') {
+      const r = await pushAll(env, { t: 'Nouvelle vente', b: 'Test : les notifications fonctionnent.', tag: 'test-' + Date.now() }, 'mailto:' + (env.ADMIN_EMAIL || 'contact@dilamboutique.com'));
+      return json({ ok: r.sent > 0, ...r });
+    }
   }
   return err(404, 'not_found');
 }

@@ -3318,7 +3318,7 @@ openAdminLogin();
 closeAdmin=function(){location.href='/';};
 
 // SW cleanup
-if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(regs){regs.forEach(function(reg){reg.unregister();});});}
+if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(regs){regs.forEach(function(reg){var sw=reg.active||reg.waiting||reg.installing;if(sw&&/\/push-sw\.js$/.test(sw.scriptURL))return;reg.unregister();});});}
 
 </script>
 
