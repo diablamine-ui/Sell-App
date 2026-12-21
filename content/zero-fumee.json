@@ -6,7 +6,7 @@
   "author_name": "Lamine Diabaté",
   "headline": "Chaque cigarette te soulage d'un manque que la précédente a créé.",
   "card_line": "21 décisions pour arrêter de fumer, écrites par un ancien fumeur de 22 ans.",
-  "subtitle": "Une méthode pas à pas pour comprendre ce qui te retient, préparer ton arrêt et traverser les premières semaines.\n\nUne décision après l'autre, avec un geste à faire le jour même.",
+  "subtitle": "Tu as déjà essayé. Tu as rallumé. Ce guide t'explique pourquoi, puis te conduit jusqu'à ta dernière cigarette, une décision après l'autre.",
   "price": 5000,
   "price_label": "Paiement unique",
   "cta": "Je veux le guide",
@@ -20,17 +20,22 @@
   "extra_covers": [],
   "banner": "/public/ebooks/zero-fumee/banniere.jpg",
   "problem": {
-    "title": "Combien de fois as-tu dit : je commence lundi ?",
+    "title": "Tu t'es déjà dit : cette fois, c'est la bonne.",
     "paragraphs": [
-      "Une semaine sans, parfois un mois. Puis un verre entre amis, une mauvaise nouvelle, la dernière bouchée d'un repas, et la main part toute seule.",
-      "Chaque échec laisse la même conclusion : je suis trop faible. Cette conclusion t'a déjà fait rallumer plus d'une fois."
+      "Lundi, tu jettes le paquet. Mardi, tu tiens. Mercredi, un collègue sort fumer, ou une mauvaise nouvelle tombe, et tu te retrouves au kiosque à acheter une cigarette à l'unité en te promettant que c'est la dernière.",
+      "Tu l'as fait trois fois, peut-être sept. À chaque retour, la même phrase : je suis trop faible.",
+      "Tu te battais contre quelque chose que personne ne t'avait expliqué."
     ]
   },
   "agitation": {
-    "title": "Pendant que tu repousses, la facture grossit.",
+    "title": "Pendant que tu repousses, la cigarette prend tout ce que tu ne vois pas.",
     "paragraphs": [
-      "Un paquet de vingt à 1 500 francs, un paquet par jour : 547 500 francs en un an. Plus de cinq millions en dix ans, de quoi payer un terrain ou le stock de départ d'un commerce.",
-      "Le souffle raccourcit, la toux du matin devient normale, l'escalier devient une épreuve, et on met tout sur le compte de l'âge ou du travail."
+      "Un paquet par jour à 1 500 francs, c'est 547 500 francs par an. En dix ans, plus de cinq millions : un terrain, une moto, la scolarité d'un enfant, le stock de départ d'un commerce, parti en fumée.",
+      "Le matin, la toux. Dans l'escalier, le souffle qui manque. Tu mets tout sur le compte de l'âge ou du travail, tu t'es habitué à aller moins bien au point de ne plus le remarquer.",
+      "Autour d'une table, la conversation est lancée, la blague passe, la décision se prend, et toi tu te lèves pour fumer. Tu reviens à un moment qui a déjà avancé, avec une odeur que ton nez ne sent plus et que celui des autres sent.",
+      "Tu cherches l'endroit où allumer, tu calcules combien de temps tu peux t'absenter, tu te caches. Les lieux où fumer se réduisent chaque année, et tu suis quand même, parce que le manque commande.",
+      "Tu connais quelqu'un qui a fumé toute sa vie et qui a vécu vieux. Tu ne vois plus ceux qui sont partis tôt, et ils sont nombreux : le tabac finit par tuer jusqu'à la moitié de ceux qui continuent de fumer.",
+      "Le moment parfait n'existe pas. Celui qui l'attend fume encore dans un an."
     ]
   },
   "solution": {
@@ -38,7 +43,7 @@
     "paragraphs": [
       "J'ai fumé pendant vingt-deux ans. J'ai arrêté le jour où j'ai compris que presque tout ce que je pensais de la cigarette était faux.",
       "La cigarette efface un malaise que la cigarette d'avant a créé. Tu crois qu'elle te calme, te donne du courage, te détend. Le guide te montre ce qui se passe réellement dans ta tête et dans ton corps, moment par moment : au réveil, après le repas, avec un verre, dans la colère, avant de dormir.",
-      "Ensuite il te conduit jusqu'à ta dernière cigarette et au-delà, avec 21 décisions, chacune accompagnée d'un geste simple à faire."
+      "Ensuite il te conduit jusqu'à ta dernière cigarette et au-delà, avec 21 décisions, chacune accompagnée d'un geste simple à faire le jour même."
     ]
   },
   "ladder": {
