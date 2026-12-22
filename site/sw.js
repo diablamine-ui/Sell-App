@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dilam-b-v53';
+const CACHE_NAME = 'dilam-b-v54';
 
 self.addEventListener('install', function () { self.skipWaiting(); });
 

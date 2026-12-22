@@ -1428,7 +1428,7 @@ body.admin-only .admin-panel{width:100vw;max-width:none;transform:none!important
             <div class="adm-field"><label class="adm-field-lbl">Téléphone client</label><input class="adm-input" id="vPhone" type="tel" placeholder="Ex : 05 46 49 44 84 ou +225 05 46 49 44 84"></div>
             <div class="adm-row">
               <div class="adm-field"><label class="adm-field-lbl">Nom du client</label><input class="adm-input" id="vName" maxlength="40" placeholder="Ex : Awa ou M. Traoré"></div>
-              <div class="adm-field"><label class="adm-field-lbl">Livre acheté</label><input class="adm-input" id="vBook" list="vBooks" maxlength="140" placeholder="Titre du livre"><datalist id="vBooks"></datalist></div>
+              <div class="adm-field" style="position:relative"><label class="adm-field-lbl">Livre acheté</label><input class="adm-input" id="vBook" maxlength="140" placeholder="Titre du livre" autocomplete="off" onfocus="showVBooks()" oninput="showVBooks()" onblur="setTimeout(hideVBooks,180)"><div id="vBooks" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:50;max-height:230px;overflow-y:auto;background:#1F2A26;border:1px solid rgba(159,216,185,.25);border-radius:7px;margin-top:3px;box-shadow:0 8px 24px rgba(0,0,0,.45)"></div></div>
             </div>
             <label class="gift-check"><input type="checkbox" id="vGift" checked><span><strong>Offrir le kit du lecteur stratégique</strong><br>Lien personnel à envoyer sur WhatsApp, valable 7 jours, avec Lire Autrement à 2 500 F.</span></label>
             <div class="adm-row">
@@ -2923,9 +2923,16 @@ function resendGift(id){
   var g=GIFTS[id];if(!g){showToast('Lien introuvable');return;}
   showGiftPanel(Object.assign({},g,{url:giftUrl(id)}),'');
 }
-function fillVentesBooks(){
-  var dl=document.getElementById('vBooks');if(!dl)return;
-  var seen={};dl.innerHTML=BOOKS.map(function(b){var t=(b.title||'').trim();if(!t||seen[t])return '';seen[t]=1;return '<option value="'+t.replace(/"/g,'&quot;')+'">';}).join('');
+function fillVentesBooks(){}
+function hideVBooks(){var d=document.getElementById('vBooks');if(d)d.style.display='none';}
+function showVBooks(){
+  var d=document.getElementById('vBooks'),i=document.getElementById('vBook');if(!d||!i)return;
+  var q=(i.value||'').trim().toLowerCase(),seen={},rows=[];
+  BOOKS.forEach(function(b){var t=(b.title||'').trim();if(!t||seen[t])return;seen[t]=1;if(!q||t.toLowerCase().indexOf(q)>-1)rows.push(t);});
+  if(!rows.length){d.style.display='none';return;}
+  d.innerHTML=rows.map(function(t,k){return '<div data-k="'+k+'" style="padding:11px 13px;font-size:.8rem;color:#FAF7F2;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer">'+t.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</div>';}).join('');
+  d.querySelectorAll('div').forEach(function(el,k){el.addEventListener('mousedown',function(e){e.preventDefault();i.value=rows[k];hideVBooks();});el.addEventListener('touchstart',function(e){e.preventDefault();i.value=rows[k];hideVBooks();},{passive:false});});
+  d.style.display='block';
 }
 
 async function recordSale(){
