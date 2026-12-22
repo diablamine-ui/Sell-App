@@ -2923,9 +2923,17 @@ function resendGift(id){
   var g=GIFTS[id];if(!g){showToast('Lien introuvable');return;}
   showGiftPanel(Object.assign({},g,{url:giftUrl(id)}),'');
 }
-function fillVentesBooks(){
+async function fillVentesBooks(){
   var dl=document.getElementById('vBooks');if(!dl)return;
-  var seen={};dl.innerHTML=BOOKS.map(function(b){var t=(b.title||'').trim();if(!t||seen[t])return '';seen[t]=1;return '<option value="'+t.replace(/"/g,'&quot;')+'">';}).join('');
+  var titles=[];
+  try{
+    var eb=await fbGetAll('ebooks');
+    (eb||[]).forEach(function(r){var id=String(r._id||r.id||'');if(/^test-/.test(id)||/^pdf-/.test(id))return;titles.push((r.title||'').trim());});
+  }catch(e){}
+  if(!BOOKS.length){try{await loadData();}catch(e){}}
+  BOOKS.forEach(function(b){titles.push((b.title||'').trim());});
+  var seen={};
+  dl.innerHTML=titles.map(function(t){if(!t||seen[t])return '';seen[t]=1;return '<option value="'+t.replace(/"/g,'&quot;')+'">';}).join('');
 }
 
 async function recordSale(){
