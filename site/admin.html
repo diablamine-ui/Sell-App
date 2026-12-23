@@ -2879,7 +2879,7 @@ function giftMessage(g){
   return 'Bonjour '+g.name+',\n'+
     'Merci pour votre confiance et votre achat'+(g.book?' de «'+nb+g.book+nb+'»':'')+'.\n\n'+
     '🎁 Votre cadeau'+nb+': *Le Kit du lecteur stratégique* (11 fiches à imprimer)'+nb+'!\n\n'+
-    'Téléchargez-le gratuitement ici 👇\n'+g.url+'\n\n'+
+    'Recevez-le gratuitement par e-mail ici 👇\n'+g.url+'\n\n'+
     'Lien personnel valable jusqu\'au '+until+'.\n\n'+
     'Excellente lecture et à très bientôt'+nb+'!\n'+
     'L\'équipe DILAM B\' - Les livres à p\'tits prix 📚';
@@ -2897,7 +2897,7 @@ function relanceMessage(g,id,n){
 // Numéro de la relance à envoyer aujourd'hui, 0 s'il n'y en a pas.
 function relanceDue(g){
   var t0=g.dl_first||g.dl_at,now=Date.now()/1000;
-  if(!g.dl||!t0||g.bought_at||now>g.expires_at)return 0;
+  if(g.email||!g.dl||!t0||g.bought_at||now>g.expires_at)return 0; // avec une adresse, les e-mails partent seuls
   var days=Math.floor(now/86400)-Math.floor(t0/86400);
   var due=days>=6?3:days>=4?2:days>=2?1:0;
   if(due<=(g.relance||0))return 0;
@@ -3020,7 +3020,7 @@ function renderVentesHTML(){
     var safe=function(t){return String(t||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
     var g=v.gift&&GIFTS[v.gift],gh='';
     if(g){
-      var st=g.bought_at?'<b>Lire Autrement acheté ✓</b>':(g.dl?'<b>kit téléchargé</b>':(g.opened_at?'lien ouvert':'pas encore ouvert'));
+      var st=g.bought_at?'<b>Lire Autrement acheté ✓</b>':(g.dl?'<b>kit téléchargé</b>':(g.email?'kit envoyé par e-mail':(g.opened_at?'lien ouvert':'pas encore ouvert')));
       var exp=!g.bought_at&&Date.now()/1000>g.expires_at;
       gh='<div class="vente-gift">🎁 Kit : '+st+(exp?' (expiré)':'')+(exp?'':'<button type="button" onclick="resendGift(\''+v.gift+'\')">Revoir le message</button>')+(relanceDue(g)?'<button type="button" onclick="relanceGift(\''+v.gift+'\')">Relance '+relanceDue(g)+' à envoyer</button>':(g.relance&&!g.bought_at?' · relance '+g.relance+'/3 envoyée':''))+'</div>';
     }

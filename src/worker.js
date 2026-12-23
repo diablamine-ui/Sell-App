@@ -1268,6 +1268,55 @@ async function createGift(req, env, url) {
   return json({ ...g, _id: token, url: `${canonOrigin(url)}/cadeau/${token}`, price: GIFT.price, days: GIFT.days }, 201);
 }
 
+// Cadeau par e-mail : le client laisse son adresse, reçoit le lien de son kit, puis trois messages après le téléchargement.
+const giftSecret = (env) => (env.DL_SECRET || env.PAYSTACK_SECRET_KEY || 'gift') + ':gm';
+const giftKey = async (env, token, email) => (await hmacHex('SHA-256', giftSecret(env), `${token}|${email}`)).slice(0, 32);
+const GIFT_SIGN = 'L’équipe DILAM B’ - Les livres à p’tits prix 📚';
+// Jours après le premier téléchargement, puis le texte (~ = espace insécable).
+const GIFT_MAILS = [
+  { day: 2, subject: 'Avant d’ouvrir votre prochain livre', text: 'Vous avez vos fiches. Voici une astuce pour bien démarrer.\n\nAvant d’ouvrir un livre, écrivez une seule question à laquelle il doit répondre. Par exemple~: «~Comment mieux gérer mon argent~?~» En cherchant la réponse, vous repérez vite ce qui compte pour vous.\n\nPrenez ensuite quelques minutes avec le sommaire, l’introduction et la conclusion. Vous saurez où aller avant même la première page.\n\nC’est le début de la lecture stratégique. Lire Autrement, le livre d’où viennent vos fiches, vous donne la méthode entière~: avant, pendant et après la lecture. Il est à 2~500~F pour vous jusqu’au [date]~:\n[lien]\n\nQuel livre lisez-vous en ce moment~?' },
+  { day: 4, subject: 'Trois idées, une décision', text: 'Trois semaines après un bon livre, que vous reste-t-il~? Souvent une belle impression, quelques phrases soulignées, et les mêmes habitudes.\n\nEssayez ceci avec votre dernière lecture~: notez 3~idées, puis tirez-en 1~seule décision, avec le jour où vous commencez.\n\nExemple tiré d’un livre de Sénèque sur le temps~: «~Pendant trente jours, les trente premières minutes de ma journée ne vont ni au téléphone ni aux messages. Elles vont à la lecture.~»\n\nUne décision aussi claire, vous savez dès le soir si vous l’avez tenue.\n\nDans Lire Autrement, chaque geste de la méthode est montré sur ce livre de Sénèque, du premier coup d’œil jusqu’à la décision. 2~500~F au lieu de 3~500~F jusqu’au [date]~:\n[lien]' },
+  { day: 6, subject: 'Ne laissez pas vos notes dormir', text: 'Dernière astuce~: ne laissez pas vos notes dormir.\n\nRevenez-y le lendemain, puis 7~jours après, puis 30~jours après. Quelques minutes à chaque fois. Au trentième jour, demandez-vous~: qu’est-ce que ce livre a changé~?\n\nVos fiches sont le support. Lire Autrement est la méthode qui va avec~:\n• choisir le bon livre au bon moment\n• retenir l’essentiel\n• ralentir là où ça compte\n• protéger votre attention du téléphone\n• transformer la lecture en décision\n\nVotre prix de 2~500~F prend fin le [date]. Ensuite, le livre revient à 3~500~F~:\n[lien]' },
+];
+
+async function giftEmail(req, env, token, g) {
+  const back = (q) => new Response(null, { status: 303, headers: { Location: `/cadeau/${token}${q}` } });
+  const form = new URLSearchParams((await req.text()).slice(0, 1000));
+  const email = String(form.get('email') || '').trim().toLowerCase();
+  if (!EMAIL_RE.test(email) || email.length > 160) return back('?erreur=adresse');
+  if (!(await rateOk(env, 'giftmail:' + token, 5, 86400)) || !(await rateOk(env, 'giftmailip:' + clientIp(req), 20, 3600))) return back('?erreur=essais');
+  const link = `${canonOrigin(new URL(req.url))}/cadeau/${token}?k=${await giftKey(env, token, email)}`;
+  const text = `Bonjour ${g.name},\n\nVoici votre cadeau : le Kit du lecteur stratégique, onze fiches à imprimer.\n\nTéléchargez-le ici :\n${link}\n\nCe lien vous est réservé.\n\n${GIFT_SIGN}`;
+  if (!(await sendMail(env, email, 'Votre cadeau : le Kit du lecteur stratégique', text, MAIL_BOUTIQUE))) return back('?erreur=envoi');
+  await env.DB.prepare("UPDATE docs SET data=json_set(data,'$.email',?1), updated_at=?2 WHERE col='gifts' AND id=?3").bind(email, now(), token).run();
+  return back('?envoye=1');
+}
+
+// De 9 h à 20 h (heure d'Abidjan) : le message suivant de chaque client qui a téléchargé son kit.
+async function giftFollowUps(env) {
+  const t = now(), today = Math.floor(t / 86400);
+  const due = await env.DB.prepare(
+    "SELECT id, data FROM docs WHERE col='gifts' AND json_extract(data,'$.email') IS NOT NULL AND json_extract(data,'$.dl_first') IS NOT NULL AND json_extract(data,'$.bought_at') IS NULL AND COALESCE(json_extract(data,'$.unsub'),0)=0 AND COALESCE(json_extract(data,'$.relance'),0) < ?1 AND json_extract(data,'$.expires_at') >= ?2 LIMIT 100"
+  ).bind(GIFT_MAILS.length, t).all();
+  for (const row of due.results || []) {
+    let g;
+    try { g = JSON.parse(row.data); } catch { continue; }
+    const days = today - Math.floor(g.dl_first / 86400);
+    let n = 0;
+    GIFT_MAILS.forEach((m, i) => { if (days >= m.day) n = i + 1; });
+    if (n <= (g.relance || 0) || (g.relance_at && Math.floor(g.relance_at / 86400) === today)) continue;
+    const bought = await env.DB.prepare("SELECT 1 FROM orders WHERE email=? AND slug=? AND status='paid' LIMIT 1").bind(g.email, GIFT.ebook).first();
+    if (bought) continue;
+    const stop = `${SITE}/cadeau/${row.id}/stop?k=${await giftKey(env, row.id, g.email)}`;
+    const m = GIFT_MAILS[n - 1];
+    const body = m.text.replace(/~/g, '\u00a0').replace('[date]', frDate(g.expires_at)).replace('[lien]', () => `${SITE}/ebook/${GIFT.ebook}?cadeau=${row.id}`);
+    const text = `Bonjour ${g.name},\n\n${body}\n\n${GIFT_SIGN}\n\nNe plus recevoir ces messages : ${stop}`;
+    if (await sendMail(env, g.email, m.subject, text, MAIL_BOUTIQUE, unsubHeaders({ stop }))) {
+      await env.DB.prepare("UPDATE docs SET data=json_set(data,'$.relance',?1,'$.relance_at',?2), updated_at=?2 WHERE col='gifts' AND id=?3").bind(n, t, row.id).run();
+    }
+  }
+}
+
 function giftHtml(title, inner, og) {
   const meta = og ? `<meta property="og:title" content="${escA(og.title)}"><meta property="og:description" content="${escA(og.text)}">${og.image ? `<meta property="og:image" content="${escA(og.image)}">` : ''}<meta property="og:type" content="website">` : '';
   return new Response(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">${meta}<title>${escH(title)} | Lamine Diabaté</title><link rel="stylesheet" href="/assets/app.css"><link rel="stylesheet" href="/assets/ebook.css"></head><body class="ebook-page"><header class="eb-top"><div class="eb-top-in"><a class="brand-name" href="/">Dilam B'</a><a class="eb-home" href="/">Voir la boutique</a></div></header><main class="dl-page gift-page">${inner}</main></body></html>`,
@@ -1275,7 +1324,7 @@ function giftHtml(title, inner, og) {
 }
 
 async function giftRoute(req, env, ctx, url) {
-  const m = url.pathname.match(/^\/cadeau\/([0-9a-f]{24})(?:\/(kit))?\/?$/);
+  const m = url.pathname.match(/^\/cadeau\/([0-9a-f]{24})(?:\/(kit|email|stop))?\/?$/);
   const wa = await waNumberOf(env);
   const help = (txt) => `<p><a class="btn btn-primary" href="https://wa.me/${wa}?text=${encodeURIComponent(txt)}">Écrire sur WhatsApp</a></p>`;
   const bad = () => giftHtml('Lien invalide', '<h1>Ce lien n’est pas valide.</h1><p>Vérifiez que vous avez copié le lien en entier depuis WhatsApp.</p>' + help('Bonjour, le lien de mon cadeau ne fonctionne pas.'));
@@ -1288,6 +1337,17 @@ async function giftRoute(req, env, ctx, url) {
   const ki = giftKitIndex(e);
   const kit = ki >= 0 ? e.files.items[ki] : null;
   const first = escH(g.name);
+  const k = url.searchParams.get('k') || '';
+  const proven = !!g.email && safeEqual(k, await giftKey(env, token, g.email));
+  if (part === 'stop') {
+    if (!proven) return bad();
+    if (req.method === 'POST') {
+      await env.DB.prepare("UPDATE docs SET data=json_set(data,'$.unsub',1), updated_at=?1 WHERE col='gifts' AND id=?2").bind(now(), token).run();
+      return htmlMsg('C’est fait', 'Vous ne recevrez plus ces e-mails. Votre kit reste à vous.');
+    }
+    return htmlMsg('Ne plus recevoir ces e-mails',
+      `<form method="post" action="/cadeau/${token}/stop?k=${k}"><p>Un clic, et vous ne recevrez plus ces messages.</p><button class="btn btn-primary" type="submit">Me désinscrire</button></form>`, true);
+  }
   if (!giftOpen(g)) {
     // Lien expiré : le prix normal s'applique, donc lien direct vers la page du livre, sans ?cadeau.
     const bookLine = e && e.active !== false && !e.hidden && !g.bought_at
@@ -1296,7 +1356,16 @@ async function giftRoute(req, env, ctx, url) {
   }
   if (!kit) return giftHtml('Cadeau indisponible', '<h1>Votre cadeau n’est pas disponible pour le moment.</h1>' + help('Bonjour, je n’arrive pas à télécharger mon kit.'));
 
+  if (part === 'email') {
+    if (req.method !== 'POST') return Response.redirect(`${url.origin}/cadeau/${token}`, 303);
+    return giftEmail(req, env, token, g);
+  }
+  // Le kit s'ouvre depuis le lien reçu par e-mail. Ceux qui l'avaient déjà pris sans adresse gardent leur accès.
+  const access = proven || (!g.email && (g.dl || 0) > 0);
+  const kq = proven ? `?k=${k}` : '';
+
   if (part === 'kit') {
+    if (req.method === 'POST' && !access) return Response.redirect(`${url.origin}/cadeau/${token}`, 303);
     const ticketFor = async (exp) => exp + '.' + (await hmacHex('SHA-256', (env.DL_SECRET || env.PAYSTACK_SECRET_KEY || 'gift') + ':g', `${token}|${exp}`)).slice(0, 24);
     if (req.method === 'POST') {
       const res = await env.DB.prepare(
@@ -1345,14 +1414,30 @@ async function giftRoute(req, env, ctx, url) {
     ctx.waitUntil(env.DB.prepare("UPDATE docs SET data=json_set(data,'$.opened_at',?1), updated_at=?1 WHERE col='gifts' AND id=?2 AND json_extract(data,'$.opened_at') IS NULL").bind(now(), token).run().catch(() => {}));
   }
 
+  if (!access) {
+    const errors = { adresse: 'Cette adresse ne semble pas correcte.', essais: 'Trop d’essais. Réessayez demain ou écrivez-nous.', envoi: 'L’e-mail n’est pas parti. Réessayez dans un instant.' };
+    const bad1 = errors[url.searchParams.get('erreur')] || '';
+    const form = (label) => `<form method="post" action="/cadeau/${token}/email"><input type="email" name="email" required autocomplete="email" inputmode="email" placeholder="Votre adresse e-mail" aria-label="Votre adresse e-mail" style="width:100%;box-sizing:border-box;min-height:52px;padding:0 14px;font-size:17px;border:1px solid #b9c4be;border-radius:10px;margin:6px 0 10px"><button class="btn btn-primary" type="submit" style="width:100%">${label}</button></form>`;
+    const sent = g.email && !bad1;
+    return giftHtml('Votre cadeau',
+      `<h1>${sent ? `Regardez vos e-mails, ${first}` : `Votre cadeau, ${first}`}</h1>` +
+      (bad1 ? `<p class="dl-warn">${bad1}</p>` : '') +
+      (sent
+        ? `<p class="gift-desc">Votre kit est parti à <strong>${escH(maskEmail(g.email))}</strong>. Touchez le lien qu’il contient pour le télécharger.</p><p class="gift-desc">Rien reçu après quelques minutes ? Regardez dans les courriers indésirables, ou corrigez votre adresse ci-dessous.</p>` + form('Renvoyer le kit')
+        : `<p class="dl-lead">${g.book ? `Offert avec votre livre «&nbsp;${escH(g.book)}&nbsp;»` : 'Offert avec votre achat'}</p><p class="gift-desc">Le Kit du lecteur stratégique : onze fiches pratiques à imprimer. Indiquez votre adresse, nous vous l’envoyons tout de suite.</p>` + form('Recevoir mon kit') +
+          '<p class="dl-tip">Votre e-mail sert à vous envoyer le kit et quelques conseils de lecture. Désinscription en un clic.</p>') +
+      `<details class="dl-help"><summary>Un problème ?</summary>${help('Bonjour, je n’ai pas reçu mon kit du lecteur stratégique.')}</details>`,
+      { title: `Votre cadeau, ${g.name} : le kit du lecteur stratégique`, text: 'Onze fiches à imprimer pour retenir l’essentiel de chaque livre que vous lisez.', image: e.cover ? SITE + e.cover : '' });
+  }
+
   const until = frDate(g.expires_at);
   const fullPrice = parseInt(e.price, 10) || 0;
   const pages = kit.pages ? `${kit.pages}&nbsp;pages à imprimer` : 'à imprimer';
   const done = (g.dl || 0) > 0;
   const kitRow = `<ul class="dl-list"><li class="dl-item${done ? ' done' : ''}">${e.cover ? `<img src="${escH(e.cover)}" alt="">` : ''}<div class="dl-txt"><strong>Le kit du lecteur stratégique</strong><span>Onze fiches, ${pages}</span></div>` +
     (done
-      ? '<span class="dl-done">Téléchargé</span>' + ((g.dl || 0) < GIFT.dl ? `<div class="dl-retry">Vous ne le trouvez pas ? <form method="post" action="/cadeau/${token}/kit"><button class="linkbtn" type="submit">Le télécharger à nouveau</button></form></div>` : '')
-      : `<form method="post" action="/cadeau/${token}/kit"><button class="btn btn-primary" type="submit">Télécharger</button></form>`) +
+      ? '<span class="dl-done">Téléchargé</span>' + ((g.dl || 0) < GIFT.dl ? `<div class="dl-retry">Vous ne le trouvez pas ? <form method="post" action="/cadeau/${token}/kit${kq}"><button class="linkbtn" type="submit">Le télécharger à nouveau</button></form></div>` : '')
+      : `<form method="post" action="/cadeau/${token}/kit${kq}"><button class="btn btn-primary" type="submit">Télécharger</button></form>`) +
     '</li></ul>';
   // Le kit est un cadeau sans condition : le livre n'est évoqué qu'en une ligne discrète, en bas de page.
   let offer = '';
@@ -2088,6 +2173,7 @@ export default {
     ctx.waitUntil(undownloadedAlerts(env).catch((e) => console.error('ventes non téléchargées', e)));
     const hr = new Date(event.scheduledTime || Date.now()).getUTCHours();
     if (hr >= 7 && hr <= 20) ctx.waitUntil(piegeFollowUps(env).catch((e) => console.error('relances test minceur', e)));
+    if (hr >= 9 && hr <= 20) ctx.waitUntil(giftFollowUps(env).catch((e) => console.error('relances cadeau', e)));
     if (hr === 20) ctx.waitUntil(piegeDaily(env).catch((e) => console.error('bilan test minceur', e)));
     if (new Date(event.scheduledTime || Date.now()).getUTCHours() === 18) {
       ctx.waitUntil(quizFollowUps(env));
