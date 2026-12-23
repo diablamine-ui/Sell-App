@@ -1268,7 +1268,7 @@ async function createGift(req, env, url) {
   return json({ ...g, _id: token, url: `${canonOrigin(url)}/cadeau/${token}`, price: GIFT.price, days: GIFT.days }, 201);
 }
 
-// Cadeau par e-mail : le client laisse son adresse, reçoit le lien de son kit, puis trois messages après le téléchargement.
+// Cadeau : le client laisse son adresse, télécharge aussitôt son kit (une copie du lien part par e-mail), puis reçoit trois messages.
 const giftSecret = (env) => (env.DL_SECRET || env.PAYSTACK_SECRET_KEY || 'gift') + ':gm';
 const giftKey = async (env, token, email) => (await hmacHex('SHA-256', giftSecret(env), `${token}|${email}`)).slice(0, 32);
 const GIFT_SIGN = 'L’équipe DILAM B’ - Les livres à p’tits prix 📚';
@@ -1279,17 +1279,17 @@ const GIFT_MAILS = [
   { day: 6, subject: 'Ne laissez pas vos notes dormir', text: 'Dernière astuce~: ne laissez pas vos notes dormir.\n\nRevenez-y le lendemain, puis 7~jours après, puis 30~jours après. Quelques minutes à chaque fois. Au trentième jour, demandez-vous~: qu’est-ce que ce livre a changé~?\n\nVos fiches sont le support. Lire Autrement est la méthode qui va avec~:\n• choisir le bon livre au bon moment\n• retenir l’essentiel\n• ralentir là où ça compte\n• protéger votre attention du téléphone\n• transformer la lecture en décision\n\nVotre prix de 2~500~F prend fin le [date]. Ensuite, le livre revient à 3~500~F~:\n[lien]' },
 ];
 
-async function giftEmail(req, env, token, g) {
+async function giftEmail(req, env, ctx, token, g) {
   const back = (q) => new Response(null, { status: 303, headers: { Location: `/cadeau/${token}${q}` } });
   const form = new URLSearchParams((await req.text()).slice(0, 1000));
   const email = String(form.get('email') || '').trim().toLowerCase();
   if (!EMAIL_RE.test(email) || email.length > 160) return back('?erreur=adresse');
   if (!(await rateOk(env, 'giftmail:' + token, 5, 86400)) || !(await rateOk(env, 'giftmailip:' + clientIp(req), 20, 3600))) return back('?erreur=essais');
-  const link = `${canonOrigin(new URL(req.url))}/cadeau/${token}?k=${await giftKey(env, token, email)}`;
-  const text = `Bonjour ${g.name},\n\nVoici votre cadeau : le Kit du lecteur stratégique, onze fiches à imprimer.\n\nTéléchargez-le ici :\n${link}\n\nCe lien vous est réservé.\n\n${GIFT_SIGN}`;
-  if (!(await sendMail(env, email, 'Votre cadeau : le Kit du lecteur stratégique', text, MAIL_BOUTIQUE))) return back('?erreur=envoi');
   await env.DB.prepare("UPDATE docs SET data=json_set(data,'$.email',?1), updated_at=?2 WHERE col='gifts' AND id=?3").bind(email, now(), token).run();
-  return back('?envoye=1');
+  const link = `${canonOrigin(new URL(req.url))}/cadeau/${token}`;
+  const text = `Bonjour ${g.name},\n\nVoici votre cadeau : le Kit du lecteur stratégique, onze fiches à imprimer.\n\nVous le retrouvez ici :\n${link}\n\n${GIFT_SIGN}`;
+  ctx.waitUntil(sendMail(env, email, 'Votre cadeau : le Kit du lecteur stratégique', text, MAIL_BOUTIQUE).catch(() => {}));
+  return back('');
 }
 
 // De 9 h à 20 h (heure d'Abidjan) : le message suivant de chaque client qui a téléchargé son kit.
@@ -1358,11 +1358,10 @@ async function giftRoute(req, env, ctx, url) {
 
   if (part === 'email') {
     if (req.method !== 'POST') return Response.redirect(`${url.origin}/cadeau/${token}`, 303);
-    return giftEmail(req, env, token, g);
+    return giftEmail(req, env, ctx, token, g);
   }
-  // Le kit s'ouvre depuis le lien reçu par e-mail. Ceux qui l'avaient déjà pris sans adresse gardent leur accès.
-  const access = proven || (!g.email && (g.dl || 0) > 0);
-  const kq = proven ? `?k=${k}` : '';
+  // Le kit s'ouvre dès que l'adresse est laissée. Ceux qui l'avaient déjà pris sans adresse gardent leur accès.
+  const access = !!g.email || (g.dl || 0) > 0;
 
   if (part === 'kit') {
     if (req.method === 'POST' && !access) return Response.redirect(`${url.origin}/cadeau/${token}`, 303);
@@ -1414,19 +1413,17 @@ async function giftRoute(req, env, ctx, url) {
     ctx.waitUntil(env.DB.prepare("UPDATE docs SET data=json_set(data,'$.opened_at',?1), updated_at=?1 WHERE col='gifts' AND id=?2 AND json_extract(data,'$.opened_at') IS NULL").bind(now(), token).run().catch(() => {}));
   }
 
+  const errors = { adresse: 'Cette adresse ne semble pas correcte.', essais: 'Trop d’essais. Réessayez demain ou écrivez-nous.' };
+  const errMsg = errors[url.searchParams.get('erreur')] || '';
+  const emailForm = (label) => (errMsg ? `<p class="dl-warn">${errMsg}</p>` : '') +
+    `<form method="post" action="/cadeau/${token}/email"><input type="email" name="email" required autocomplete="email" inputmode="email" placeholder="Votre adresse e-mail" aria-label="Votre adresse e-mail" style="width:100%;box-sizing:border-box;min-height:52px;padding:0 14px;font-size:17px;border:1px solid #b9c4be;border-radius:10px;margin:6px 0 10px"><button class="btn btn-primary" type="submit" style="width:100%">${label}</button></form>`;
   if (!access) {
-    const errors = { adresse: 'Cette adresse ne semble pas correcte.', essais: 'Trop d’essais. Réessayez demain ou écrivez-nous.', envoi: 'L’e-mail n’est pas parti. Réessayez dans un instant.' };
-    const bad1 = errors[url.searchParams.get('erreur')] || '';
-    const form = (label) => `<form method="post" action="/cadeau/${token}/email"><input type="email" name="email" required autocomplete="email" inputmode="email" placeholder="Votre adresse e-mail" aria-label="Votre adresse e-mail" style="width:100%;box-sizing:border-box;min-height:52px;padding:0 14px;font-size:17px;border:1px solid #b9c4be;border-radius:10px;margin:6px 0 10px"><button class="btn btn-primary" type="submit" style="width:100%">${label}</button></form>`;
-    const sent = g.email && !bad1;
     return giftHtml('Votre cadeau',
-      `<h1>${sent ? `Regardez vos e-mails, ${first}` : `Votre cadeau, ${first}`}</h1>` +
-      (bad1 ? `<p class="dl-warn">${bad1}</p>` : '') +
-      (sent
-        ? `<p class="gift-desc">Votre kit est parti à <strong>${escH(maskEmail(g.email))}</strong>. Touchez le lien qu’il contient pour le télécharger.</p><p class="gift-desc">Rien reçu après quelques minutes ? Regardez dans les courriers indésirables, ou corrigez votre adresse ci-dessous.</p>` + form('Renvoyer le kit')
-        : `<p class="dl-lead">${g.book ? `Offert avec votre livre «&nbsp;${escH(g.book)}&nbsp;»` : 'Offert avec votre achat'}</p><p class="gift-desc">Le Kit du lecteur stratégique : onze fiches pratiques à imprimer. Indiquez votre adresse, nous vous l’envoyons tout de suite.</p>` + form('Recevoir mon kit') +
-          '<p class="dl-tip">Votre e-mail sert à vous envoyer le kit et quelques conseils de lecture. Désinscription en un clic.</p>') +
-      `<details class="dl-help"><summary>Un problème ?</summary>${help('Bonjour, je n’ai pas reçu mon kit du lecteur stratégique.')}</details>`,
+      `<h1>Votre cadeau, ${first}</h1>` +
+      `<p class="dl-lead">${g.book ? `Offert avec votre livre «&nbsp;${escH(g.book)}&nbsp;»` : 'Offert avec votre achat'}</p><p class="gift-desc">Le Kit du lecteur stratégique : onze fiches pratiques à imprimer. Indiquez votre adresse pour le télécharger.</p>` +
+      emailForm('Accéder à mon kit') +
+      '<p class="dl-tip">Votre e-mail sert à vous envoyer une copie du kit et quelques conseils de lecture. Désinscription en un clic.</p>' +
+      `<details class="dl-help"><summary>Un problème ?</summary>${help('Bonjour, je n’arrive pas à télécharger mon kit du lecteur stratégique.')}</details>`,
       { title: `Votre cadeau, ${g.name} : le kit du lecteur stratégique`, text: 'Onze fiches à imprimer pour retenir l’essentiel de chaque livre que vous lisez.', image: e.cover ? SITE + e.cover : '' });
   }
 
@@ -1436,8 +1433,8 @@ async function giftRoute(req, env, ctx, url) {
   const done = (g.dl || 0) > 0;
   const kitRow = `<ul class="dl-list"><li class="dl-item${done ? ' done' : ''}">${e.cover ? `<img src="${escH(e.cover)}" alt="">` : ''}<div class="dl-txt"><strong>Le kit du lecteur stratégique</strong><span>Onze fiches, ${pages}</span></div>` +
     (done
-      ? '<span class="dl-done">Téléchargé</span>' + ((g.dl || 0) < GIFT.dl ? `<div class="dl-retry">Vous ne le trouvez pas ? <form method="post" action="/cadeau/${token}/kit${kq}"><button class="linkbtn" type="submit">Le télécharger à nouveau</button></form></div>` : '')
-      : `<form method="post" action="/cadeau/${token}/kit${kq}"><button class="btn btn-primary" type="submit">Télécharger</button></form>`) +
+      ? '<span class="dl-done">Téléchargé</span>' + ((g.dl || 0) < GIFT.dl ? `<div class="dl-retry">Vous ne le trouvez pas ? <form method="post" action="/cadeau/${token}/kit"><button class="linkbtn" type="submit">Le télécharger à nouveau</button></form></div>` : '')
+      : `<form method="post" action="/cadeau/${token}/kit"><button class="btn btn-primary" type="submit">Télécharger</button></form>`) +
     '</li></ul>';
   // Le kit est un cadeau sans condition : le livre n'est évoqué qu'en une ligne discrète, en bas de page.
   let offer = '';
@@ -1452,6 +1449,7 @@ async function giftRoute(req, env, ctx, url) {
     `<p class="gift-sign">L’équipe DILAM B’ - Les livres à p’tits prix 📚</p>` +
     kitRow +
     `<p class="dl-warn">Imprimez les fiches ou recopiez-les dans un carnet : une fiche pour chaque livre que vous lisez. Ce lien reste valable jusqu’au ${until}.</p>` +
+    (g.email ? `<details class="dl-help"${errMsg ? ' open' : ''}><summary>Copie envoyée à ${escH(maskEmail(g.email))}. Corriger l’adresse</summary>${emailForm('Enregistrer')}</details>` : '') +
     (done ? '<p class="dl-tip">Votre kit est dans l’application <strong>Fichiers</strong> de votre téléphone, dossier <strong>Téléchargements</strong>.</p>' : '') +
     `<details class="dl-help"><summary>Un problème ?</summary>${help('Bonjour, j’ai besoin d’aide pour mon kit du lecteur stratégique.')}</details>` +
     offer,
