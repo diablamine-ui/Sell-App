@@ -1239,6 +1239,16 @@ async function giftOffer(req, env, url) {
   if (!giftOfferOpen(g)) return json({ ok: false });
   return json({ ok: true, slug: GIFT.ebook, price: GIFT.price, until: frDate(g.expires_at) });
 }
+// Relance WhatsApp envoyée depuis l'admin (1, 2 ou 3).
+async function giftRelance(req, env) {
+  const b = await readJson(req, 512);
+  const id = String(b.id || ''), n = parseInt(b.n, 10);
+  if (!GIFT_RE.test(id) || !(n >= 1 && n <= 3)) return err(400, 'bad_request');
+  const t = now();
+  const r = await env.DB.prepare("UPDATE docs SET data=json_set(data,'$.relance',?1,'$.relance_at',?2), updated_at=?2 WHERE col='gifts' AND id=?3").bind(n, t, id).run();
+  return r.meta.changes === 1 ? json({ ok: true, relance: n, relance_at: t }) : err(404, 'not_found');
+}
+
 async function createGift(req, env, url) {
   const b = await readJson(req, 2048);
   const name = String(b.name || '').replace(/\s+/g, ' ').trim().slice(0, 40);
@@ -1290,8 +1300,8 @@ async function giftRoute(req, env, ctx, url) {
     const ticketFor = async (exp) => exp + '.' + (await hmacHex('SHA-256', (env.DL_SECRET || env.PAYSTACK_SECRET_KEY || 'gift') + ':g', `${token}|${exp}`)).slice(0, 24);
     if (req.method === 'POST') {
       const res = await env.DB.prepare(
-        "UPDATE docs SET data=json_set(data,'$.dl',COALESCE(json_extract(data,'$.dl'),0)+1,'$.dl_at',?1), updated_at=?1 WHERE col='gifts' AND id=?2 AND COALESCE(json_extract(data,'$.dl'),0) < ?3"
-      ).bind(now(), token, GIFT.dl).run();
+        "UPDATE docs SET data=json_set(data,'$.dl',COALESCE(json_extract(data,'$.dl'),0)+1,'$.dl_at',?1,'$.dl_first',COALESCE(json_extract(data,'$.dl_first'),?1),'$.expires_at',CASE WHEN COALESCE(json_extract(data,'$.dl'),0)=0 THEN MAX(json_extract(data,'$.expires_at'),?4) ELSE json_extract(data,'$.expires_at') END), updated_at=?1 WHERE col='gifts' AND id=?2 AND COALESCE(json_extract(data,'$.dl'),0) < ?3"
+      ).bind(now(), token, GIFT.dl, now() + GIFT.days * 86400).run();
       if (res.meta.changes !== 1) {
         return giftHtml('Kit déjà téléchargé', `<h1>Vous avez déjà téléchargé votre kit ${GIFT.dl}&nbsp;fois.</h1><p>Il est sur votre téléphone : ouvrez l’application <strong>Fichiers</strong> (ou <strong>Mes fichiers</strong>), puis le dossier <strong>Téléchargements</strong>.</p><p>Vous ne le trouvez pas ?</p>` + help('Bonjour, je ne retrouve pas mon kit du lecteur stratégique.'));
       }
@@ -2051,6 +2061,7 @@ async function api(req, env, ctx, url) {
     if (p === '/api/admin/ebook-html' && m === 'POST') return uploadHtml(req, env, url);
     if (p === '/api/admin/ebook-html' && m === 'GET') return htmlInfo(env, url);
     if (p === '/api/admin/gift' && m === 'POST') return createGift(req, env, url);
+    if (p === '/api/admin/gift-relance' && m === 'POST') return giftRelance(req, env);
     if (p === '/api/admin/push/key' && m === 'GET') return json({ key: (await vapidKeys(env)).pub, abonnes: await countSubscriptions(env) });
     if (p === '/api/admin/push/subscribe' && m === 'POST') {
       const b = await readJson(req, 4000);
