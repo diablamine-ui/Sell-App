@@ -734,6 +734,16 @@ async function ebookPage(req, env, url) {
   if (isPdfItem(e)) return Response.redirect(productUrl(url.origin, slug, e), 301);
   // Une page déposée en HTML reste servie telle quelle, sauf si un message de vente a été écrit dans l'éditeur.
   if (e.mode === 'html' && !hasBody(e)) return ebookHtmlPage(env, url, slug, e);
+  // Venu du test d'alignement : le haut de page et la première scène parlent de son résultat, et le test n'est plus proposé.
+  const lienTest = url.searchParams.get('lien') || '';
+  if (e.variants && Object.hasOwn(e.variants, lienTest)) {
+    e = { ...e, ...e.variants[lienTest], quiz: undefined };
+    if (e.problem && Array.isArray(e.problem.items)) {
+      const a = e.problem.items.filter((x) => x.key === lienTest), b = e.problem.items.filter((x) => x.key !== lienTest);
+      e.problem = { ...e.problem, ...(e.problem.test || {}), items: [...a.map((x) => ({ ...x, on: true })), ...b] };
+    }
+  } else if (/^test-/.test(url.searchParams.get('depuis') || '')) e = { ...e, quiz: undefined };
+  delete e.variants;
   const seo = e.seo || {};
   const title = seo.title || e.title || "Dilam B'";
   const desc = seo.description || e.subtitle || '';
@@ -1799,6 +1809,7 @@ async function liensFollowUps(env) {
     try { a = scoreLiens(JSON.parse(l.answers || '{}')); } catch {}
     if (!a || await env.DB.prepare("SELECT 1 FROM orders WHERE email=? AND slug='esprit-aligne' AND status='paid' LIMIT 1").bind(l.email).first()) { await avance(4); continue; }
     const links = quizLinks(SITE, l, 'j' + LIENS_JOURS[l.stage]);
+    if (!a.ok) links.book += '&lien=' + a.lien;
     links.test = `${SITE}/alignement?depuis=rappel`;
     links.wa = `https://wa.me/${await waNumberOf(env)}?text=${encodeURIComponent(messageWa(a))}`;
     links.extrait = `${SITE}/public/ebooks/esprit-aligne/extraits/${a.lien}.pdf`;

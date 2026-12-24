@@ -204,7 +204,11 @@
     if (free) h += section('', '<div class="rich">' + window.DilamRich.render(E.body) + '</div>');
 
     // Problème, agitation, solution
-    if (!free && E.problem) h += section('', '<h2>' + fr(E.problem.title) + '</h2>' + paras(E.problem.paragraphs) + mediaFor('problem'));
+    if (!free && E.problem) h += section('', '<h2>' + fr(E.problem.title) + '</h2>' + paras(E.problem.paragraphs) +
+      // Scènes : une carte par situation, celle du résultat du test en premier.
+      ((E.problem.items || []).length ? '<div class="scenes">' + E.problem.items.map(function (t) {
+        return '<div class="scene' + (t.on ? ' on' : '') + '"><h3>' + fr(t.name) + '</h3>' + (t.line ? '<p class="scene-l">' + fr(t.line) + '</p>' : '') + '<p>' + fr(t.text) + '</p></div>';
+      }).join('') + '</div>' : '') + (E.problem.outro ? '<p class="lead-line">' + fr(E.problem.outro) + '</p>' : '') + mediaFor('problem'));
     if (!free && E.agitation) h += section('', '<h2>' + fr(E.agitation.title) + '</h2>' + paras(E.agitation.paragraphs) + mediaFor('agitation'));
     // Pièges cachés (facultatif) : reprend les angles des publicités avant la solution.
     if (!free && E.traps && (E.traps.items || []).length) h += section('', '<h2>' + fr(E.traps.title) + '</h2>' + paras(E.traps.intro ? [E.traps.intro] : []) +
@@ -259,7 +263,7 @@
     // Auteur
     if (!free && E.author) h += section('tint', '<h2>' + fr(E.author.title) + '</h2><div class="author">' +
       (E.author.photo ? '<img src="' + esc(E.author.photo) + '" alt="' + esc(E.author_name || '') + '" loading="lazy">' : '') +
-      '<p>' + fr(E.author.text) + '</p></div>' + mediaFor('author'));
+      '<div class="author-t">' + paras(String(E.author.text || '').split(/\n\s*\n/)) + '</div></div>' + mediaFor('author'));
 
     // Action
     var A = E.action || {};

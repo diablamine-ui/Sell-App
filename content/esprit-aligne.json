@@ -1,16 +1,16 @@
 {
   "slug": "esprit-aligne",
   "active": true,
-  "hidden": true,
+  "hidden": false,
   "title": "Le Pouvoir d'un Esprit Aligné",
   "author_name": "Lamine Diabaté",
-  "headline": "Tu sais ce que tu dois changer. Tu y penses. Tu pries. Tu te le promets chaque lundi.\nPuis tu refais exactement les mêmes choses.\nEt ta vie ressemble encore à celle d'il y a cinq ans.",
-  "card_line": "Tu sais ce que tu dois changer. Puis tu refais exactement les mêmes choses.",
-  "subtitle": "Le pire, c'est cette petite voix qui commence à murmurer : « Peut-être que ce n'est pas fait pour toi. »\n\nCette voix se trompe. Ta volonté et ta foi sont bien là. Ce qui te retient, c'est que ta tête, ton cœur et ton corps ne tirent pas dans la même direction. Et ça, ça se travaille.",
+  "headline": "Tu sais, et tu ne fais pas.\nTu ressens, et tu ne dis rien.\nTu réussis, et ça ne te fait plus rien.",
+  "card_line": "Tu sais, et tu ne fais pas. Tu ressens, et tu ne dis rien.",
+  "subtitle": "Trois vies différentes, une même cause : en toi, un lien s'est coupé entre la tête, le cœur et le corps.\n\nCe livre te montre lequel, ce qui le tient coupé, et comment le renouer.",
   "price": 5000,
   "price_label": "Paiement unique",
   "cta": "Je veux le livre",
-  "cta_final": "Je commence aujourd'hui",
+  "cta_final": "Je commence ce soir",
   "reassure": [
     "Wave, Orange Money, MTN ou carte bancaire",
     "Fichier envoyé par e-mail juste après le paiement",
@@ -19,55 +19,100 @@
   "cover": "/public/ebooks/esprit-aligne/couverture.jpg",
   "extra_covers": [],
   "problem": {
-    "title": "Tu en sais déjà assez.",
-    "paragraphs": [
-      "Tu as lu les livres. Tu as écouté les conférences. Tu sais qu'il faut oser, épargner, te lever plus tôt, t'éloigner de ce qui te tire vers le bas.",
-      "Et pourtant, tu repousses encore la décision importante. Tu retombes dans les habitudes que tu voulais quitter. Tu dis oui alors que tout en toi voulait dire non.",
-      "Ta tête veut une chose, ton cœur en ressent une autre, et ton corps porte la tension de ce désaccord : dans les épaules, dans la gorge, dans le ventre."
-    ]
+    "title": "L'une de ces scènes, c'est la tienne.",
+    "paragraphs": [],
+    "items": [
+      {
+        "key": "frein",
+        "name": "Le frein",
+        "line": "Je sais, mais je ne fais pas.",
+        "text": "Il est vingt et une heures. Le dossier est ouvert, il ne manque qu'une page. Tu te lèves pour un verre d'eau, tu réponds à deux messages, tu ranges une étagère. À vingt-trois heures, tu refermes en te promettant de t'y mettre demain. Voilà des mois que tu te fais cette promesse."
+      },
+      {
+        "key": "masque",
+        "name": "Le masque",
+        "line": "Je ressens, mais je ne dis pas.",
+        "text": "Samedi soir, ton cousin appelle. Il lui faut une somme pour lundi. Ton ventre se noue, et c'est un non. Ta bouche répond : « D'accord, je vais voir. » Il te bénit, tu raccroches, et tu lui en veux d'avoir demandé. À la maison, tu dis que tout va bien."
+      },
+      {
+        "key": "course",
+        "name": "La course",
+        "line": "Je fais, mais je ne ressens plus.",
+        "text": "On te félicite. Tu dis merci, et le soir même tu ouvres ton agenda pour préparer la suite. À table, ton enfant te pose une question. Tu souris, tu réponds à côté. Il ne la repose pas."
+      }
+    ],
+    "outro": "Si l'une d'elles t'a serré un peu plus fort que les autres, tu viens de trouver ton lien coupé.",
+    "test": {
+      "title": "Tu connais cette scène.",
+      "outro": "Un lien coupé finit par tirer sur les deux autres. C'est pour ça que le livre reprend les trois, en commençant par le tien."
+    }
   },
   "agitation": {
-    "title": "Tu te bats sur deux fronts à la fois.",
+    "title": "D'autres paient avec toi.",
     "paragraphs": [
-      "Contre ce qui t'arrive dehors, et contre toi-même dedans. Cette double bataille épuise deux fois plus vite, fait souffrir deux fois plus fort et dure deux fois plus longtemps qu'elle ne le devrait.",
-      "Alors tu forces. Plus d'efforts, plus de résolutions, plus de discipline. Comme un orchestre sans chef où chaque musicien jouerait plus fort pour couvrir les autres. Il n'en sort que du bruit.",
-      "Et pendant ce temps, les années passent."
+      "Tu as mis ça sur le compte de la volonté. Alors tu as ajouté de la discipline, des résolutions, des prières. Et chaque lundi, tout a recommencé au même point.",
+      "Pendant ce temps, quelqu'un attend. Ton enfant, qui a compris qu'il valait mieux ne plus demander. La personne qui partage ta vie, et qui devine à ton silence que ça ne va pas. Et toi, il y a dix ans, qui avais juré que ce serait différent.",
+      "Un lien se coupe sans bruit. Ça devient une habitude, puis tu finis par l'appeler ton caractère : « Je suis comme ça. » Compte les années que cette phrase t'a déjà coûtées."
     ]
   },
   "solution": {
-    "title": "Ce livre te demande une seule chose.",
+    "title": "Un lien coupé se renoue.",
     "paragraphs": [
-      "Remettre d'accord ce que tu penses, ce que tu ressens et ce que tu fais. Quand ces trois centres s'alignent, ta façon de décider, de créer, d'aimer et de recevoir change avec eux.",
-      "La vie devient simple, même si elle reste exigeante. Les épreuves restent ; ce qui disparaît, c'est le deuxième front, la bataille contre toi-même."
+      "Un jour, cette coupure t'a protégé. L'enfant dont on riait quand il se trompait a appris à attendre d'être prêt. Celui qu'on grondait quand il pleurait a appris à ne plus rien montrer. Celui qu'on regardait surtout les jours de bon bulletin a appris à courir. Ce qui protégeait l'enfant enferme maintenant l'adulte.",
+      "Le Pouvoir d'un Esprit Aligné t'aide à reprendre ces liens un par un. Tu comprends ce qui les a coupés, tu repères ce qui les tient coupés aujourd'hui, et tu t'entraînes à l'instant précis où tu bloques d'habitude.",
+      "Les épreuves resteront. Ce qui s'arrête, c'est la deuxième bataille, celle que tu mènes contre toi. Et toute la force qu'elle te prenait te revient."
     ]
   },
   "ladder": {
-    "title": "Le voyage : huit chapitres, huit portes",
+    "title": "Va d'abord au chapitre écrit pour toi",
     "layout": "path",
-    "intro": "Chaque chapitre se termine par un exercice à faire le jour même.",
+    "intro": "Le frein : chapitre 2. Le masque : chapitre 6. La course : chapitre 3. Les autres viennent ensuite, et chacun se termine par un exercice à faire le jour même.",
     "steps": [
-      { "name": "Les trois centres du pouvoir intérieur", "text": "écouter ce que disent ton mental, ton cœur et ton corps. Exercice : l'accord intérieur." },
-      { "name": "Les forces invisibles du désalignement", "text": "voir les croyances héritées qui freinent au moment d'avancer. Exercice : l'inventaire des ombres." },
-      { "name": "L'art de la présence consciente", "text": "être vraiment là, dans ce que tu fais et avec ceux que tu aimes. Exercice : cinq minutes de vraie présence." },
-      { "name": "La foi, la vibration et la manifestation", "text": "agir depuis la certitude plutôt que depuis la peur. Exercice : la foi vibratoire." },
-      { "name": "L'esprit aligné et la richesse", "text": "regarder l'argent comme un miroir et oser annoncer ta valeur. Exercice : le miroir financier." },
-      { "name": "L'esprit aligné et les relations", "text": "ce que tes relations révèlent de toi, et le pardon qui libère. Exercices : le miroir honnête et le premier vrai non." },
-      { "name": "L'esprit aligné et la mission de vie", "text": "laisser ta mission se révéler dans l'action. Exercice : le dialogue avec ton âme." },
-      { "name": "L'expansion : vivre dans le flux", "text": "lâcher le contrôle sans renoncer à agir. Exercice : la journée du flux." }
+      {
+        "name": "Les trois centres du pouvoir intérieur",
+        "text": "Trouver lequel de tes trois liens est coupé, et ce qui l'a coupé. Exercice : l'accord intérieur."
+      },
+      {
+        "name": "Les forces invisibles du désalignement",
+        "text": "Pour le frein. Voir ce qui te retient au moment d'avancer, et déjouer le soulagement qui te fait repousser. Exercice : l'inventaire des ombres."
+      },
+      {
+        "name": "L'art de la présence consciente",
+        "text": "Pour la course. Comprendre devant quoi tu cours, et revenir auprès de ceux que tu aimes. Exercice : cinq minutes de vraie présence."
+      },
+      {
+        "name": "La foi, la vibration et la manifestation",
+        "text": "Agir depuis la certitude plutôt que depuis la peur. Exercice : la foi vibratoire."
+      },
+      {
+        "name": "L'esprit aligné et la richesse",
+        "text": "Regarder l'argent comme un miroir, et oser annoncer ta valeur. Exercice : le miroir financier."
+      },
+      {
+        "name": "L'esprit aligné et les relations",
+        "text": "Pour le masque. Dire un vrai non, aimer sans te perdre, pardonner sans t'obliger à rester. Exercices : le miroir honnête et le premier vrai non."
+      },
+      {
+        "name": "L'esprit aligné et la mission de vie",
+        "text": "Laisser ta mission se révéler dans l'action. Exercice : le dialogue avec ton âme."
+      },
+      {
+        "name": "L'expansion : vivre dans le flux",
+        "text": "Lâcher le contrôle sans renoncer à agir. Exercice : la journée du flux."
+      }
     ]
   },
   "skills": {
-    "title": "Ce que tu vas savoir faire",
+    "title": "Ce qui va changer dans tes journées",
     "items": [
-      "Faire le point en cinq minutes, chaque matin, sur ce que disent ta tête, ton cœur et ton corps",
-      "Repérer la croyance héritée qui freine précisément là où tu veux avancer",
-      "Savoir, devant un blocage, si tu es désaligné, simplement épuisé ou face à un vrai danger",
-      "Sentir la tension dans ton corps avant qu'elle décide à ta place",
-      "Être vraiment présent avec les tiens, au lieu d'être là sans y être",
+      "Passer à l'acte à la seconde où tu remettais à demain, avec une phrase préparée d'avance",
+      "Dire « cette fois, je ne peux pas » sans te justifier pendant dix minutes",
+      "Sentir la différence entre donner par amour et acheter la paix",
+      "T'asseoir dix minutes sans rien produire, et sans culpabiliser",
+      "Écouter ceux que tu aimes jusqu'au bout de leur phrase",
       "Annoncer ton prix ou ta valeur sans t'excuser",
-      "Te servir de ce qui t'irrite chez les autres pour voir ce qui doit guérir en toi",
-      "Trouver la direction de ta mission avec trois questions, et faire le premier pas cette semaine",
-      "Revenir à ton centre quand tu t'en es écarté, sans te condamner d'être parti"
+      "Savoir, devant un blocage, si c'est un lien coupé, de l'épuisement ou un vrai danger",
+      "Te relever le jour où tu retombes, sans te condamner"
     ]
   },
   "files": {
@@ -76,12 +121,12 @@
       {
         "name": "Le Pouvoir d'un Esprit Aligné",
         "pages": 95,
-        "content": "Huit chapitres, chacun suivi d'un exercice à faire le jour même, et une pratique pour continuer après la lecture : chaque matin, chaque semaine, chaque mois.",
+        "content": "Huit chapitres, neuf exercices à faire le jour même, et une pratique pour continuer après la lecture : chaque matin, chaque semaine, chaque mois.",
         "cover": "/public/ebooks/esprit-aligne/couverture.jpg",
         "previews": [
-          "/public/ebooks/esprit-aligne/apercus/v86_11.jpg",
-          "/public/ebooks/esprit-aligne/apercus/v86_19.jpg",
-          "/public/ebooks/esprit-aligne/apercus/v86_27.jpg"
+          "/public/ebooks/esprit-aligne/apercus/v95_17.jpg",
+          "/public/ebooks/esprit-aligne/apercus/v95_61.jpg",
+          "/public/ebooks/esprit-aligne/apercus/v95_69.jpg"
         ]
       }
     ]
@@ -90,9 +135,9 @@
     "title": "Pour qui",
     "yes_title": "C'est pour toi si :",
     "yes": [
-      "Tu travailles dur et tu as le sentiment de tourner en rond.",
-      "Tu sais ce que tu dois faire, mais quelque chose en toi freine au moment d'agir.",
-      "Tu cherches une paix qui tienne, pas un élan qui retombe en trois jours."
+      "Tu sais ce que tu dois faire, et quelque chose te retient au moment d'agir.",
+      "Tu portes tout pour les autres, et personne ne demande comment tu vas.",
+      "Tu as réussi des choses, et elles ne te font plus rien."
     ],
     "no_title": "Ce n'est pas pour toi si :",
     "no": [
@@ -102,27 +147,40 @@
     ]
   },
   "author": {
-    "title": "Qui est derrière ce livre",
-    "text": "J'ai écrit ce livre pour partager une expérience : celle d'un homme qui a connu le tumulte intérieur, les doutes, les masques, et cette quête incessante d'un sens. Pendant des mois, j'ai refusé d'augmenter le prix de mes livres par peur d'être mal vu. J'ai été là sans être là pour les miens. J'ai porté des rancunes qui ne blessaient que moi. Ce livre raconte ce chemin, avec ses détours. Je suis entrepreneur et auteur, et je travaille depuis neuf ans dans l'industrie pharmaceutique, sur le terrain.",
+    "title": "Qui te parle",
+    "text": "J'ai connu les trois.\n\nLe frein : quand les commandes de mes livres dépassaient ce que je pouvais gérer seul, je me trouvais une urgence ailleurs. Le masque : quand un proche me disait « fais-moi un prix, on se connaît », je cédais, et j'appelais ça de la générosité.\n\nLa course : un dimanche, à table, mon fils m'a posé une question que je n'ai pas entendue. Il a baissé la tête, et il ne m'a plus parlé de la soirée.\n\nCe livre raconte ce chemin, avec ses détours. Je suis entrepreneur et auteur, et je travaille depuis neuf ans dans l'industrie pharmaceutique, sur le terrain.",
     "photo": "/public/ebooks/personal-branding/lamine.jpg"
   },
   "action": {
-    "title": "Commence aujourd'hui.",
+    "title": "Demain ressemblera à aujourd'hui, sauf si tu changes une chose ce soir.",
     "price_line": "Le Pouvoir d'un Esprit Aligné : 5 000 FCFA, paiement unique.",
     "items": [
-      "Le livre complet, 95 pages",
-      "Neuf exercices pratiques, au moins un par chapitre",
-      "Une pratique simple pour continuer après la lecture, cinq minutes chaque matin"
+      "Le livre complet, 95 pages, à garder sur ton téléphone",
+      "Neuf exercices à faire le jour même",
+      "Ton chapitre de départ, selon ton lien coupé",
+      "Une pratique de cinq minutes chaque matin, pour continuer après la lecture"
     ],
-    "value": "Un livre papier de ma boutique coûte souvent plus de 8 000 F. Celui-ci t'accompagne chaque matin, aussi longtemps que tu en as besoin.",
+    "value": "Un livre papier de ma boutique coûte souvent plus de 8 000 F. Celui-ci coûte 5 000 F, et tu peux en lire la première page dans quelques minutes.",
     "payment": "Wave, Orange Money, MTN ou carte Visa et Mastercard.",
     "delivery": "Dès que ton paiement est confirmé, tu reçois par e-mail un lien de téléchargement personnel, valable 24 heures. Enregistre ton fichier dès que tu le reçois."
   },
-  "final": "Tout ce que tu cherches est déjà en toi. Le chemin vers ton centre commence par cinq minutes, demain matin.",
+  "final": "Tu as passé des années à te battre contre toi. Donne-toi une soirée pour commencer à faire la paix.",
   "faq": [
     {
+      "q": "J'ai déjà lu des livres, et rien n'a changé. Pourquoi celui-ci ?",
+      "a": "Parce que lire ne suffit pas, et que ce livre te le dit dès l'introduction. Il te demande d'agir tout de suite : une phrase à préparer pour le moment où tu bloques, un vrai non à dire dans la semaine, cinq minutes chaque matin. Et il te dit quoi faire le jour où tu retombes, parce que ce jour arrivera."
+    },
+    {
+      "q": "Je ne sais pas quel lien est coupé chez moi.",
+      "a": "Le chapitre 1 te le montre en trois scènes. Tu peux aussi faire le test gratuit sur dilamboutique.com/alignement : 15 questions, 3 minutes."
+    },
+    {
+      "q": "Je peux le lire sur mon téléphone ?",
+      "a": "Oui. C'est un PDF au format d'une page de livre. Il s'ouvre sur un téléphone, une tablette ou un ordinateur, même sans connexion une fois enregistré."
+    },
+    {
       "q": "Qu'est-ce que je reçois ?",
-      "a": "Un PDF de 95 pages : huit chapitres, chacun suivi d'un exercice pratique, et une pratique quotidienne pour continuer après la lecture."
+      "a": "Un PDF de 95 pages : huit chapitres, neuf exercices pratiques, et une pratique quotidienne pour continuer après la lecture."
     },
     {
       "q": "Comment je reçois le livre ?",
@@ -157,17 +215,27 @@
   ],
   "seo": {
     "title": "Le Pouvoir d'un Esprit Aligné | Lamine Diabaté",
-    "description": "Huit chapitres et neuf exercices pour remettre d'accord ce que tu penses, ce que tu ressens et ce que tu fais. 95 pages, 5 000 FCFA, envoi immédiat par e-mail."
+    "description": "Tu sais, et tu ne fais pas. Tu ressens, et tu ne dis rien. Tu réussis, et ça ne te fait plus rien. Le livre pour renouer ta tête, ton cœur et ton corps. 95 pages, 5 000 FCFA."
   },
   "whatsapp_buy": "Bonjour, je veux acheter « Le Pouvoir d'un Esprit Aligné » (5 000 FCFA).",
-  "media": [
-    {
-      "type": "image",
-      "src": "/public/ebooks/esprit-aligne/quatrieme.jpg",
-      "w": 1000,
-      "h": 1415,
-      "slot": "solution",
-      "caption": "La quatrième de couverture."
+  "media": [],
+  "variants": {
+    "frein": {
+      "headline": "Demain, tu vas encore repousser.\nEt tu connais déjà l'excuse.",
+      "subtitle": "Tu as essayé la volonté, les listes, les lundis. Le frein est ailleurs, et personne ne t'a montré où.\n\nCommence par le chapitre 2 : il te montre ce qui te retient, et quoi faire à la seconde où tu remets à demain."
+    },
+    "masque": {
+      "headline": "On aime la personne que tu montres.\nQui connaît celle que tu caches ?",
+      "subtitle": "Tu donnes, tu souris, tu dis que ça va. Et plus on t'apprécie pour ça, plus la solitude grandit.\n\nCommence par le chapitre 6 : il t'apprend à dire ton premier vrai non, avec des mots qui respectent ceux que tu aimes."
+    },
+    "course": {
+      "headline": "Tu as eu ce que tu voulais.\nLa joie a duré une soirée.",
+      "subtitle": "Depuis, tu cours après la suite. Ta vie avance, et tu la regardes passer.\n\nCommence par le chapitre 3 : il te montre ce que tu fuis en courant, et comment revenir auprès des tiens."
     }
-  ]
+  },
+  "quiz": {
+    "url": "/alignement?depuis=page-livre",
+    "label": "Quel lien est coupé chez toi ? Fais le test gratuit",
+    "note": "15 questions, 3 minutes, résultat immédiat"
+  }
 }

@@ -97,7 +97,7 @@
         '<div><p class="al-book-t">Le Pouvoir d’un Esprit Aligné</p><p class="al-book-m">Le livre d’où vient ce test. 8 chapitres, 9 exercices.</p></div></div>' +
         '<p class="al-plan-sub">Pour toi, commence par ces chapitres&nbsp;:</p><ol class="al-plan">' +
         v.plan.map(function (x) { return '<li><strong>' + esc(x.ch) + ', ' + esc(x.titre) + '</strong><span>' + esc(x.t) + '</span></li>'; }).join('') + '</ol>' +
-        '<a class="btn btn-primary" href="/ebook/esprit-aligne?depuis=test-resultat">Découvrir le livre</a></div>' +
+        '<a class="btn btn-primary" href="/ebook/esprit-aligne?depuis=test-resultat' + (v.cle ? '&amp;lien=' + esc(v.cle) : '') + '">Découvrir le livre</a></div>' +
       '<div class="al-after"><a class="btn btn-secondary" href="' + esc(share) + '" target="_blank" rel="noopener">Envoyer le test à un proche</a><button class="al-back" type="button" id="again">Refaire le test</button></div>';
     show('stResult');
     $('again').addEventListener('click', function () { answers = {}; pos = 0; show('stIntro'); });
