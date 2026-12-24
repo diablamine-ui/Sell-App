@@ -14,11 +14,9 @@
 .li-deux p:first-child { margin-top: 0; }
 .li-deux strong { display: block; font-size: 14.5px; }
 .al-col > p.li-cause { font-size: 18px !important; }
-.li-geste { margin-top: 28px; padding: 22px 18px; background: var(--nuit); border-radius: 18px; }
-.li-geste h2 { color: var(--ivoire); font-size: 23px; }
-.li-geste p { margin-top: 10px; font-size: 17px; line-height: 1.6; color: rgba(242,236,225,.92); }
-.li-livre { margin-top: 26px !important; font-size: 16px !important; }
-.li-livre a { color: inherit; font-weight: 600; }
+.li-geste { margin-top: 28px; padding: 22px 18px; background: #fff; border-radius: 18px; border: 2px solid var(--nuit); }
+.li-geste h2 { font-size: 23px; }
+.li-geste p { margin-top: 10px; font-size: 17px; line-height: 1.6; color: var(--nuit); }
 .li-nb { white-space: nowrap; }
 .al-col > p.li-espoir { font-family: var(--serif); font-size: 21px !important; line-height: 1.4 !important; text-align: center; text-wrap: balance; margin-top: 28px !important; color: var(--nuit) !important; }
 .li-espoir + .li-geste { margin-top: 16px; }

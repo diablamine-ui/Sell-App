@@ -93,7 +93,11 @@
       p(v.lien) + deux + p(v.cause, 'li-cause') + p(v.origine) + p(v.duree) + p(v.second) + p(v.espoir, 'li-espoir') +
       (v.geste ? '<div class="li-geste"><h2>Ton geste pour ce soir</h2>' + p(v.geste) + '</div>' : '') +
       p(v.prudence, 'al-note') +
-      '<p class="li-livre">Ce test vient d’un livre&nbsp;: <a href="/ebook/esprit-aligne?depuis=test-resultat">Le Pouvoir d’un Esprit Aligné</a>.</p>' +
+      '<div class="al-book"><div class="al-book-h"><img src="/public/ebooks/esprit-aligne/couverture.jpg" alt="Couverture du livre Le Pouvoir d’un Esprit Aligné" width="96" height="136">' +
+        '<div><p class="al-book-t">Le Pouvoir d’un Esprit Aligné</p><p class="al-book-m">Le livre d’où vient ce test. 8 chapitres, 9 exercices.</p></div></div>' +
+        '<p class="al-plan-sub">Pour toi, commence par ces chapitres&nbsp;:</p><ol class="al-plan">' +
+        v.plan.map(function (x) { return '<li><strong>' + esc(x.ch) + ', ' + esc(x.titre) + '</strong><span>' + esc(x.t) + '</span></li>'; }).join('') + '</ol>' +
+        '<a class="btn btn-primary" href="/ebook/esprit-aligne?depuis=test-resultat">Découvrir le livre</a></div>' +
       '<div class="al-after"><a class="btn btn-secondary" href="' + esc(share) + '" target="_blank" rel="noopener">Envoyer le test à un proche</a><button class="al-back" type="button" id="again">Refaire le test</button></div>';
     show('stResult');
     $('again').addEventListener('click', function () { answers = {}; pos = 0; show('stIntro'); });

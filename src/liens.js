@@ -1,7 +1,7 @@
 // Test d'alignement « trois liens » : questions, calcul du résultat, textes affichés et e-mails.
 // Un résultat = un lien coupé (frein, masque, course) + ce qui le tient coupé (peur, heritage, regard).
-// Textes relus par Lamine ; ils suivent l'édition de 95 pages du livre. frTypo() pose la typographie.
-import { EXERCISES, frTypo } from './alignement.js';
+// Les textes suivent l'édition de 95 pages du livre. frTypo() pose la typographie.
+import { EXERCISES, frTypo, CHAPTERS } from './alignement.js';
 
 export const LIENS = {
   frein: { nom: 'Le frein', va: 'de la tête au corps', phrase: 'Je sais, mais je ne fais pas.', ch: 2, ex: 'ombres' },
@@ -112,13 +112,22 @@ function fortes(r) {
     .sort((x, y) => r.rep[y.id] - r.rep[x.id])
     .slice(0, 2).map((q) => ({ t: q.t, f: ECHELLE[r.rep[q.id]] }));
 }
+// Les chapitres du livre à lire d'abord, selon le lien coupé.
+const PLAN = {
+  frein: [[2, "Ce qui retient ton corps au moment d'agir, et comment le rassurer."], [4, 'Faire tenir ensemble ce que tu dis vouloir et ce que tu fais.'], [5, 'Le seuil où tu recules, toujours au même endroit.']],
+  masque: [[6, 'Dire non sans te justifier.'], [5, "Annoncer ton prix sans t'excuser."], [2, 'La vieille peur qui parle à ta place.']],
+  course: [[3, 'Revenir là où tu es, avec ceux que tu aimes.'], [5, 'Recevoir ce que tu as obtenu avant de courir après la suite.'], [7, 'Vérifier que cette course est bien la tienne.']],
+  ok: [[7, 'Mettre cet accord au service de quelque chose de plus grand que toi.'], [8, 'Tenir dans la durée.']],
+};
+const plan = (k) => PLAN[k].map(([n, t]) => ({ ch: 'Chapitre ' + n, titre: frTypo(CHAPTERS[n]), t: frTypo(t) }));
+
 export function vueLiens(r) {
   const f = (s) => frTypo(s);
-  if (r.ok) return { ok: true, titre: 'tes trois liens tiennent', lien: f(TIENNENT), fortes: [], prudence: f(PRUDENCE) };
+  if (r.ok) return { ok: true, titre: 'tes trois liens tiennent', lien: f(TIENNENT), fortes: [], plan: plan('ok'), prudence: f(PRUDENCE) };
   const L = LIENS[r.lien], T = TXT[r.lien];
   return {
     ok: false, cle: r.lien, nom: L.nom, titre: f(`chez toi, le lien coupé va ${L.va}`), phrase: f(L.phrase), lien: f(T.lien),
-    fortes: fortes(r).map((x) => ({ t: f(x.t), f: x.f })), cause: f(T[r.cause]), origine: f(ORIGINE[r.origine]), duree: f(DUREE[r.duree]), second: f(deuxieme(r)), espoir: f(ESPOIR), geste: f(T.geste), prudence: f(PRUDENCE),
+    fortes: fortes(r).map((x) => ({ t: f(x.t), f: x.f })), cause: f(T[r.cause]), origine: f(ORIGINE[r.origine]), duree: f(DUREE[r.duree]), second: f(deuxieme(r)), espoir: f(ESPOIR), geste: f(T.geste), plan: plan(r.lien), prudence: f(PRUDENCE),
   };
 }
 
