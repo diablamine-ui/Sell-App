@@ -1,0 +1,22 @@
+/* Test « trois liens » : le triangle tête, cœur, corps et la page de résultat. */
+.li-tri { max-width: 300px; margin: 26px auto 6px; }
+.li-tri svg { display: block; width: 100%; height: auto; overflow: visible; }
+.li-tri .lk { fill: none; stroke: var(--nuit); stroke-width: 3; }
+.li-tri .cut { stroke: #A4161A; stroke-dasharray: 9 12; animation: liCut 2.4s ease-in-out 3; }
+.li-tri circle { fill: var(--ivoire); stroke: var(--nuit); stroke-width: 2; }
+.li-tri text { text-anchor: middle; font-family: var(--serif); font-size: 18px; fill: var(--nuit); }
+@keyframes liCut { 50% { stroke-dashoffset: 21; opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .li-tri .cut { animation: none; } }
+.al-col > p.li-nom { font-family: var(--serif); font-size: clamp(38px, 11vw, 54px); line-height: 1.05; margin-top: 4px !important; text-align: center; color: #A4161A !important; }
+.al-col > p.li-phrase { text-wrap: balance; text-align: center; font-family: var(--serif); font-size: 20px !important; line-height: 1.4 !important; margin-top: 10px !important; color: var(--nuit) !important; }
+.li-deux { margin-top: 28px; padding: 20px 18px; background: #fff; border-radius: 18px; }
+.li-deux p { font-size: 17px; line-height: 1.55; margin-top: 12px; }
+.li-deux p:first-child { margin-top: 0; }
+.li-deux strong { display: block; font-size: 14.5px; }
+.al-col > p.li-cause { font-size: 18px !important; }
+.li-geste { margin-top: 28px; padding: 22px 18px; background: var(--nuit); border-radius: 18px; }
+.li-geste h2 { color: var(--ivoire); font-size: 23px; }
+.li-geste p { margin-top: 10px; font-size: 17px; line-height: 1.6; color: rgba(242,236,225,.92); }
+.li-livre { margin-top: 26px !important; font-size: 16px !important; }
+.li-livre a { color: inherit; font-weight: 600; }
+.li-nb { white-space: nowrap; }

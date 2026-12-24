@@ -61,7 +61,10 @@
   }
 
   // Test d'alignement : inscrits, profils, et qui a acheté le livre ensuite.
-  var PROFIL = { mental: 'Mental', coeur: 'Cœur', corps: 'Corps', mixte: 'Mixte', aligne: 'Aligné' };
+  var PROFIL = { mental: 'Mental', coeur: 'Cœur', corps: 'Corps', mixte: 'Mixte', aligne: 'Aligné', 'liens-ok': 'Trois liens tiennent',
+    'frein-peur': 'Le frein (peur)', 'frein-heritage': 'Le frein (héritage)', 'frein-regard': 'Le frein (regard)',
+    'masque-peur': 'Le masque (peur)', 'masque-heritage': 'Le masque (héritage)', 'masque-regard': 'Le masque (regard)',
+    'course-peur': 'La course (peur)', 'course-heritage': 'La course (héritage)', 'course-regard': 'La course (regard)' };
   var ETAPE = ['Résultat envoyé', 'E-mail 2 envoyé', 'Série terminée'];
   function leadsCard(leads) {
     var counts = {}, bought = 0;

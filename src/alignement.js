@@ -132,8 +132,9 @@ export const EXERCISES = {
       ["l", "Complète cette phrase : « Dans ma famille, on m'a appris que pour réussir, il fallait… » Puis demande-toi : est-ce que je choisis vraiment de croire ça aujourd'hui, ou est-ce que je l'ai hérité sans jamais l'examiner ?"],
       ["l", "Pense à un projet, une ambition, un désir que tu repousses depuis longtemps. Qu'est-ce qui se passerait de si terrible si tu allais jusqu'au bout ? Nomme la peur précisément."],
       ["l", "Quand as-tu ri aux éclats pour la dernière fois, d'un vrai rire ? Quand as-tu chanté, dansé, couru, ou fait quelque chose uniquement parce que ça te faisait du bien ? Si tu dois chercher longtemps, c'est un signal."],
-      ["l", "Choisis la croyance ou la peur qui t'a le plus frappé. Cette semaine, pose un seul petit acte qui la contredit : annoncer ton prix sans t'excuser, dire non une fois, envoyer le message que tu repousses. Note ensuite ce qui s'est passé, et compare avec ce que ta peur avait prédit."],
-      ["p", "Pour les trois premières questions, contente-toi de nommer ce que tu trouves : ce que tu peux nommer, tu peux le traverser. Avec la quatrième, chaque démenti de ta peur creuse un peu plus le nouveau chemin."],
+      ["l", "Choisis la croyance ou la peur qui t'a le plus frappé, puis un seul petit acte qui la contredit, à poser cette semaine : annoncer ton prix sans t'excuser, rendre le dossier, envoyer le message que tu repousses. Avant d'agir, écris ce que ta peur prédit. Après, écris ce qui s'est vraiment passé. Compare les deux."],
+      ["l", "Prépare le moment où tu vas bloquer. Écris une phrase qui commence par « Si » et qui se termine par un geste précis, puis lis-la à voix haute chaque matin jusqu'au jour venu. Par exemple : « Si j'ai envie de remettre cet appel à demain, alors je compose le numéro avant de m'asseoir. »"],
+      ["p", "Pour les trois premières questions, contente-toi de nommer ce que tu trouves : ce que tu peux nommer, tu peux le traverser. Avec les deux dernières, chaque démenti de ta peur creuse un peu plus le nouveau chemin."],
     ],
   },
   presence: {
@@ -154,6 +155,21 @@ export const EXERCISES = {
       ["p", "Laisse la réponse venir d'elle-même. Une part de toi la connaît depuis longtemps ; c'est le silence qui te manquait pour l'entendre."],
       ["p", "Puis ouvre les yeux et fais cette chose aujourd'hui."],
       ["p", "C'est dans l'acte qui suit que la présence se prouve : dans la façon dont tu portes ce calme dans ton premier geste, ta première conversation, ta première décision."],
+    ],
+  },
+  non: {
+    title: "Le premier vrai non",
+    chapter: "Chapitre 6",
+    blocks: [
+      ["p", "Garde les conversations difficiles pour plus tard : on s'entraîne avec des poids légers. Et si refuser quelque chose à quelqu'un te met en danger, cherche d'abord un abri et une personne de confiance."],
+      ["p", "Il te faut une semaine, un carnet et une demande sans grand enjeu."],
+      ["l", "**Choisis la demande.** Dans les jours qui viennent, on va te demander un service, un peu de ton temps, une sortie dont tu n'as pas envie. Repère la première demande à laquelle tu allais répondre oui par réflexe."],
+      ["l", "**Prépare ta phrase.** Courte, chaleureuse, sans longue explication : « Merci d'avoir pensé à moi. Cette fois, je ne peux pas. » Plus tu te justifies, plus tu ouvres la négociation."],
+      ["l", "**Note la prédiction.** Que dit ta peur ? « Il va se fâcher. » « Elle ne m'appellera plus. » Écris-le, avec une note de zéro à dix pour dire à quel point tu y crois."],
+      ["l", "**Dis ta phrase, puis tais-toi.** Le silence qui suit va te sembler long. Respire et laisse-le passer, sans ajouter : « Mais bon, si vraiment tu insistes… »"],
+      ["l", "**Reviens à ton carnet le lendemain.** Que s'est-il passé ? Compare avec la prédiction. Note aussi ce que ton corps a senti dans l'heure qui a suivi : de la culpabilité sans doute et, en dessous, un peu d'air."],
+      ["p", "La culpabilité des premiers jours est normale : le masque tire encore sur ses élastiques. Elle s'use à chaque essai. La semaine suivante, choisis une demande un peu plus lourde."],
+      ["q", "« Chaque vrai non rend sa valeur à tous tes oui. »"],
     ],
   },
   miroir: {

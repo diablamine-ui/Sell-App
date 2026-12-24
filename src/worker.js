@@ -11,6 +11,7 @@
 import { indexPdf, stampTail } from './watermark.js';
 import { QUESTIONS, SCALE, scoreAnswers, profileView, frTypo, mailJ0, mailJ2, mailJ5, BOOK_URL } from './alignement.js';
 import { vapidKeys, saveSubscription, removeSubscription, countSubscriptions, pushAll } from './push.js';
+import { questionsLiens, scoreLiens, vueLiens, mailResultat, mailLiens, messageWa, LIENS, LIENS_JOURS } from './liens.js';
 import { PG_SLUG, PG_BOOK, PG_MAILS, PG_DAYS, PIEGES, scorePiege, piegeView, piegeQuestions } from './piege.js';
 
 const PIXEL_DEFAULT = '1671688320192246';
@@ -1143,7 +1144,11 @@ async function download(req, env, ctx, url) {
     const src = items[i].src && /^[a-z0-9-]{1,80}$/.test(items[i].src.slug || '') ? items[i].src : null;
     const fSlug = src ? src.slug : pdfSlug, fi = src ? (parseInt(src.i, 10) || 0) : i;
     let file = await env.FILES.getWithMetadata(`pdf/${fSlug}/${fi}.pdf`, { type: 'arrayBuffer' });
-    if (!file.value) file = await unsealPdf(env, fSlug, fi);
+    const scelle = await env.DB.prepare("SELECT updated_at FROM docs WHERE col='sealed' AND id=?").bind(`${fSlug}/${fi}`).first();
+    if (!file.value || (scelle && scelle.updated_at > ((file.metadata && file.metadata.at) || 0))) {
+      const neuf = await unsealPdf(env, fSlug, fi);
+      if (neuf.value) file = neuf;
+    }
     if (!file.value) {
       await release();
       return dlPage('Fichier indisponible', '<h1>Ce fichier n’est pas disponible pour le moment.</h1>' + help);
@@ -1691,6 +1696,7 @@ async function quizSubmit(req, env, ctx, url) {
   const wa = String(b.whatsapp || '').replace(/[^\d+]/g, '').slice(0, 16);
   if (!prenom) return err(400, 'prenom');
   if (!EMAIL_RE.test(email) || email.length > 160) return err(400, 'email');
+  if (b.v === 2) return liensSubmit(req, env, ctx, url, b, { prenom, email, wa, ip });
   const answers = b.answers && typeof b.answers === 'object' ? b.answers : {};
   const r = scoreAnswers(answers);
   if (!r) return err(400, 'answers');
@@ -1728,6 +1734,83 @@ async function quizSubmit(req, env, ctx, url) {
   return json({ ok: true, scores: r.scores, max: r.max, view: viewForClient(view) });
 }
 
+// ───────── test « trois liens » ─────────
+// Étapes comptées par jour et par source : vue, début, fin des questions, inscription.
+async function compteTest(env, etape, src) {
+  await env.DB.prepare('INSERT INTO hits(day,slug,src,type,n) VALUES(?,?,?,?,1) ON CONFLICT(day,slug,src,type) DO UPDATE SET n=n+1')
+    .bind(dayOf(now()), 'test-alignement', src || 'Accès direct', etape).run();
+}
+async function etapeTest(req, env) {
+  if (/bot|crawl|spider|preview|facebookexternalhit|headless/i.test(req.headers.get('User-Agent') || '')) return json({ ok: true });
+  const b = await readJson(req, 512);
+  if (!['test-vue', 'test-debut', 'test-fin'].includes(b.etape)) return err(400, 'etape');
+  if (!(await rateOk(env, 'etape:' + clientIp(req), 1500, 3600))) return json({ ok: false }, 429);
+  const src = String(b.src || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 40);
+  if (src !== 'essai') await compteTest(env, b.etape, src);
+  return json({ ok: true });
+}
+async function liensSubmit(req, env, ctx, url, b, p) {
+  const r = scoreLiens(b.answers);
+  if (!r) return err(400, 'answers');
+  const source = String(b.source || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 40), essai = source === 'essai';
+  const t = now();
+  const old = await env.DB.prepare('SELECT id, token, profile FROM leads WHERE email=?').bind(p.email).first();
+  const token = old ? old.token : randHex(16);
+  const ans = JSON.stringify(r.rep), sc = JSON.stringify(r.scores);
+  if (old) {
+    // Refaire le test met le résultat à jour. La série repart seulement si la personne venait de l'ancien test, ou pour un essai.
+    const relance = essai || !old.profile.includes('-');
+    await env.DB.prepare('UPDATE leads SET prenom=?, whatsapp=?, answers=?, scores=?, profile=?, updated_at=?' + (relance ? ', stage=0, created_at=?' : '') + ' WHERE id=?')
+      .bind(...[p.prenom, p.wa, ans, sc, r.profile, t], ...(relance ? [t] : []), old.id).run();
+  } else {
+    await env.DB.prepare('INSERT INTO leads (created_at, updated_at, prenom, email, whatsapp, answers, scores, profile, source, token, stage, unsub) VALUES (?,?,?,?,?,?,?,?,?,?,0,0)')
+      .bind(t, t, p.prenom, p.email, p.wa, ans, sc, r.profile, source, token).run();
+  }
+  const lead = { prenom: p.prenom, email: p.email, token };
+  const links = quizLinks(url.origin, lead, 'j0');
+  const m = mailResultat(lead, r, links);
+  ctx.waitUntil(sendMail(env, p.email, m.subject, m.text, MAIL_LAMINE, unsubHeaders(links)).catch(() => {}));
+  if (!essai) {
+    ctx.waitUntil(compteTest(env, 'test-inscrit', source).catch(() => {}));
+    if (env.ADMIN_EMAIL && !old) {
+      ctx.waitUntil(sendMail(env, env.ADMIN_EMAIL, `Nouveau test d'alignement : ${p.prenom}`,
+        `${p.prenom} (${p.email}${p.wa ? ', WhatsApp ' + p.wa : ''})\nRésultat : ${r.ok ? 'les trois liens tiennent' : LIENS[r.lien].nom + ', cause : ' + r.cause}${source ? '\nVenu de : ' + source : ''}`).catch(() => {}));
+    }
+    if (env.META_CAPI_TOKEN) {
+      const ud = { em: [await sha256hex(p.email)], client_ip_address: p.ip, client_user_agent: req.headers.get('User-Agent') || '' };
+      if (typeof b.fbp === 'string' && b.fbp.length < 200) ud.fbp = b.fbp;
+      if (typeof b.fbc === 'string' && b.fbc.length < 400) ud.fbc = b.fbc;
+      ctx.waitUntil(sendToMeta(env, [{
+        event_name: 'Lead', event_time: t, event_id: String(b.event_id || 'lead_' + token).slice(0, 100), action_source: 'website',
+        event_source_url: `${url.origin}/alignement`, user_data: ud, custom_data: { content_name: 'Test d\'alignement' },
+      }]).catch(() => {}));
+    }
+  }
+  return json({ ok: true, view: vueLiens(r) });
+}
+// Chaque jour à 18 h : le message suivant de chaque personne (J+1, J+3, J+5, J+8), jamais deux le même jour. Arrêt après un achat.
+async function liensFollowUps(env) {
+  const t = now(), jour = (x) => Math.floor(x / 86400);
+  const due = await env.DB.prepare("SELECT * FROM leads WHERE unsub=0 AND profile LIKE '%-%' AND stage < 4 ORDER BY created_at LIMIT 200").all();
+  for (const l of due.results || []) {
+    if (jour(t) - jour(l.created_at) < LIENS_JOURS[l.stage]) continue;
+    const avance = (n) => env.DB.prepare('UPDATE leads SET stage=? WHERE id=?').bind(n, l.id).run();
+    let a = null;
+    try { a = scoreLiens(JSON.parse(l.answers || '{}')); } catch {}
+    if (!a || await env.DB.prepare("SELECT 1 FROM orders WHERE email=? AND slug='esprit-aligne' AND status='paid' LIMIT 1").bind(l.email).first()) { await avance(4); continue; }
+    const links = quizLinks(SITE, l, 'j' + LIENS_JOURS[l.stage]);
+    links.test = `${SITE}/alignement?depuis=rappel`;
+    links.wa = `https://wa.me/${await waNumberOf(env)}?text=${encodeURIComponent(messageWa(a))}`;
+    links.extrait = `${SITE}/public/ebooks/esprit-aligne/extraits/${a.lien}.pdf`;
+    if (l.stage === 1 && !a.ok) {
+      const x = await env.ASSETS.fetch(new Request(links.extrait, { method: 'HEAD' }));
+      if (!x.ok || !(x.headers.get('Content-Type') || '').includes('pdf')) continue; // extrait pas encore déposé : on attend
+    }
+    const m = mailLiens(l.stage, l, a, links);
+    if (!m || await sendMail(env, l.email, m.subject, m.text, MAIL_LAMINE, unsubHeaders(links))) await avance(l.stage + 1);
+  }
+}
+
 async function quizStop(req, env, url) {
   let t = url.searchParams.get('t') || '';
   if (req.method === 'POST' && !t) {
@@ -1758,7 +1841,7 @@ function htmlMsg(title, body, raw) {
 async function quizFollowUps(env) {
   const t = now();
   const due = await env.DB.prepare(
-    `SELECT * FROM leads WHERE unsub=0 AND ((stage=0 AND created_at<=?) OR (stage=1 AND created_at<=?)) ORDER BY created_at LIMIT 80`
+    `SELECT * FROM leads WHERE unsub=0 AND profile NOT LIKE '%-%' AND ((stage=0 AND created_at<=?) OR (stage=1 AND created_at<=?)) ORDER BY created_at LIMIT 80`
   ).bind(t - 1 * 86400, t - 3 * 86400).all();
   for (const l of due.results || []) {
     let answers = {};
@@ -2112,6 +2195,8 @@ async function api(req, env, ctx, url) {
   if (p === '/api/checkout' && m === 'POST') return checkout(req, env);
   if (p === '/api/order' && m === 'GET') return orderStatus(req, env, ctx, url);
   if (p === '/api/gift' && m === 'GET') return giftOffer(req, env, url);
+  if (p === '/api/quiz/etape' && m === 'POST') return etapeTest(req, env);
+  if (p === '/api/quiz' && m === 'GET' && url.searchParams.get('v') === '2') return json(questionsLiens());
   if (p === '/api/quiz' && m === 'GET') return json({ questions: QUESTIONS.map((q) => ({ id: q.id, t: frTypo(q.t) })), scale: SCALE.map(frTypo) });
   if (p === '/api/quiz' && m === 'POST') return quizSubmit(req, env, ctx, url);
   if (p === '/api/piege' && m === 'GET') return json({ questions: piegeQuestions() });
@@ -2175,6 +2260,7 @@ export default {
     if (hr === 20) ctx.waitUntil(piegeDaily(env).catch((e) => console.error('bilan test minceur', e)));
     if (new Date(event.scheduledTime || Date.now()).getUTCHours() === 18) {
       ctx.waitUntil(quizFollowUps(env));
+      ctx.waitUntil(liensFollowUps(env).catch((e) => console.error('relances trois liens', e)));
       ctx.waitUntil(buyerFollowUps(env).catch((e) => console.error('suivi acheteurs', e)));
     }
   },
