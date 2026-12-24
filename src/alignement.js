@@ -304,7 +304,7 @@ export function mailJ0(lead, view, links) {
     planText(view),
     frTypo('Le livre est ici :') + ' ' + links.book,
     'Lamine Diabaté',
-    frTypo('Tu recevras deux autres e-mails de ma part cette semaine. Si tu ne veux plus en recevoir :') + ' ' + links.stop,
+    frTypo('Pour ne plus recevoir mes e-mails :') + ' ' + links.stop,
   ].filter(Boolean);
   return { subject: frTypo(`Ton résultat : ${view.title}`), text: body.join('\n\n') };
 }
