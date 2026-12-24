@@ -219,6 +219,17 @@
   },
   "whatsapp_buy": "Bonjour, je veux acheter « Le Pouvoir d'un Esprit Aligné » (5 000 FCFA).",
   "media": [],
+  "banner": "/public/ebooks/esprit-aligne/banniere.jpg",
+  "quiz": {
+    "url": "/alignement?depuis=page-livre",
+    "label": "Quel lien est coupé chez toi ? Fais le test gratuit",
+    "note": "15 questions, 3 minutes, résultat immédiat"
+  },
+  "upsell": {
+    "slug": "lire-autrement",
+    "text": "Ce livre t'aide à remettre d'accord ta tête, ton cœur et ton corps. Lire Autrement t'aide à tirer une vraie décision de chacun des livres que tu liras ensuite."
+  },
+  "body": "",
   "variants": {
     "frein": {
       "headline": "Demain, tu vas encore repousser.\nEt tu connais déjà l'excuse.",
@@ -232,10 +243,5 @@
       "headline": "Tu as eu ce que tu voulais.\nLa joie a duré une soirée.",
       "subtitle": "Depuis, tu cours après la suite. Ta vie avance, et tu la regardes passer.\n\nCommence par le chapitre 3 : il te montre ce que tu fuis en courant, et comment revenir auprès des tiens."
     }
-  },
-  "quiz": {
-    "url": "/alignement?depuis=page-livre",
-    "label": "Quel lien est coupé chez toi ? Fais le test gratuit",
-    "note": "15 questions, 3 minutes, résultat immédiat"
   }
 }
