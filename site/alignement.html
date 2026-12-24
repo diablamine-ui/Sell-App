@@ -4,40 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Test d’alignement gratuit | Lamine Diabaté</title>
-<meta name="description" content="15 affirmations, 3 minutes : découvre lequel de tes trois centres (ta tête, ton cœur, ton corps) tire dans une autre direction, et reçois un exercice tiré du livre Le Pouvoir d’un Esprit Aligné.">
+<meta name="description" content="15 questions, 3 minutes : découvre où le lien s’est coupé entre ce que tu penses, ce que tu ressens et ce que tu fais.">
 <meta name="theme-color" content="#F2ECE1">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Dilam B'">
-<meta property="og:title" content="Ta tête, ton cœur et ton corps tirent-ils dans la même direction ?">
-<meta property="og:description" content="Le test d’alignement gratuit de Lamine Diabaté : 15 affirmations, 3 minutes, un résultat et un exercice offert.">
-<meta property="og:image" content="https://dilamboutique.com/public/ebooks/esprit-aligne/banniere.jpg">
+<meta property="og:title" content="Tu penses une chose. Tu en ressens une autre. Et tu en fais une troisième.">
+<meta property="og:description" content="Le test d’alignement gratuit de Lamine Diabaté : 3 minutes pour découvrir quel lien s’est coupé.">
+<meta property="og:url" content="https://dilamboutique.com/alignement">
+<meta property="og:image" content="https://dilamboutique.com/public/alignement/partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <link rel="icon" href="/icon-192.png">
 <link rel="preload" href="/assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/literata-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/app.css">
 <link rel="stylesheet" href="/assets/ebook.css?v=20261217a">
 <link rel="stylesheet" href="/assets/alignement.css">
+<link rel="stylesheet" href="/assets/liens.css?v=2">
 </head>
 <body class="ebook-page al-page">
 <a class="skip" href="#main">Aller au contenu</a>
-<header class="eb-top"><div class="eb-top-in"><a class="brand-name eb-brand" href="/ebook/esprit-aligne">Lamine Diabaté<span>Test d’alignement</span></a><a class="eb-home" href="/ebook/esprit-aligne">Voir le livre</a></div></header>
+<header class="eb-top"><div class="eb-top-in"><span class="brand-name eb-brand">Lamine Diabaté<span>Test d’alignement</span></span></div></header>
 
 <main id="main" tabindex="-1">
-
-  <!-- Accueil du test -->
   <section class="al-step" id="stIntro">
     <div class="al-col">
-      <p class="al-sur">Le Pouvoir d’un Esprit Aligné, par Lamine Diabaté</p>
-      <h1>Ta tête, ton cœur et ton corps tirent-ils dans la même direction&#8239;?</h1>
-      <p class="al-lead">15 affirmations, 3 minutes. Pour chacune, dis à quelle fréquence tu la vis. Réponds avec ce qui est vrai, pas avec ce qui serait bien.</p>
-      <p>À la fin, tu découvres lequel de tes trois centres freine les deux autres, ce qui se cache vraiment derrière tes réponses, et tu reçois un exercice tiré du livre pour commencer dès ce soir.</p>
-      <div class="al-centres" aria-hidden="true"><span>Mental</span><span>Cœur</span><span>Corps</span></div>
+      <h1>Tu penses une chose. Tu en ressens une autre. Et tu en fais une troisième.</h1>
+      <div class="li-tri" aria-hidden="true"><svg viewBox="0 0 320 236"><path class="lk" d="M160 46 54 190M54 190h212"/><path class="lk cut" d="M160 46l106 144"/><g><circle cx="160" cy="46" r="38"/><circle cx="54" cy="190" r="38"/><circle cx="266" cy="190" r="38"/><text x="160" y="52">Tête</text><text x="54" y="196">Cœur</text><text x="266" y="196">Corps</text></g></svg></div>
+      <p class="al-lead">En 3 minutes, découvre où le lien s’est coupé en toi, et ce qui le tient coupé.</p>
+      <p>Réponds avec ce qui est vrai, même si ça pique un peu.</p>
       <button class="btn btn-primary al-go" type="button" id="goBtn" disabled>Commencer le test</button>
-      <p class="al-small">Gratuit. Ton résultat s’affiche à l’écran et t’est aussi envoyé par e-mail.</p>
+      <p class="al-small">15 questions. Gratuit.</p>
     </div>
   </section>
-
-  <!-- Questions -->
   <section class="al-step" id="stQuiz" hidden>
     <div class="al-col">
       <div class="al-progress"><span id="qCount" aria-live="polite"></span><div class="al-bar" aria-hidden="true"><i id="qBar"></i></div></div>
@@ -46,30 +45,23 @@
       <button class="al-back" type="button" id="qBack">Question précédente</button>
     </div>
   </section>
-
-  <!-- Coordonnées -->
   <section class="al-step" id="stForm" hidden>
     <div class="al-col">
-      <h2 tabindex="-1" id="formTitle">Ton profil est prêt.</h2>
-      <p class="al-lead">Où t’envoyer ton résultat et ton exercice&#8239;?</p>
+      <h2 tabindex="-1" id="formTitle">Ton résultat est prêt.</h2>
+      <p class="al-lead">Où je te l’envoie&#8239;?</p>
       <form id="leadForm" novalidate>
         <label class="al-field"><span>Ton prénom</span><input name="prenom" autocomplete="given-name" maxlength="40" required></label>
         <label class="al-field"><span>Ton e-mail</span><input name="email" type="email" inputmode="email" autocomplete="email" maxlength="160" required></label>
-        <label class="al-field"><span>Ton WhatsApp <em>(facultatif)</em></span><input name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="07 00 00 00 00"><small>Pour que je puisse te conseiller personnellement, si tu le souhaites.</small></label>
+        <label class="al-field"><span>Ton WhatsApp <em>(facultatif)</em></span><input name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="07 00 00 00 00"></label>
         <p class="al-err" id="formErr" role="alert" hidden></p>
         <button class="btn btn-primary al-go" type="submit" id="formBtn">Voir mon résultat</button>
-        <p class="al-small">Ton résultat t’est aussi envoyé par e-mail. Un clic suffit pour te désinscrire. <a href="/confidentialite">Confidentialité</a></p>
+        <p class="al-small">Il s’affiche tout de suite, et tu le reçois aussi par <span class="li-nb">e-mail</span>. Un clic suffit pour te désinscrire. <a href="/confidentialite">Confidentialité</a></p>
       </form>
     </div>
   </section>
-
-  <!-- Résultat -->
-  <section class="al-step" id="stResult" hidden>
-    <div class="al-col" id="result"></div>
-  </section>
-
+  <section class="al-step" id="stResult" hidden><div class="al-col" id="result"></div></section>
 </main>
 <footer class="eb-foot"><p>© <span id="year"></span> Lamine Diabaté, Abidjan</p><p class="eb-foot-links"><a href="/conditions">Conditions de vente</a><a href="/confidentialite">Confidentialité</a></p></footer>
-<script src="/assets/alignement.js" defer></script>
+<script src="/assets/liens.js?v=2" defer></script>
 </body>
 </html>

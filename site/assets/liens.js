@@ -28,7 +28,7 @@
   fetch('/api/quiz?v=2').then(function (r) { return r.json(); }).then(function (d) {
     var ech = d.echelle.map(function (t, v) { return { v: v, t: t }; });
     Q = shuffle(d.affirmations.map(function (q) { return { id: q.id, t: q.t, o: ech }; }))
-      .concat(d.choix.map(function (q) { return { id: q.id, t: q.t, o: q.id === 'd' ? q.o : shuffle(q.o.slice()) }; }));
+      .concat(d.choix.map(function (q) { return { id: q.id, t: q.t, o: q.id === 'd' ? q.o : shuffle(q.o.filter(function (o) { return o.v !== 'aucune'; })).concat(q.o.filter(function (o) { return o.v === 'aucune'; })) }; }));
     $('goBtn').disabled = false; etape('test-vue');
   }).catch(function () { $('goBtn').textContent = 'Connexion impossible, recharge la page'; });
 
@@ -90,7 +90,7 @@
       (v.fortes.length > 1 ? '<p>Mets ces deux phrases côte à côte. C’est toi qui les as choisies.</p>' : '') + '</div>' : '';
     $('result').innerHTML = '<h1>' + esc(prenom) + ', ' + esc(v.titre) + '.</h1>' + triangle(v.cle) +
       (v.ok ? '' : '<p class="li-nom">' + esc(v.nom) + '</p>' + p(v.phrase, 'li-phrase')) +
-      p(v.lien) + deux + p(v.cause, 'li-cause') + p(v.origine) + p(v.duree) +
+      p(v.lien) + deux + p(v.cause, 'li-cause') + p(v.origine) + p(v.duree) + p(v.second) + p(v.espoir, 'li-espoir') +
       (v.geste ? '<div class="li-geste"><h2>Ton geste pour ce soir</h2>' + p(v.geste) + '</div>' : '') +
       p(v.prudence, 'al-note') +
       '<p class="li-livre">Ce test vient d’un livre&nbsp;: <a href="/ebook/esprit-aligne?depuis=test-resultat">Le Pouvoir d’un Esprit Aligné</a>.</p>' +

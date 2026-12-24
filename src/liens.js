@@ -26,7 +26,7 @@ export const CHOIX = [
   { id: 's2', t: 'Un proche te félicite pour une réussite. Que se passe-t-il en toi ?', o: [['frein', "Je pense à tout ce que je n'ai pas encore fait."], ['masque', 'Je minimise, pour ne gêner personne.'], ['course', 'Je dis merci, et je passe à autre chose.']] },
   { id: 's3', t: 'Si une seule chose pouvait changer dès demain ?', o: [['frein', "Passer enfin à l'acte."], ['masque', 'Dire ce que je pense, sans trembler.'], ['course', 'Être là, dans ce que je vis.']] },
   { id: 'k1', t: 'Au moment où tu pourrais faire autrement, quelle phrase passe dans ta tête ?', o: [['peur', '« Et si ça tournait mal ? »'], ['heritage', '« Chez nous, on ne fait pas comme ça. »'], ['regard', "« Qu'est-ce qu'ils vont penser de moi ? »"]] },
-  { id: 'k2', t: 'Dans ton enfance, quelle phrase as-tu le plus entendue ?', o: [['peur', '« Fais attention, tu vas le regretter. »'], ['heritage', '« La vie est dure, il faut se battre. »'], ['regard', '« Que vont dire les gens ? »']] },
+  { id: 'k2', t: 'Dans ton enfance, quelle phrase as-tu le plus entendue ?', o: [['peur', '« Fais attention, tu vas le regretter. »'], ['heritage', '« La vie est dure, il faut se battre. »'], ['regard', '« Que vont dire les gens ? »'], ['aucune', 'Aucune des trois']] },
   { id: 'd', t: 'Depuis combien de temps vis-tu comme ça ?', o: [['semaines', 'Quelques semaines'], ['mois', 'Quelques mois'], ['annees', 'Des années'], ['toujours', 'Aussi loin que je me souvienne']] },
 ];
 
@@ -85,22 +85,31 @@ const TXT = {
 const DUREE = {
   semaines: 'Ça dure depuis quelques semaines. Vérifie d\'abord si tu manques simplement de repos. Si le repos ne change rien, tu as bien fait de regarder maintenant.',
   mois: 'Ça dure depuis des mois. Assez pour que tes proches le sentent, et pour que tu commences à croire que tu es comme ça.',
-  annees: "Ça dure depuis des années. Compte ce que tu as repoussé, caché ou traversé sans le vivre pendant tout ce temps. C'est ça, le vrai prix.",
+  annees: "Ça dure depuis des années. Compte ce que tu as repoussé, caché ou traversé sans le vivre pendant tout ce temps. Voilà ce que ça t'a déjà coûté.",
   toujours: "Tu as fini par croire que c'était ton caractère. C'est une façon de te protéger, apprise très tôt. Et ce qui s'apprend peut se défaire.",
 };
 // D'où vient la phrase : la réponse sur l'enfance.
 const ORIGINE = {
   peur: "Dans ton enfance, tu entendais surtout : « Fais attention, tu vas le regretter. » Cette phrase voulait te protéger. Elle parle encore, bien après le danger.",
   heritage: "Dans ton enfance, tu entendais surtout : « La vie est dure, il faut se battre. » Ceux qui la disaient l'avaient vécu. Et toi, tu te bats encore, même les jours où personne ne t'attaque.",
-  regard: "Dans ton enfance, tu entendais surtout : « Que vont dire les gens ? » Les gens ont changé. La question, elle, est restée.",
+  regard: "Dans ton enfance, tu entendais surtout : « Que vont dire les gens ? » Les gens ont changé, et tu te poses encore la question.",
+  aucune: '',
 };
 const PRUDENCE = "Si cette fatigue ou cette tristesse est lourde et qu'elle dure, parles-en aussi à un professionnel de santé ou à une personne de confiance.";
 const TIENNENT = "Ce que tu penses, ce que tu ressens et ce que tu fais se parlent encore. C'est rare, et ça s'entretient : la pression, un deuil ou un changement de vie peut couper un lien sans bruit. Garde ce test et refais-le dans trois mois, ou le jour où tu ne te reconnaîtras plus.";
 
-// Les deux réponses les plus fortes, d'abord celles du lien coupé.
+// Un deuxième lien est nommé quand son score suit de près et qu'une de ses affirmations est au moins « Souvent ».
+const ESPOIR = 'Un lien coupé se renoue. Commence petit, ce soir.';
+function deuxieme(r) {
+  const k = Object.keys(r.scores).filter((x) => x !== r.lien && AFFIRMATIONS.some((q) => q.l === x && r.rep[q.id] >= 2))
+    .sort((x, y) => r.scores[y] - r.scores[x])[0];
+  return k && r.scores[k] >= 5 && r.scores[r.lien] - r.scores[k] <= 3
+    ? `Un autre lien commence à tirer chez toi : ${LIENS[k].nom.toLowerCase()}. « ${LIENS[k].phrase} » Quand un lien lâche, il tire sur les autres.` : '';
+}
+// Les deux réponses les plus fortes parmi celles du lien coupé.
 function fortes(r) {
-  return AFFIRMATIONS.filter((q) => r.rep[q.id] >= 2)
-    .sort((x, y) => (y.l === r.lien) - (x.l === r.lien) || r.rep[y.id] - r.rep[x.id])
+  return AFFIRMATIONS.filter((q) => q.l === r.lien && r.rep[q.id] >= 2)
+    .sort((x, y) => r.rep[y.id] - r.rep[x.id])
     .slice(0, 2).map((q) => ({ t: q.t, f: ECHELLE[r.rep[q.id]] }));
 }
 export function vueLiens(r) {
@@ -109,7 +118,7 @@ export function vueLiens(r) {
   const L = LIENS[r.lien], T = TXT[r.lien];
   return {
     ok: false, cle: r.lien, nom: L.nom, titre: f(`chez toi, le lien coupé va ${L.va}`), phrase: f(L.phrase), lien: f(T.lien),
-    fortes: fortes(r).map((x) => ({ t: f(x.t), f: x.f })), cause: f(T[r.cause]), origine: f(ORIGINE[r.origine]), duree: f(DUREE[r.duree]), geste: f(T.geste), prudence: f(PRUDENCE),
+    fortes: fortes(r).map((x) => ({ t: f(x.t), f: x.f })), cause: f(T[r.cause]), origine: f(ORIGINE[r.origine]), duree: f(DUREE[r.duree]), second: f(deuxieme(r)), espoir: f(ESPOIR), geste: f(T.geste), prudence: f(PRUDENCE),
   };
 }
 
@@ -129,7 +138,7 @@ export function mailResultat(lead, r, links) {
   }
   return mail(`${lead.prenom}, ton lien coupé`, [
     frTypo('Je te remets ton résultat ici, pour que tu puisses le relire au calme.'),
-    v.nom.toUpperCase() + '\n' + v.phrase, v.lien, v.cause, v.origine, v.duree,
+    v.nom.toUpperCase() + '\n' + v.phrase, v.lien, v.cause, v.origine, v.duree, v.second, v.espoir,
     frTypo('Ton geste pour ce soir :') + '\n' + v.geste,
     frTypo(`Quand tu auras vingt minutes, fais l'exercice ci-dessous. Il vient de mon livre, ${LIVRE}.`),
     frTypo(EXERCISES[LIENS[r.lien].ex].title).toUpperCase(), exTexte(EXERCISES[LIENS[r.lien].ex]), v.prudence,
@@ -158,11 +167,11 @@ export const messageWa = (r) => IMAGE[r.lien][5];
 function mailImage(lead, r, links) {
   const [sujet, corps, voila, geste, question] = IMAGE[r.lien];
   const f = fortes(r)[0];
-  return mail(sujet, [...corps.map(frTypo), frTypo((f ? `Dans ton test, tu as reconnu ceci : « ${f.t.replace(/«\s*/g, '“').replace(/\s*»/g, '”')} » ` : '') + voila), frTypo(geste), lien(question, links.wa)], lead, links);
+  return mail(sujet, [...corps.map(frTypo), f ? frTypo(`Dans ton test, tu as reconnu ceci : « ${f.t.replace(/«\s*/g, '“').replace(/\s*»/g, '”')} » ${voila}`) : '', frTypo(geste), lien(question, links.wa)], lead, links);
 }
 const HISTOIRE = {
   frein: "Il y a eu une période où les commandes de mes livres dépassaient ce que je pouvais gérer le soir après le travail. J'aurais dû m'en réjouir. C'est exactement à ce moment-là que je me suis mis à freiner. J'ai fini par écrire ce que j'ai trouvé derrière.",
-  masque: "Pendant des mois, quand un proche me disait « fais-moi un prix, on se connaît », je cédais. Ça ressemblait à de la générosité. J'ai fini par regarder ce qu'il y avait derrière, et je l'ai écrit.",
+  masque: "Quand un proche me disait « fais-moi un prix, on se connaît », je cédais. Ça ressemblait à de la générosité. J'ai fini par regarder ce qu'il y avait derrière, et je l'ai écrit.",
   course: "Un dimanche, à table, mon fils m'a posé une question. J'étais assis en face de lui, et je ne l'ai pas entendue. Ce qui s'est passé ensuite, je ne l'ai jamais oublié. Je l'ai écrit.",
 };
 function mailExtrait(lead, r, links) {

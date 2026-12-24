@@ -14,7 +14,7 @@
   "reassure": [
     "Wave, Orange Money, MTN ou carte bancaire",
     "Fichier envoyé par e-mail juste après le paiement",
-    "Un PDF de 86 pages, huit chapitres et huit exercices"
+    "Un PDF de 95 pages, huit chapitres et neuf exercices"
   ],
   "cover": "/public/ebooks/esprit-aligne/couverture.jpg",
   "extra_covers": [],
@@ -51,7 +51,7 @@
       { "name": "L'art de la présence consciente", "text": "être vraiment là, dans ce que tu fais et avec ceux que tu aimes. Exercice : cinq minutes de vraie présence." },
       { "name": "La foi, la vibration et la manifestation", "text": "agir depuis la certitude plutôt que depuis la peur. Exercice : la foi vibratoire." },
       { "name": "L'esprit aligné et la richesse", "text": "regarder l'argent comme un miroir et oser annoncer ta valeur. Exercice : le miroir financier." },
-      { "name": "L'esprit aligné et les relations", "text": "ce que tes relations révèlent de toi, et le pardon qui libère. Exercice : le miroir honnête." },
+      { "name": "L'esprit aligné et les relations", "text": "ce que tes relations révèlent de toi, et le pardon qui libère. Exercices : le miroir honnête et le premier vrai non." },
       { "name": "L'esprit aligné et la mission de vie", "text": "laisser ta mission se révéler dans l'action. Exercice : le dialogue avec ton âme." },
       { "name": "L'expansion : vivre dans le flux", "text": "lâcher le contrôle sans renoncer à agir. Exercice : la journée du flux." }
     ]
@@ -75,7 +75,7 @@
     "items": [
       {
         "name": "Le Pouvoir d'un Esprit Aligné",
-        "pages": 86,
+        "pages": 95,
         "content": "Huit chapitres, chacun suivi d'un exercice à faire le jour même, et une pratique pour continuer après la lecture : chaque matin, chaque semaine, chaque mois.",
         "cover": "/public/ebooks/esprit-aligne/couverture.jpg",
         "previews": [
@@ -110,8 +110,8 @@
     "title": "Commence aujourd'hui.",
     "price_line": "Le Pouvoir d'un Esprit Aligné : 5 000 FCFA, paiement unique.",
     "items": [
-      "Le livre complet, 86 pages",
-      "Huit exercices pratiques, un par chapitre",
+      "Le livre complet, 95 pages",
+      "Neuf exercices pratiques, au moins un par chapitre",
       "Une pratique simple pour continuer après la lecture, cinq minutes chaque matin"
     ],
     "value": "Un livre papier de ma boutique coûte souvent plus de 8 000 F. Celui-ci t'accompagne chaque matin, aussi longtemps que tu en as besoin.",
@@ -122,7 +122,7 @@
   "faq": [
     {
       "q": "Qu'est-ce que je reçois ?",
-      "a": "Un PDF de 86 pages : huit chapitres, chacun suivi d'un exercice pratique, et une pratique quotidienne pour continuer après la lecture."
+      "a": "Un PDF de 95 pages : huit chapitres, chacun suivi d'un exercice pratique, et une pratique quotidienne pour continuer après la lecture."
     },
     {
       "q": "Comment je reçois le livre ?",
@@ -157,7 +157,7 @@
   ],
   "seo": {
     "title": "Le Pouvoir d'un Esprit Aligné | Lamine Diabaté",
-    "description": "Huit chapitres et huit exercices pour remettre d'accord ce que tu penses, ce que tu ressens et ce que tu fais. 86 pages, 5 000 FCFA, envoi immédiat par e-mail."
+    "description": "Huit chapitres et neuf exercices pour remettre d'accord ce que tu penses, ce que tu ressens et ce que tu fais. 95 pages, 5 000 FCFA, envoi immédiat par e-mail."
   },
   "whatsapp_buy": "Bonjour, je veux acheter « Le Pouvoir d'un Esprit Aligné » (5 000 FCFA).",
   "media": [
