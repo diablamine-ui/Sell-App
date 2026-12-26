@@ -243,13 +243,17 @@
           (f.cover ? '<img class="file-cv" src="' + esc(thumb(f.cover)) + '"' + (thumb(f.cover) !== f.cover ? ' data-full="' + esc(f.cover) + '"' : '') + ' alt="" loading="lazy" decoding="async">' : '') +
           '<span class="file-name">' + fr(f.name) + '</span>' +
           (f.pages ? '<span class="file-pages">' + f.pages + ' pages</span>' : '') + '</div>' +
-          (f.content ? '<p>' + fr(f.content) + '</p>' : '') + prev + '</div>';
+          (f.content ? '<p>' + fr(f.content) + '</p>' : '') +
+          ((f.points || []).length ? '<ul class="file-pts">' + f.points.map(function (x) { return '<li>' + fr(x) + '</li>'; }).join('') + '</ul>' : '') + prev + '</div>';
       }).join('') + '</div>' +
       (files.some(function (f) { return (f.previews || []).length; }) ? '<p class="prev-hint">Touche une page pour l’agrandir.</p>' : '') +
       (E.files.total_note ? '<p class="files-total">' + fr(E.files.total_note) + '</p>' :
        (files.length > 1 && totalPages ? '<p class="files-total">' + files.length + ' fichiers PDF, ' + totalPages + ' pages au total.</p>' : '')) +
       (E.files.roles ? '<p class="files-roles">' + fr(E.files.roles) + '</p>' : '') +
       mediaFor('files') + buyBlock(E.cta || 'Acheter'));
+
+    // Bloc facultatif après les fichiers : un titre et quelques paragraphes.
+    if (!free && E.plus && E.plus.title) h += section('tint', '<h2>' + fr(E.plus.title) + '</h2>' + paras(E.plus.paragraphs));
 
     // Pour qui : deux listes courtes (un texte simple reste accepté)
     function fitList(v) {

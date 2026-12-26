@@ -3,51 +3,53 @@
   "active": true,
   "title": "Personal Branding, le guide complet",
   "author_name": "Lamine Diabaté",
-  "surtitle": "Le guide complet",
-  "headline": "Deviens la référence dans ton domaine sur Facebook et TikTok",
-  "subtitle": "La méthode complète, pas à pas, pour te faire connaître, inspirer confiance et transformer ta visibilité en clients. Même si tu pars de zéro.",
+  "surtitle": "Le guide complet + le carnet d’action",
+  "headline": "Deviens la personne qu’on appelle en premier dans ton domaine",
+  "subtitle": "Un guide pour comprendre, un carnet pour agir. Tu commences par chercher tes 10 premiers clients dans ton propre téléphone. Tu continues jusqu’au jour où ils arrivent en disant « on m’a parlé de toi ».",
   "price": 4000,
   "cta": "Je veux le pack",
   "cta_final": "Je commence maintenant",
   "reassure": [
     "Wave, Orange Money, MTN ou carte bancaire",
     "Fichiers envoyés par e-mail juste après le paiement",
-    "4 PDF à lire sur ton téléphone"
+    "2 PDF, 233 pages, faits pour ton téléphone"
   ],
-  "cover": "/public/ebooks/personal-branding/couv_guide.jpg",
+  "cover": "/public/ebooks/personal-branding/v3_couv_guide.jpg",
   "extra_covers": [
-    "/public/ebooks/personal-branding/couv_workbook.jpg",
-    "/public/ebooks/personal-branding/couv_prompts.jpg"
+    "",
+    "/public/ebooks/personal-branding/v3_couv_carnet.jpg"
   ],
   "problem": {
-    "title": "Tu es bon dans ce que tu fais. Le problème, c'est que presque personne ne le sait.",
+    "title": "Demande à cinq amis quel est ton métier exact.",
     "paragraphs": [
-      "Tu es coiffeuse, couturière, comptable, coach, vendeur en ligne ou prestataire. Tu travailles bien. Tes clients reviennent, et ceux qui te connaissent te recommandent.",
-      "Mais en dehors de ce petit cercle, tu n'existes pas.",
-      "Tu publies de temps en temps sur Facebook. Quelques réactions, presque toujours des mêmes personnes. Tu as ouvert un compte TikTok, posté trois vidéos, puis tu as laissé tomber. Et chaque fois que tu prends ton téléphone pour publier, la même question revient : « Je dis quoi ? »",
-      "Et quand tu vois d'autres professionnels attirer des clients sur les réseaux, une autre question arrive : « Comment font-ils pour se faire connaître alors que je sais, moi aussi, faire du bon travail ? »",
-      "Autour de toi, tout le monde parle de personal branding. On te conseille de « travailler ton image », de « te positionner », d'être « régulier ». Mais personne ne t'explique concrètement ce que c'est, ni par où commencer."
+      "« Elle fait un peu de couture. » « Il est dans l’informatique. » « Je crois qu’elle vend des choses en ligne. »",
+      "Voilà ce que savent de toi les gens qui t’aiment. Imagine ce qu’en savent les autres.",
+      "Pourtant, tu travailles bien. Tes clients reviennent. Mais personne ne recommande quelqu’un sur une phrase pareille.",
+      "Alors tu as essayé les réseaux. Quelques publications sur Facebook, toujours les mêmes réactions. Trois vidéos sur TikTok, puis plus rien. Chaque fois que tu prends ton téléphone, la même question revient : « Je dis quoi ? »",
+      "Et derrière elle, il y en a une autre, que tu n’avoues à personne : « Qu’est-ce que les gens vont dire ? »"
     ]
   },
   "agitation": {
-    "title": "Rester invisible te coûte plus cher que tu ne le penses.",
+    "title": "Pendant que tu hésites, quelqu’un de moins bon que toi prend tes clients.",
     "paragraphs": [
-      "Quelqu'un parle de toi à une amie. Elle va voir ton profil. Elle trouve une photo floue, une bio vide et un dernier post qui date de plusieurs mois. Elle n'insiste pas, elle va chez quelqu'un d'autre. Et toi, tu ne sauras jamais que tu as perdu cette cliente.",
-      "Pendant ce temps, des gens moins compétents que toi remplissent leur agenda. Pas parce qu'ils travaillent mieux. Parce qu'on les voit, qu'on comprend ce qu'ils font et qu'on sait comment les joindre.",
-      "Quand on ne te connaît pas, on te compare au moins cher. On négocie tes prix. On te fait attendre. Et ton activité dépend du bouche-à-oreille : les bonnes semaines arrivent sans que tu saches pourquoi, et les semaines creuses aussi.",
-      "Le plus dur, c'est le temps qui passe. Dans un an, si rien ne change dans ta façon de te montrer, tu seras exactement au même point. Avec le même talent, et les mêmes clients."
+      "On le voit. On comprend ce qu’il fait. On sait comment le joindre. Ça lui suffit.",
+      "Hier, quelqu’un a parlé de toi à une amie. Elle a ouvert ton profil : une photo floue, une bio vide, un dernier post qui date de quatre mois. Elle a refermé. Tu ne le sauras jamais.",
+      "Quand on ne te connaît pas, on te compare au moins cher. On négocie. On te dit « je vais réfléchir ». Et tu baisses ton prix, encore une fois.",
+      "Fais le calcul. Une seule cliente perdue de cette façon chaque mois, à 15 000 francs, c’est 180 000 francs dans l’année. Sans dispute, sans mauvais avis, sans que personne te prévienne.",
+      "Et dans un an, si rien ne change, tu auras le même talent, et les mêmes clients."
     ]
   },
   "solution": {
-    "title": "Le personal branding, enfin expliqué et appliqué.",
+    "title": "Devenir le nom qu’on donne en premier, ça s’apprend.",
     "paragraphs": [
-      "Ton personal branding, c'est ce que les gens pensent et disent de toi quand ils pensent à ton domaine. Tu en as déjà un, que tu le travailles ou non. La vraie question est de savoir s'il travaille pour toi.",
-      "« Personal Branding, le guide complet » t'apprend à le construire, étape par étape, sur Facebook et TikTok. Pas besoin d'être influenceur, d'aimer la caméra ou d'avoir un gros budget."
+      "Tu connais quelqu’un dont le nom revient toujours quand on parle de son métier. Regarde bien : il défend une idée forte, il travaille avec une méthode à lui, il donne rendez-vous à son public, et d’autres parlent de lui à sa place.",
+      "« Personal Branding » t’apprend à construire ces quatre choses sur Facebook et TikTok, avec ton téléphone et trente à quarante-cinq minutes par jour.",
+      "Et comme il faut vendre avant d’être connu, tu commences par là : une offre simple, trente noms de ton répertoire, cinq messages par jour. Les messages sont déjà écrits, tu n’as plus qu’à y mettre ta voix."
     ]
   },
   "ladder": {
-    "title": "La méthode : l'échelle de la référence",
-    "intro": "On devient une référence en montant cinq marches, dans l'ordre. Le pack te fait monter chacune d'elles.",
+    "title": "L’échelle de la référence",
+    "intro": "Cinq marches, dans l’ordre. En 90 jours, le plan vise la quatrième. La cinquième se gagne avec la durée.",
     "steps": [
       {
         "name": "Inconnu",
@@ -74,14 +76,14 @@
   "skills": {
     "title": "Ce que tu vas savoir faire",
     "items": [
-      "Choisir ta niche et le client que tu veux servir",
-      "Dire en une phrase, compréhensible en cinq secondes, ce que tu fais et pour qui",
-      "Transformer tes profils Facebook et TikTok en vitrines qui inspirent confiance",
-      "Comprendre comment Facebook et TikTok décident qui voit tes contenus",
-      "Ne plus manquer d'idées, grâce à ta réserve de sujets",
-      "Filmer des vidéos propres avec ton seul téléphone, même si tu es timide",
-      "Transformer les « c'est combien ? » en conversations, puis en clients sur WhatsApp",
-      "Suivre un plan de 90 jours, semaine après semaine"
+      "Chercher tes 10 premiers clients parmi les contacts que tu as déjà",
+      "Dire en une phrase ce que tu fais, pour qui, et pourquoi toi",
+      "Publier malgré la famille, les collègues et ta propre voix",
+      "Trouver l’idée forte qui fera retenir ton nom",
+      "Filmer des vidéos propres avec ton seul téléphone",
+      "Répondre à « c’est combien ? » sans perdre la vente",
+      "Savoir ce qui bloque quand tu as des vues mais pas de messages, ou des messages mais pas de ventes",
+      "Suivre un plan de 90 jours, semaine après semaine, même quand la semaine est mauvaise"
     ]
   },
   "files": {
@@ -89,65 +91,49 @@
     "items": [
       {
         "name": "Le guide complet",
-        "pages": 83,
-        "content": "14 chapitres en 6 parties, un démarrage en 7 jours, un exemple suivi du début à la fin, un plan de 90 jours",
-        "cover": "/public/ebooks/personal-branding/couv_guide.jpg",
+        "pages": 97,
+        "content": "Tu le lis. 16 chapitres, le plan des 10 premiers clients, un tableau pour trouver ce qui bloque, le plan de 90 jours détaillé semaine par semaine.",
+        "cover": "/public/ebooks/personal-branding/v3_couv_guide.jpg",
         "previews": [
-          "/public/ebooks/personal-branding/apercus/guide_7.jpg",
-          "/public/ebooks/personal-branding/apercus/guide_25.jpg",
-          "/public/ebooks/personal-branding/apercus/guide_45.jpg"
+          "/public/ebooks/personal-branding/apercus/v3_guide_38.jpg",
+          "/public/ebooks/personal-branding/apercus/v3_guide_72.jpg",
+          "/public/ebooks/personal-branding/apercus/v3_guide_88.jpg"
         ]
       },
       {
-        "name": "Le Workbook",
-        "pages": 69,
-        "content": "Les 14 exercices, 12 bilans de la semaine, une réserve de 50 sujets, à remplir directement sur ton téléphone",
-        "cover": "/public/ebooks/personal-branding/couv_workbook.jpg",
+        "name": "Le carnet d’action",
+        "pages": 136,
+        "content": "Tu l’ouvres au même chapitre et tu agis. Dedans :",
+        "points": [
+          "les exercices à remplir directement sur ton téléphone",
+          "50 accroches, 12 modèles de publications et 10 scripts vidéo à adapter",
+          "les messages WhatsApp pour proposer, relancer et répondre aux objections",
+          "8 métiers traités de la bio à l’offre : couture, vente en ligne, cuisine, beauté, formation, dépannage, numérique, immobilier",
+          "34 demandes à copier dans ChatGPT ou Claude, versions gratuites",
+          "12 bilans du lundi et une réserve de 50 sujets"
+        ],
+        "cover": "/public/ebooks/personal-branding/v3_couv_carnet.jpg",
         "previews": [
-          "/public/ebooks/personal-branding/apercus/workbook_8.jpg",
-          "/public/ebooks/personal-branding/apercus/workbook_21.jpg",
-          "/public/ebooks/personal-branding/apercus/workbook_54.jpg"
-        ]
-      },
-      {
-        "name": "Le Swipe File",
-        "pages": 37,
-        "content": "50 accroches, 12 modèles de publications, 10 scripts TikTok, des réponses WhatsApp, une campagne de 7 jours",
-        "cover": "/public/ebooks/personal-branding/couv_swipe.jpg",
-        "previews": [
-          "/public/ebooks/personal-branding/apercus/swipe_7.jpg",
-          "/public/ebooks/personal-branding/apercus/swipe_13.jpg",
-          "/public/ebooks/personal-branding/apercus/swipe_26.jpg"
-        ]
-      },
-      {
-        "name": "La Bibliothèque de prompts",
-        "pages": 35,
-        "content": "Une fiche de contexte, 49 prompts pour ChatGPT ou Claude, et le Prompt Ultime qui crée ton calendrier éditorial de 30 jours",
-        "cover": "/public/ebooks/personal-branding/couv_prompts.jpg",
-        "previews": [
-          "/public/ebooks/personal-branding/apercus/prompts_7.jpg",
-          "/public/ebooks/personal-branding/apercus/prompts_15.jpg",
-          "/public/ebooks/personal-branding/apercus/prompts_33.jpg"
+          "/public/ebooks/personal-branding/apercus/v3_carnet_12.jpg",
+          "/public/ebooks/personal-branding/apercus/v3_carnet_93.jpg",
+          "/public/ebooks/personal-branding/apercus/v3_carnet_105.jpg"
         ]
       }
-    ],
-    "roles": "Le guide t'explique. Le Workbook te fait travailler. Le Swipe File te donne des modèles. La Bibliothèque de prompts t'aide à aller plus vite.",
-    "total_note": "Seul le guide se lit du début à la fin. Le reste se remplit ou se consulte au fil des semaines."
+    ]
   },
   "audience": {
     "title": "Pour qui",
-    "yes_title": "C'est pour toi si :",
+    "yes_title": "C’est pour toi si :",
     "yes": [
-      "Tu vends un service, un savoir-faire ou des produits et veux être connu au-delà de ton entourage.",
+      "Tu vends un service, un savoir-faire ou des produits, et tu veux être connu au-delà de ton entourage.",
       "Tu pars de zéro, ou tu publies déjà sans résultat.",
       "Tu peux y consacrer trente à quarante-cinq minutes par jour."
     ],
-    "no_title": "Ce n'est pas pour toi si :",
+    "no_title": "Passe ton chemin si :",
     "no": [
       "Tu cherches à devenir riche en une semaine.",
-      "Tu veux des résultats sans publier.",
-      "Tu n'es pas prêt à tenir un rythme pendant trois mois."
+      "Tu veux des résultats sans publier et sans parler à personne.",
+      "Tu n’es pas prêt à tenir un rythme pendant trois mois."
     ]
   },
   "author": {
@@ -159,20 +145,18 @@
     "title": "Commence aujourd'hui.",
     "price_line": "Le pack complet : 4 000 FCFA, paiement unique.",
     "items": [
-      "Le guide complet, 83 pages",
-      "Le Workbook à remplir sur ton téléphone, 69 pages",
-      "Le Swipe File, 37 pages",
-      "La Bibliothèque de prompts, 35 pages"
+      "Le guide complet, 97 pages",
+      "Le carnet d’action à remplir sur ton téléphone, 136 pages"
     ],
-    "value": "Un seul client gagné grâce à ce que tu vas mettre en place rembourse ce pack plusieurs fois.",
+    "value": "Un seul client gagné grâce à ce que tu vas mettre en place, et le pack est remboursé.",
     "payment": "Wave, Orange Money, MTN ou carte Visa et Mastercard, depuis la Côte d'Ivoire comme depuis l'étranger.",
     "delivery": "Dès que ton paiement est confirmé, tu reçois par e-mail un lien de téléchargement personnel, valable 24 heures et utilisable une seule fois. Enregistre tes fichiers dès que tu les reçois."
   },
-  "final": "Dans un an, quand quelqu'un pensera à ton domaine, tu veux que ce soit ton nom qui lui vienne. Ça commence par une décision simple, aujourd'hui.",
+  "final": "Ce soir, tu peux envoyer tes cinq premiers messages. Dans un an, quand quelqu’un cherchera un professionnel de ton domaine, c’est peut-être ton nom qu’on lui donnera.",
   "faq": [
     {
       "q": "Qu'est-ce que je reçois exactement ?",
-      "a": "Quatre fichiers PDF : le guide complet, le Workbook, le Swipe File et la Bibliothèque de prompts. Rien à recevoir par la poste."
+      "a": "Deux fichiers PDF : le guide complet et le carnet d’action. Rien à recevoir par la poste."
     },
     {
       "q": "Comment je reçois le pack ?",
@@ -184,33 +168,33 @@
       "whatsapp": true
     },
     {
-      "q": "Puis-je être remboursé ?",
-      "a": "Le pack est un ensemble de fichiers numériques : une fois téléchargés, ils ne peuvent pas être rendus, donc l'achat n'est pas remboursable. En cas de problème technique (lien qui ne fonctionne pas, fichier qui ne s'ouvre pas), écris-moi sur WhatsApp : je te renvoie tes fichiers.",
-      "whatsapp": true
+      "q": "En combien de temps je verrai des résultats ?",
+      "a": "Tes premières ventes peuvent venir de tes contacts dès le premier mois. Le plan de 90 jours vise le moment où l’on commence à te recommander. Devenir la référence demande plutôt un an ou plus de régularité. Personne ne peut te garantir un nombre de clients : ça dépend de ton offre, de ton prix et de ce que tu appliques."
     },
     {
-      "q": "Je peux tout lire sur mon téléphone ?",
-      "a": "Oui. Les fichiers sont mis en page pour se lire confortablement sur un téléphone. Pour remplir le Workbook directement dans le PDF, ouvre-le avec Adobe Acrobat Reader, gratuit sur Android et iPhone."
-    },
-    {
-      "q": "Je pars de zéro, sans abonnés. Ça marche quand même ?",
-      "a": "C'est pour ça que le guide a été écrit. Il commence par les fondations, et TikTok montre tes vidéos à des gens qui ne te suivent pas encore."
-    },
-    {
-      "q": "Je n'aime pas me filmer.",
-      "a": "Le guide te propose une progression : d'abord tes mains au travail et ta voix, puis ton visage quand tu es prêt. Le texte et la photo fonctionnent aussi."
+      "q": "J’ai peur de ce que les gens vont dire.",
+      "a": "Un chapitre entier en parle. Tu y trouves quoi répondre à celui qui se moque et à la mère qui s’inquiète, et une progression en dix jours : d’abord tes mains, puis ta voix, puis ton visage."
     },
     {
       "q": "Est-ce adapté à mon métier ?",
-      "a": "Si tu vends un service, un savoir-faire ou des produits, oui. Les exemples viennent de métiers variés : coiffure, couture, comptabilité, pâtisserie, réparation, coaching."
+      "a": "Si tu vends un service, un savoir-faire ou des produits, oui. Huit métiers sont traités de la bio à l’offre. Si le tien n’y est pas, cinq questions te permettent de construire ta propre fiche."
     },
     {
-      "q": "En combien de temps je verrai des résultats ?",
-      "a": "En sept jours, tu as des profils clairs et tes premiers contenus en ligne. Le plan complet dure 90 jours. La suite dépend de ta régularité : le guide te donne la méthode, c'est toi qui l'appliques."
+      "q": "Je pars de zéro, sans abonnés. Ça marche quand même ?",
+      "a": "Le guide a été écrit pour ça. Tu commences par les gens que tu connais déjà, et TikTok montre tes vidéos à des gens qui ne te suivent pas encore."
     },
     {
-      "q": "Faut-il payer ChatGPT ou Claude pour les prompts ?",
+      "q": "Je peux tout faire sur mon téléphone ?",
+      "a": "Oui. Pour écrire dans le carnet, ouvre-le avec Adobe Acrobat Reader, gratuit sur Android et iPhone. Tu peux aussi l’imprimer."
+    },
+    {
+      "q": "Faut-il payer ChatGPT ou Claude ?",
       "a": "Non. Les versions gratuites suffisent."
+    },
+    {
+      "q": "Puis-je être remboursé ?",
+      "a": "Le pack est un ensemble de fichiers numériques : une fois téléchargés, ils ne peuvent pas être rendus, donc l’achat n’est pas remboursable. En cas de problème technique, écris-moi sur WhatsApp : je te renvoie tes fichiers.",
+      "whatsapp": true
     },
     {
       "q": "Je peux partager le pack avec un ami ?",
@@ -219,8 +203,19 @@
   ],
   "seo": {
     "title": "Personal Branding : le guide complet | Lamine Diabaté",
-    "description": "Deviens la référence dans ton domaine sur Facebook et TikTok. Guide, Workbook, Swipe File et 50 prompts IA. 4 000 FCFA, envoi immédiat par e-mail."
+    "description": "Deviens la personne qu’on appelle en premier dans ton domaine, sur Facebook et TikTok. Le guide complet et le carnet d’action : 2 PDF, 233 pages. 4 000 FCFA, envoi immédiat par e-mail."
   },
   "whatsapp_buy": "Bonjour, je veux acheter le pack « Personal Branding, le guide complet » (4 000 FCFA).",
-  "price_label": "Paiement unique"
+  "price_label": "Paiement unique",
+  "banner": "/public/ebooks/personal-branding/v3_banniere.jpg",
+  "upsell": {
+    "slug": "esprit-aligne",
+    "text": "Te rendre visible demande aussi d'oser annoncer ta valeur. Le Pouvoir d'un Esprit Aligné t'aide à lever ce qui te freine au moment d'agir, et à demander ce que tu vaux sans t'excuser."
+  },
+  "plus": {
+    "title": "L’intelligence artificielle, enfin utile",
+    "paragraphs": [
+      "Demande-lui « écris-moi un post » et tu auras le même texte que tout le monde. Ici, elle commence par t’interroger. Elle joue ton client le plus difficile pour que tu t’entraînes à vendre. Et chaque demande lui interdit d’inventer ou te dit quoi vérifier avant de t’en servir."
+    ]
+  }
 }

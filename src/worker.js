@@ -1009,7 +1009,7 @@ Il est valable ${DL_HOURS} heures et chaque fichier se télécharge une seule fo
 Ce que vous recevez\u00a0:
 ${files}
 
-${/workbook/i.test(files) ? 'Pour remplir le Workbook directement dans le PDF, ouvrez-le avec Adobe Acrobat Reader (gratuit sur Android et iPhone).\n\n' : ''}Un souci avec vos fichiers\u00a0? Écrivez-nous sur WhatsApp en indiquant cette adresse e-mail\u00a0: https://wa.me/${wa}
+${/workbook|carnet d.action/i.test(files) ? 'Pour écrire directement dans le PDF, ouvrez-le avec Adobe Acrobat Reader (gratuit sur Android et iPhone).\n\n' : ''}Un souci avec vos fichiers\u00a0? Écrivez-nous sur WhatsApp en indiquant cette adresse e-mail\u00a0: https://wa.me/${wa}
 
 Dilam B'
 Référence de commande\u00a0: ${ref}${up ? `\n\nP.S. Pour aller plus loin\u00a0: ${up.title}, ${fcfa(up.price)}\u00a0: ${origin}/ebook/${up.slug}?depuis=apres-achat` : ''}`;
@@ -1217,7 +1217,7 @@ async function download(req, env, ctx, url) {
     `<p class="dl-warn">Chaque fichier se télécharge une seule fois. Enregistre-le sur ton téléphone dès qu’il est téléchargé. Ce lien expire dans environ ${left}&nbsp;h.</p>` +
     `<ul class="dl-list">${rows}</ul>` +
     (anyDone ? `<div class="dl-find">${findTip}</div>` : '') +
-    (items.some((f) => /workbook/i.test(f.name || '')) ? `<p class="dl-tip">Pour remplir le Workbook directement dans le PDF, ouvre-le avec Adobe Acrobat Reader, gratuit sur Android et iPhone.</p>` : '') +
+    (items.some((f) => /workbook|carnet d.action/i.test(f.name || '')) ? `<p class="dl-tip">Pour écrire directement dans le PDF, ouvre-le avec Adobe Acrobat Reader, gratuit sur Android et iPhone.</p>` : '') +
     `<details class="dl-help"><summary>Un problème ?</summary>${help}</details>`);
 }
 
