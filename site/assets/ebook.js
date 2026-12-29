@@ -136,10 +136,14 @@
   }
 
   // Accroche : une ligne par retour à la ligne ; un texte long prend une taille plus sobre.
-  function heroTitle(t) {
+  // headline_accent (facultatif) : la partie du titre mise en couleur.
+  function heroTitle(t, accent) {
     var lines = String(t).split(/\n/).map(function (l) { return l.trim(); }).filter(Boolean);
     var long = String(t).length > 90;
-    return '<h1' + (long ? ' class="long"' : '') + '>' + (lines.length > 1 ? lines.map(function (l) { return '<span class="l">' + fr(l) + '</span>'; }).join(' ') : fr(lines[0] || '')) + '</h1>';
+    var inner = lines.length > 1 ? lines.map(function (l) { return '<span class="l">' + fr(l) + '</span>'; }).join(' ') : fr(lines[0] || '');
+    var hl = accent ? fr(accent) : '';
+    if (hl) inner = inner.replace(hl, '<span class="hl">' + hl + '</span>');
+    return '<h1' + (long ? ' class="long"' : '') + '>' + inner + '</h1>';
   }
 
   function section(cls, inner) { return '<section class="eb-sec ' + (cls || '') + '"><div class="eb-col">' + inner + '</div></section>'; }
@@ -173,12 +177,12 @@
     // Haut de page
     // Bannière tout en haut, avant les premières lignes ; la couverture reste à sa place dans le haut de page.
     h += '<section class="eb-hero' + (E.banner ? ' has-ban' : '') + '">' +
-      // Un appui sur la bannière ouvre directement la fenêtre d'achat.
-      (E.banner ? '<div class="eb-ban-top"><button type="button" class="eb-ban-btn" data-buy aria-label="Acheter ' + esc(E.title) + '"><img src="' + esc(E.banner) + '" alt="' + esc(E.title) + ' : aperçu du guide" width="1600" height="900" fetchpriority="high"></button></div>' : '') +
+      // Un appui sur la bannière ouvre la fenêtre d'achat, sauf si banner_static est activé (image simple).
+      (E.banner ? '<div class="eb-ban-top">' + (E.banner_static ? '' : '<button type="button" class="eb-ban-btn" data-buy aria-label="Acheter ' + esc(E.title) + '">') + '<img src="' + esc(E.banner) + '" alt="' + esc(E.title) + ' : aperçu du guide" width="1600" height="900" fetchpriority="high">' + (E.banner_static ? '' : '</button>') + '</div>' : '') +
       '<div class="eb-col">' +
       '<div class="eb-hero-txt">' +
         '<p class="eb-sur">' + fr(E.title) + (E.author_name ? ', par ' + fr(E.author_name) : '') + '</p>' +
-        heroTitle(E.headline || E.title) +
+        heroTitle(E.headline || E.title, E.headline_accent) +
         String(E.subtitle || '').split(/\n\s*\n/).filter(function (p) { return p.trim(); }).map(function (p) { return '<p class="eb-sub">' + fr(p.trim()) + '</p>'; }).join('') +
       '</div>' +
       '<div class="eb-visual">' +
