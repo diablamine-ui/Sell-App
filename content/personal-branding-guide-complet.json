@@ -5,24 +5,24 @@
   "author_name": "Lamine Diabaté",
   "surtitle": "Le guide + le carnet d’action",
   "headline": "Que dit-on de toi quand tu n’es pas dans la pièce ?",
-  "subtitle": "Ton nom circule déjà sans toi : dans ta famille, au travail, dans les groupes WhatsApp.\n\nCe livre t’apprend à choisir la phrase qu’on dira de toi, à la mériter, puis à la faire répéter. Que tu aies quelque chose à vendre ou non.",
+  "subtitle": "Ton nom circule déjà sans toi : dans ta famille, au travail, dans les groupes WhatsApp.\n\nCe guide complet t’apprend à choisir ce pour quoi tu veux être connu, à le prouver, puis à le faire savoir. Que tu aies quelque chose à vendre ou non.",
   "price": 4000,
   "cta": "Je veux le guide et le carnet",
   "cta_final": "Je commence ce soir",
   "reassure": [
     "Wave, Orange Money, MTN ou carte bancaire",
     "Fichiers envoyés par e-mail juste après le paiement",
-    "2 PDF, 110 pages, faits pour ton téléphone"
+    "2 PDF, 184 pages, faits pour ton téléphone"
   ],
-  "cover": "/public/ebooks/personal-branding/v4_couv_guide.jpg",
+  "cover": "/public/ebooks/personal-branding/v5_couv_guide.jpg",
   "extra_covers": [
     "",
-    "/public/ebooks/personal-branding/v4_couv_carnet.jpg"
+    "/public/ebooks/personal-branding/v5_couv_carnet.jpg"
   ],
   "problem": {
     "title": "Deux noms. Un seul est cité.",
     "paragraphs": [
-      "Un samedi, à Koumassi, une dame cherche quelqu’un pour filmer le mariage de sa fille. Son frère répond aussitôt : « Prends Hervé. Il arrive avant tout le monde et il te livre le film dans la semaine. »",
+      "Un samedi, à Lomé, une dame cherche quelqu’un pour filmer le mariage de sa fille. Son frère répond aussitôt : « Prends Hervé. Il arrive avant tout le monde et il te livre le film dans la semaine. »",
       "Le frère connaît aussi Ibrahim. Il a une meilleure caméra et quatre fois plus d’abonnés. Mais quand il pense à lui, une seule phrase lui vient : « Il fait des vidéos. » Il n’a donc même pas prononcé son nom.",
       "Ibrahim ne saura jamais qu’il a raté ce mariage.",
       "Maintenant, pense à toi. Ce soir, quelqu’un demande à ton oncle ou à un ancien collègue ce que tu fais dans la vie. Que répond-il ?",
@@ -41,10 +41,10 @@
   "solution": {
     "title": "Cette phrase, tu peux la choisir.",
     "paragraphs": [
-      "Tout le livre tient dans une idée : ta marque personnelle est la phrase que les gens disent de toi quand tu n’es pas là.",
+      "Le personal branding, c’est l’art de te faire connaître pour ce que tu sais faire et pour ce que tu es, afin que les bonnes personnes pensent à toi au bon moment.",
+      "Cela se travaille dans l’ordre. D’abord tes fondations : tes valeurs, ton ikigaï, la personne à qui tu veux parler, ce qui te distingue. Ensuite tes preuves. Et seulement après, Facebook, TikTok et le reste.",
       "Tu commences ce soir, par un message à cinq personnes : « Si quelqu’un te demandait qui je suis et ce que je fais, tu répondrais quoi ? » Tu notes leurs réponses, même celles qui piquent.",
-      "Ensuite, tu choisis la phrase que tu veux entendre. Tu la rends vraie, avec des preuves. Tu te montres après, sur Facebook, sur TikTok et partout où l’on te croise.",
-      "Trois personnages avancent avec toi. Awa coiffe à Yopougon. Serge a un diplôme d’agronomie et deux ans de candidatures sans réponse. Mariam enseigne en CP à Bouaké et n’a rien à vendre.",
+      "Trois personnages avancent avec toi. Awa est coiffeuse et veut de nouvelles clientes. Serge a un diplôme d’agronomie et deux ans de candidatures sans réponse. Mariam est institutrice, elle porte une cause et n’a rien à vendre.",
       "Dans 90 jours, tu renvoies le même message aux mêmes personnes. Et tu compares."
     ]
   },
@@ -82,14 +82,16 @@
     "title": "Ce que tu vas savoir faire",
     "items": [
       "Demander ce qu’on dit de toi, et lire les réponses sans te vexer",
-      "Trouver ce que tu as à apporter, avec les quatre cercles de l’ikigaï",
+      "Trouver ton ikigaï, et choisir sur quoi construire ton nom",
+      "Définir ta cible et ton avatar, avec les mots exacts de vraies personnes",
+      "Répondre à la question « pourquoi toi ? » face à ceux qui font la même chose",
       "Te présenter en deux phrases que les autres retiennent et répètent",
       "Fabriquer une vraie preuve en trente jours, même si tu débutes",
       "Réparer le petit « mais » qui te coûte des occasions",
       "Te montrer sans te vanter, malgré la famille et les collègues",
-      "Filmer avec ton téléphone une vidéo qui retient des inconnus",
+      "Trouver soixante idées de publications en une heure, et filmer une vidéo qui retient des inconnus",
       "Faire circuler ton nom en réunion, à l’association, dans une cérémonie",
-      "Répondre avec calme le jour où l’on t’attaque",
+      "Répondre à une attaque, et regagner la confiance après une vraie faute",
       "Savoir quoi dire quand une voix inconnue t’appelle : « On m’a parlé de vous »"
     ]
   },
@@ -97,33 +99,41 @@
     "title": "Ce que tu reçois",
     "items": [
       {
-        "name": "Le guide",
-        "pages": 60,
-        "content": "Tu le lis. 15 chapitres courts : une scène, la méthode, un choix difficile à trancher, et une chose à faire le jour même. À la fin, un plan de 90 jours, semaine par semaine.",
-        "cover": "/public/ebooks/personal-branding/v4_couv_guide.jpg",
+        "name": "Le guide complet",
+        "pages": 119,
+        "content": "Tu le lis. 20 chapitres : une scène, la méthode, un exemple rempli, l’essentiel en quelques lignes et une chose à faire le jour même.",
+        "points": [
+          "Comprendre : ce qu’est le personal branding, et ton bilan de départ",
+          "Poser tes fondations : valeurs, vision, ikigaï, cible, avatar, positionnement, promesse, histoire",
+          "Construire ton image : identité, profils, preuves, comportement",
+          "Devenir visible : contenu, vidéo, algorithmes, réseau",
+          "Durer : autorité, réputation, opportunités, mesure",
+          "Un plan de 90 jours, semaine par semaine"
+        ],
+        "cover": "/public/ebooks/personal-branding/v5_couv_guide.jpg",
         "previews": [
-          "/public/ebooks/personal-branding/apercus/v4_guide_8.jpg",
-          "/public/ebooks/personal-branding/apercus/v4_guide_19.jpg",
-          "/public/ebooks/personal-branding/apercus/v4_guide_42.jpg"
+          "/public/ebooks/personal-branding/apercus/v5_guide_16.jpg",
+          "/public/ebooks/personal-branding/apercus/v5_guide_29.jpg",
+          "/public/ebooks/personal-branding/apercus/v5_guide_42.jpg"
         ]
       },
       {
         "name": "Le carnet d’action",
-        "pages": 50,
+        "pages": 65,
         "content": "Tu l’ouvres au même chapitre et tu agis. Dedans :",
         "points": [
-          "15 fiches à remplir sur ton téléphone, une par chapitre",
+          "20 fiches à remplir sur ton téléphone, une par chapitre",
           "8 exemples complets : étudiant, salarié, enseignant, artisan, commerçant, créateur, indépendant, porteur d’une cause",
           "30 débuts de publication à compléter, 8 modèles et 6 scripts de vidéo",
-          "12 demandes à copier dans ChatGPT ou Claude, qui t’interrogent avant d’écrire",
+          "14 demandes à copier dans ChatGPT ou Claude, qui t’interrogent avant d’écrire",
           "3 parcours : décrocher un poste, bâtir une communauté, trouver tes dix premiers clients",
           "13 semaines de suivi, dix minutes le dimanche"
         ],
-        "cover": "/public/ebooks/personal-branding/v4_couv_carnet.jpg",
+        "cover": "/public/ebooks/personal-branding/v5_couv_carnet.jpg",
         "previews": [
-          "/public/ebooks/personal-branding/apercus/v4_carnet_5.jpg",
-          "/public/ebooks/personal-branding/apercus/v4_carnet_28.jpg",
-          "/public/ebooks/personal-branding/apercus/v4_carnet_37.jpg"
+          "/public/ebooks/personal-branding/apercus/v5_carnet_5.jpg",
+          "/public/ebooks/personal-branding/apercus/v5_carnet_16.jpg",
+          "/public/ebooks/personal-branding/apercus/v5_carnet_50.jpg"
         ]
       }
     ]
@@ -146,15 +156,15 @@
   },
   "author": {
     "title": "Qui a écrit ce livre",
-    "text": "Je m’appelle Lamine Diabaté. J’ai passé des années sur le terrain, dans l’industrie pharmaceutique. J’y ai appris qu’on fait confiance à ceux qu’on connaît, et à ceux dont on nous a parlé. Ce livre est parti de là.",
+    "text": "Je m’appelle Lamine Diabaté, auteur et entrepreneur à Abidjan. J’ai passé des années sur le terrain, dans l’industrie pharmaceutique. J’ai écrit ce livre pour ceux qui travaillent bien et que trop peu de gens connaissent.",
     "photo": "/public/ebooks/personal-branding/lamine.jpg"
   },
   "action": {
     "title": "Cinq messages, ce soir.",
     "price_line": "Le guide et le carnet : 4 000 FCFA, paiement unique.",
     "items": [
-      "Le guide, 60 pages",
-      "Le carnet d’action à remplir sur ton téléphone, 50 pages"
+      "Le guide complet, 119 pages",
+      "Le carnet d’action à remplir sur ton téléphone, 65 pages"
     ],
     "value": "Dès demain, tu peux savoir ce qu’on dit de toi. Beaucoup de gens passent une vie entière sans le savoir.",
     "payment": "Wave, Orange Money, MTN ou carte Visa et Mastercard, depuis la Côte d'Ivoire comme depuis l'étranger.",
@@ -164,7 +174,7 @@
   "faq": [
     {
       "q": "Qu’est-ce que je reçois exactement ?",
-      "a": "Deux fichiers PDF : le guide (60 pages) et le carnet d’action (50 pages). Rien à recevoir par la poste."
+      "a": "Deux fichiers PDF : le guide complet (119 pages) et le carnet d’action (65 pages). Rien à recevoir par la poste."
     },
     {
       "q": "Comment je reçois mes fichiers ?",
@@ -177,23 +187,27 @@
     },
     {
       "q": "Je n’ai rien à vendre. C’est pour moi ?",
-      "a": "Oui. Mariam, que tu suis du début à la fin, est enseignante et ne vend rien. Le livre sert autant à celui qui cherche un poste ou défend une cause qu’à celui qui cherche des clients."
+      "a": "Oui. Mariam, que tu suis du début à la fin, est institutrice et ne vend rien. Le livre sert autant à celui qui cherche un poste ou défend une cause qu’à celui qui cherche des clients."
+    },
+    {
+      "q": "Je n’habite pas en Côte d’Ivoire. Ça me concerne ?",
+      "a": "Oui. Le livre est écrit pour toute l’Afrique francophone et la diaspora. Les exemples passent par Abidjan, Bouaké, Lomé, Bamako, Dakar ou Bobo-Dioulasso, et la méthode est la même partout."
     },
     {
       "q": "Je débute, je n’ai aucune preuve à montrer.",
-      "a": "Le chapitre 6 t’aide à fabriquer la première en trente jours : une personne réelle, un petit problème, une date de fin."
+      "a": "Le chapitre 11 t’aide à fabriquer la première en trente jours : une personne réelle, un petit problème, une date de fin."
     },
     {
       "q": "J’ai peur de ce que les gens vont dire.",
-      "a": "Le chapitre 8 en parle : comment prévenir ta famille, quoi répondre au collègue moqueur, et pourquoi commencer par montrer tes mains avant ton visage."
+      "a": "Le chapitre 13 en parle : comment prévenir ta famille, quoi répondre au collègue moqueur, et pourquoi commencer par montrer tes mains avant ton visage."
     },
     {
       "q": "Je n’ai pas d’abonnés. Ça marche quand même ?",
-      "a": "Oui. Tu travailles d’abord ta phrase et tes preuves. Les réseaux n’arrivent qu’au chapitre 8."
+      "a": "Oui. Tu travailles d’abord tes fondations et ta phrase. Les réseaux n’arrivent qu’au chapitre 10."
     },
     {
       "q": "Combien de temps ça me prend ?",
-      "a": "Trente à quarante-cinq minutes par jour, pendant 90 jours. Pour les mauvaises semaines, une version courte est prévue."
+      "a": "Trente à quarante-cinq minutes par jour, pendant 90 jours. Pour les mauvaises semaines, une version courte est prévue. Et si tu es pressé, « L’essentiel » résume chaque chapitre en trois ou quatre lignes."
     },
     {
       "q": "Quels résultats je peux attendre ?",
@@ -219,11 +233,11 @@
   ],
   "seo": {
     "title": "Personal Branding, deviens la référence | Lamine Diabaté",
-    "description": "Que dit-on de toi quand tu n’es pas dans la pièce ? Un guide et un carnet d’action pour choisir cette phrase, la mériter et la faire répéter. 2 PDF, 110 pages. 4 000 FCFA, envoi par e-mail."
+    "description": "Que dit-on de toi quand tu n’es pas dans la pièce ? Un guide complet en 20 chapitres et un carnet d’action pour construire ta marque personnelle. 2 PDF, 184 pages. 4 000 FCFA, envoi par e-mail."
   },
   "whatsapp_buy": "Bonjour, je veux acheter « Personal Branding, deviens la référence » (4 000 FCFA).",
   "price_label": "Paiement unique",
-  "banner": "/public/ebooks/personal-branding/v4_banniere.jpg",
+  "banner": "/public/ebooks/personal-branding/v5_banniere.jpg",
   "upsell": {
     "slug": "esprit-aligne",
     "text": "Te rendre visible demande aussi d'oser annoncer ta valeur. Le Pouvoir d'un Esprit Aligné t'aide à lever ce qui te freine au moment d'agir, et à demander ce que tu vaux sans t'excuser."
@@ -231,7 +245,7 @@
   "plus": {
     "title": "Tu n’as rien à vendre ?",
     "paragraphs": [
-      "Tu es à ta place ici. Un nom peut te mener à cinq endroits : un poste, des invitations, une communauté, une cause ou des clients. Au chapitre 2, tu en choisis un seul pour 90 jours.",
+      "Tu es à ta place ici. Un nom peut te mener à cinq endroits : un poste, des invitations, une communauté, une cause ou des clients. Au chapitre 3, tu en choisis un seul pour 90 jours.",
       "Et si tu vends, un parcours de quatre semaines t’aide à trouver tes dix premiers clients parmi les gens que tu connais déjà."
     ]
   }
